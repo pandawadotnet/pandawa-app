@@ -4,19 +4,256 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Formulir Pendaftaran WiFi - Pandawa Network Solution</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <style>
-    html, body { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; background: #0f172a; }
-    iframe { width: 100%; height: 100%; border: none; display: block; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); min-height: 100vh; padding: 20px 14px; color: #0f172a; }
+    .container { max-width: 520px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.35); }
+    .header { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; padding: 24px 20px; text-align: center; }
+    .header h1 { margin: 0; font-size: 20px; font-weight: 700; }
+    .header p { margin: 6px 0 0; font-size: 13px; opacity: 0.92; }
+    .body { padding: 22px 20px; }
+    .badge-ticket { display: inline-block; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 6px; margin-bottom: 14px; }
+    .form-group { margin-bottom: 15px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    .req { color: #dc2626; }
+    .opt-tag { color: #94a3b8; font-weight: 400; font-size: 12px; }
+    input, select, textarea { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; color: #0f172a; background: #fff; transition: border-color 0.2s; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2,132,199,0.12); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } }
+    .wifi-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-bottom: 15px; }
+    .wifi-box-title { font-size: 12.5px; font-weight: 700; color: #0369a1; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 8px; padding: 12px 16px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; transition: 0.2s; }
+    .btn-primary { background: #0284c7; color: #ffffff; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-gps { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; padding: 9px 12px; font-size: 13px; margin-top: 6px; }
+    .btn-gps:hover { background: #dcfce7; }
+    .alert-err { display: none; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 12px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; }
+    .success-box { display: none; text-align: center; padding: 28px 16px; }
+    .success-icon { font-size: 48px; color: #16a34a; margin-bottom: 12px; }
+    .ticket-card { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 10px; padding: 14px; margin: 16px 0; text-align: left; font-size: 13px; line-height: 1.6; }
   </style>
 </head>
 <body>
-  <iframe id="daftar-frame" allow="geolocation"></iframe>
+  <div class="container">
+    <div class="header">
+      <h1><i class="fa-solid fa-wifi"></i> Pendaftaran Pemasangan WiFi</h1>
+      <p>Pandawa Network Solution — Isi data di bawah ini untuk pengajuan pemasangan baru</p>
+    </div>
+
+    <div class="body">
+      <div id="pub-loading" style="text-align:center; padding:30px 0; color:#64748b; font-size:14px;">
+        <i class="fa-solid fa-spinner fa-spin fa-lg"></i><br><br>Memuat formulir pendaftaran...
+      </div>
+
+      <div id="pub-error" class="alert-err"></div>
+
+      <form id="formPublikDaftar" style="display:none;" onsubmit="kirimFormPublik(event)">
+        <div id="pub-ticket-badge" class="badge-ticket" style="display:none;"></div>
+        <input type="hidden" id="pub-id-tiket">
+
+        <div class="form-group">
+          <label>Nama Lengkap (Sesuai KTP) <span class="req">*</span></label>
+          <input type="text" id="pub-nama" placeholder="Contoh: Budi Santoso" required>
+        </div>
+
+        <div class="form-group">
+          <label>Nomor WhatsApp Aktif <span class="req">*</span></label>
+          <input type="tel" id="pub-wa" placeholder="Contoh: 081234567890" required>
+          <small style="color:#64748b; font-size:11.5px;">Digunakan untuk konfirmasi jadwal teknisi & info tagihan.</small>
+        </div>
+
+        <div class="form-group">
+          <label>Pilihan Paket Internet <span class="req">*</span></label>
+          <select id="pub-paket" required>
+            <option value="">-- Pilih Paket Internet --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Alamat Lengkap Pemasangan <span class="req">*</span></label>
+          <textarea id="pub-alamat" rows="3" placeholder="Nama Jalan, RT/RW, Patokan rumah..." required></textarea>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Desa / Kelurahan <span class="opt-tag">(Opsional)</span></label>
+            <input type="text" id="pub-desa" placeholder="Contoh: Waluran">
+          </div>
+          <div class="form-group">
+            <label>Kecamatan <span class="opt-tag">(Opsional)</span></label>
+            <input type="text" id="pub-kecamatan" placeholder="Contoh: Anyar">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Titik Koordinat Lokasi <span class="opt-tag">(Opsional, memudahkan teknisi)</span></label>
+          <input type="text" id="pub-maps" placeholder="-6.123456, 105.987654">
+          <button type="button" class="btn btn-gps" onclick="ambilLokasiGpsPublik()">
+            <i class="fa-solid fa-location-crosshairs"></i> Ambil Lokasi GPS Saya Saat Ini
+          </button>
+        </div>
+
+        <div class="wifi-box">
+          <div class="wifi-box-title">
+            <i class="fa-solid fa-router"></i> Pengaturan Nama & Password WiFi <span class="opt-tag">(Opsional)</span>
+          </div>
+          <div class="grid-2">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Nama Sinyal WiFi (SSID)</label>
+              <input type="text" id="pub-nama-wifi" placeholder="Contoh: Rumah_Budi">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Password WiFi</label>
+              <input type="text" id="pub-pass-wifi" minlength="8" placeholder="Minimal 8 karakter">
+            </div>
+          </div>
+          <small style="display:block; color:#64748b; font-size:11.5px; margin-top:6px;">
+            Boleh dikosongkan jika ingin diatur langsung bersama teknisi saat pemasangan.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label>Catatan Tambahan <span class="opt-tag">(Opsional)</span></label>
+          <input type="text" id="pub-catatan" placeholder="Misal: Rumah cat hijau depan masjid / bisa pasang sore">
+        </div>
+
+        <button type="submit" id="btn-pub-submit" class="btn btn-primary">
+          <i class="fa-solid fa-paper-plane"></i> Kirim Pengajuan Pemasangan
+        </button>
+      </form>
+
+      <div id="pub-success" class="success-box">
+        <div class="success-icon"><i class="fa-solid fa-circle-check"></i></div>
+        <h2 style="margin:0; font-size:20px; color:#0f172a;">Pengajuan Berhasil Dikirim!</h2>
+        <p style="color:#475569; font-size:13.5px; margin:8px 0 0;">Terima kasih, data pendaftaran Anda sudah masuk ke sistem kami. Tim Admin akan segera menghubungi WhatsApp Anda untuk konfirmasi jadwal pemasangan.</p>
+        <div id="pub-receipt" class="ticket-card"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
-    var GAS_EXEC_URL = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
-    var params = new URLSearchParams(window.location.search);
-    var ticket = params.get("ticket");
-    var target = GAS_EXEC_URL + "?page=daftar" + (ticket ? "&ticket=" + encodeURIComponent(ticket) : "");
-    document.getElementById("daftar-frame").src = target;
+    var GAS_API_URL = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
+
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var ticketId = params.get("ticket") || "";
+      document.getElementById("pub-id-tiket").value = ticketId;
+
+      var initUrl = GAS_API_URL + "?api=getInitDaftar" + (ticketId ? "&ticket=" + encodeURIComponent(ticketId) : "");
+
+      fetch(initUrl, { method: "GET", credentials: "omit" })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (!res.ok) throw new Error(res.error || "Gagal memuat data");
+          document.getElementById("pub-loading").style.display = "none";
+          document.getElementById("formPublikDaftar").style.display = "block";
+
+          var sel = document.getElementById("pub-paket");
+          (res.pakets || []).forEach(function (p) {
+            var opt = document.createElement("option");
+            opt.value = p.value;
+            opt.textContent = p.label;
+            sel.appendChild(opt);
+          });
+
+          if (res.ticket) {
+            var badge = document.getElementById("pub-ticket-badge");
+            badge.style.display = "inline-block";
+            badge.innerHTML = '<i class="fa-solid fa-ticket"></i> Melengkapi Tiket: ' + res.ticket.id_tiket;
+            document.getElementById("pub-nama").value = res.ticket.nama_lengkap || "";
+            document.getElementById("pub-wa").value = res.ticket.no_wa || "";
+            document.getElementById("pub-alamat").value = res.ticket.alamat_lengkap || "";
+            document.getElementById("pub-desa").value = res.ticket.desa || "";
+            document.getElementById("pub-kecamatan").value = res.ticket.kecamatan || "";
+            document.getElementById("pub-maps").value = res.ticket.maps || "";
+            document.getElementById("pub-nama-wifi").value = res.ticket.nama_wifi || "";
+            document.getElementById("pub-pass-wifi").value = res.ticket.password_wifi || "";
+            document.getElementById("pub-catatan").value = res.ticket.catatan || "";
+            if (res.ticket.paket_internet) sel.value = res.ticket.paket_internet;
+          }
+        })
+        .catch(function (err) {
+          document.getElementById("pub-loading").style.display = "none";
+          var errBox = document.getElementById("pub-error");
+          errBox.style.display = "block";
+          errBox.textContent = "Gagal memuat formulir: " + err.message;
+        });
+    })();
+
+    function ambilLokasiGpsPublik() {
+      if (!navigator.geolocation) {
+        alert("Browser Anda tidak mendukung fitur GPS otomatis.");
+        return;
+      }
+      var inp = document.getElementById("pub-maps");
+      inp.value = "Mencari titik GPS...";
+      navigator.geolocation.getCurrentPosition(
+        function (pos) {
+          inp.value = pos.coords.latitude.toFixed(6) + ", " + pos.coords.longitude.toFixed(6);
+        },
+        function (err) {
+          inp.value = "";
+          alert("Gagal mengambil lokasi GPS (" + err.message + "). Pastikan izin lokasi aktif.");
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function kirimFormPublik(e) {
+      e.preventDefault();
+      var passWifi = document.getElementById("pub-pass-wifi").value.trim();
+      if (passWifi && passWifi.length < 8) {
+        alert("Password WiFi minimal 8 karakter (atau kosongkan jika belum ditentukan).");
+        return;
+      }
+
+      var btn = document.getElementById("btn-pub-submit");
+      var errBox = document.getElementById("pub-error");
+      errBox.style.display = "none";
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengirim Data...';
+
+      var payload = {
+        id_tiket: document.getElementById("pub-id-tiket").value,
+        nama_lengkap: document.getElementById("pub-nama").value,
+        no_wa: document.getElementById("pub-wa").value,
+        paket_internet: document.getElementById("pub-paket").value,
+        alamat_lengkap: document.getElementById("pub-alamat").value,
+        desa: document.getElementById("pub-desa").value,
+        kecamatan: document.getElementById("pub-kecamatan").value,
+        maps: document.getElementById("pub-maps").value,
+        nama_wifi: document.getElementById("pub-nama-wifi").value,
+        password_wifi: passWifi,
+        catatan: document.getElementById("pub-catatan").value
+      };
+
+      fetch(GAS_API_URL, {
+        method: "POST",
+        credentials: "omit",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ api: "submitDaftar", payload: payload })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (!res.ok) throw new Error(res.error || "Gagal menyimpan pendaftaran");
+          document.getElementById("formPublikDaftar").style.display = "none";
+          document.getElementById("pub-success").style.display = "block";
+          var wifiLine = res.nama_wifi ? ("<br><b>Request Nama WiFi:</b> " + res.nama_wifi) : "";
+          document.getElementById("pub-receipt").innerHTML =
+            "<b>No. Tiket:</b> " + res.id_tiket + "<br>" +
+            "<b>Nama:</b> " + res.nama + "<br>" +
+            "<b>Paket Dipilih:</b> " + res.paket + wifiLine;
+        })
+        .catch(function (err) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Kirim Pengajuan Pemasangan';
+          errBox.style.display = "block";
+          errBox.textContent = err.message;
+        });
+    }
   </script>
 </body>
 </html>
