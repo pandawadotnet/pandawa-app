@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Formulir Pendaftaran WiFi - Pandawa Network Solution</title>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; background: #0f172a; }
+    iframe { width: 100%; height: 100%; border: none; display: block; }
+  </style>
+</head>
+<body>
+  <iframe id="daftar-frame" allow="geolocation"></iframe>
+  <script>
+    var GAS_EXEC_URL = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
+    var params = new URLSearchParams(window.location.search);
+    var ticket = params.get("ticket");
+    var target = GAS_EXEC_URL + "?page=daftar" + (ticket ? "&ticket=" + encodeURIComponent(ticket) : "");
+    document.getElementById("daftar-frame").src = target;
+  </script>
+</body>
+</html>
