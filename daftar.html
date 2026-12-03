@@ -13,6 +13,7 @@
     body { margin: 0; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); min-height: 100vh; padding: 20px 14px; color: #0f172a; }
     .container { max-width: 520px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.35); }
     .header { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; padding: 24px 20px; text-align: center; }
+    .header-logo { width: 64px; height: 64px; object-fit: contain; background: #ffffff; border-radius: 14px; padding: 6px; margin-bottom: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
     .header h1 { margin: 0; font-size: 20px; font-weight: 700; }
     .header p { margin: 6px 0 0; font-size: 13px; opacity: 0.92; }
     .body { padding: 22px 20px; }
@@ -42,7 +43,8 @@
 <body>
   <div class="container">
     <div class="header">
-      <h1><i class="fa-solid fa-wifi"></i> Pendaftaran Pemasangan WiFi</h1>
+      <img src="https://pandawadotnet.github.io/pandawa-app/logo.png" alt="Logo Pandawa Network" class="header-logo" crossorigin="anonymous">
+      <h1>Pendaftaran Pemasangan WiFi</h1>
       <p>Pandawa Network Solution — Isi data di bawah ini untuk pengajuan pemasangan baru</p>
     </div>
 
@@ -145,9 +147,9 @@
       var ticketId = params.get("ticket") || "";
       document.getElementById("pub-id-tiket").value = ticketId;
 
-      var initUrl = GAS_API_URL + "?api=getInitDaftar" + (ticketId ? "&ticket=" + encodeURIComponent(ticketId) : "");
+      var initUrl = GAS_API_URL + "?api=getInitDaftar&t=" + Date.now() + (ticketId ? "&ticket=" + encodeURIComponent(ticketId) : "");
 
-      fetch(initUrl, { method: "GET", credentials: "omit" })
+      fetch(initUrl, { method: "GET", credentials: "omit", cache: "no-store" })
         .then(function (r) { return r.json(); })
         .then(function (res) {
           if (!res.ok) throw new Error(res.error || "Gagal memuat data");
@@ -236,6 +238,7 @@
       fetch(GAS_API_URL, {
         method: "POST",
         credentials: "omit",
+        cache: "no-store",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ api: "submitDaftar", payload: payload })
       })
