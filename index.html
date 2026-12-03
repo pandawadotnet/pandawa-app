@@ -3,6 +3,9 @@
 
 <head>
 <style>
+  html, body {
+    overscroll-behavior-y: contain;
+  }
   #pw-top-loader {
     position: fixed;
     top: 0;
@@ -11,7 +14,7 @@
     width: 0%;
     background: linear-gradient(90deg, #0284c7, #38bdf8, #0ea5e9);
     z-index: 999999;
-    transition: width 0.25s ease, opacity 0.2s ease;
+    transition: width 0.3s ease, opacity 0.2s ease;
     opacity: 0;
     pointer-events: none;
     box-shadow: 0 0 8px rgba(2, 132, 199, 0.5);
@@ -45,11 +48,12 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261203-215806";
+  var CURRENT_BUILD = "20261203-220421";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
   var loaderTimer = null;
+  var failsafeTimer = null;
   var dashRefreshTimer = null;
   var toastTimer = null;
 
@@ -74,10 +78,10 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function() {
       box.classList.remove("show");
-    }, 3200);
+    }, 3000);
   };
 
-  // Bersihkan seluruh cache lokal saat ada perubahan data (simpan/edit/bayar/hapus)
+  // Bersihkan seluruh cache lokal saat ada perubahan data
   function bersihkanCacheLokal() {
     try {
       var keysToRemove = [];
@@ -93,7 +97,7 @@
     } catch (e) {}
   }
 
-  // Perbarui tampilan angka & grafik Dashboard otomatis setiap kali data baru masuk
+  // Perbarui tampilan angka & grafik Dashboard otomatis
   function jadwalkanRefreshDashboard() {
     clearTimeout(dashRefreshTimer);
     dashRefreshTimer = setTimeout(function() {
@@ -105,7 +109,7 @@
     }, 60);
   }
 
-  // Mesin indikator garis loading di paling atas layar
+  // Mesin indikator garis loading (hanya untuk proses aktif, bukan background cache)
   function setGlobalLoading(delta) {
     activeReqCount = Math.max(0, activeReqCount + delta);
     var bar = document.getElementById("pw-top-loader");
@@ -118,20 +122,32 @@
 
     if (activeReqCount > 0) {
       clearTimeout(loaderTimer);
+      clearTimeout(failsafeTimer);
       bar.style.opacity = "1";
-      bar.style.width = activeReqCount === 1 ? "65%" : "85%";
+      bar.style.width = activeReqCount === 1 ? "70%" : "88%";
+
+      // Failsafe: otomatis sembunyikan setelah 5 detik agar tidak pernah terasa macet
+      failsafeTimer = setTimeout(function() {
+        activeReqCount = 0;
+        bar.style.width = "100%";
+        setTimeout(function() {
+          bar.style.opacity = "0";
+          bar.style.width = "0%";
+        }, 200);
+      }, 5000);
     } else {
+      clearTimeout(failsafeTimer);
       bar.style.width = "100%";
       loaderTimer = setTimeout(function() {
         bar.style.opacity = "0";
         setTimeout(function() {
           if (activeReqCount === 0) bar.style.width = "0%";
         }, 200);
-      }, 180);
+      }, 150);
     }
   }
 
-  // Kirim request ke GAS dengan fitur Auto-Retry otomatis saat sinyal terputus
+  // Kirim request ke GAS dengan fitur Auto-Retry otomatis
   function fetchDenganRetry(fnName, args, sisaPercobaan) {
     return fetch(GAS_ENDPOINT, {
       method: "POST",
@@ -188,7 +204,7 @@
           var cacheKey = CACHE_PREFIX + fnName;
           var servedFromCache = false;
 
-          // 1. Jika fungsi pembaca data (get...), tampilkan cache lokal seketika (< 0.1 detik)
+          // 1. Tampilkan cache lokal seketika jika tersedia
           if (isCacheableRead && typeof state.onSuccess === "function") {
             try {
               var rawCached = localStorage.getItem(cacheKey);
@@ -205,11 +221,13 @@
             } catch (e) {}
           }
 
-          // 2. Jalankan request ke server dengan Auto-Retry (1x ulang jika gagal jaringan)
-          setGlobalLoading(1);
+          // 2. Hanya nyalakan garis biru jika belum ada cache atau sedang melakukan aksi simpan/ubah/hapus
+          var tampilkanBar = !servedFromCache;
+          if (tampilkanBar) setGlobalLoading(1);
+
           fetchDenganRetry(fnName, args, 1)
           .then(function(res) {
-            setGlobalLoading(-1);
+            if (tampilkanBar) setGlobalLoading(-1);
             if (!res.ok) throw new Error(res.error || "Terjadi kesalahan pada server.");
 
             if (isCacheableRead && res.result !== null && res.result !== undefined) {
@@ -217,7 +235,6 @@
                 localStorage.setItem(cacheKey, JSON.stringify(res.result));
               } catch (e) {}
             } else if (!isReadOp) {
-              // Jika aksi tulis/ubah/hapus berhasil, bersihkan cache lama agar selalu segar
               bersihkanCacheLokal();
               window.pwToast("Sinkronisasi data berhasil", "ok");
             }
@@ -228,7 +245,7 @@
             }
           })
           .catch(function(err) {
-            setGlobalLoading(-1);
+            if (tampilkanBar) setGlobalLoading(-1);
             if (!servedFromCache) {
               if (!isReadOp) {
                 window.pwToast("Gagal terhubung ke server. Periksa sinyal internet.", "err");
@@ -256,8 +273,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-215806">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-215806">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-220421">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-220421">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1635,7 +1652,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-215806" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-220421" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -1680,7 +1697,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-215806" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-220421" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
