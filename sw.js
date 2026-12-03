@@ -1,8 +1,7 @@
-const CACHE_NAME = "pandawa-pwa-v1";
+const CACHE_NAME = "pandawa-pwa-v2";
 const STATIC_ASSETS = [
-  "/pandawa-app/",
-  "/pandawa-app/index.html",
-  "/pandawa-app/manifest.json"
+  "/pandawa-app/manifest.json",
+  "/pandawa-app/logo.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -16,25 +15,45 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
-  // Lewati request API Google Apps Script agar data selalu real-time
-  if (event.request.url.includes("script.google.com") || event.request.url.includes("googleusercontent.com")) {
+  const req = event.request;
+
+  // Abaikan request non-GET, API Google Apps Script, dan pengecekan versi
+  if (
+    req.method !== "GET" ||
+    req.url.includes("script.google.com") ||
+    req.url.includes("googleusercontent.com") ||
+    req.url.includes("version.json")
+  ) {
     return;
   }
 
-  // Network-first untuk HTML agar update GitHub langsung terbaca
+  // Untuk halaman utama (HTML), paksa ambil langsung dari server tanpa HTTP cache browser
+  if (req.mode === "navigate" || req.destination === "document") {
+    event.respondWith(
+      fetch(req, { cache: "no-store" })
+        .then((res) => {
+          const resClone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, resClone));
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // Aset statis (logo, manifest, ikon)
   event.respondWith(
-    fetch(event.request)
+    fetch(req)
       .then((res) => {
         const resClone = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, resClone));
+        caches.open(CACHE_NAME).then((cache) => cache.put(req, resClone));
         return res;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() => caches.match(req))
   );
 });
