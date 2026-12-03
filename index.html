@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261203-230424";
+  var CURRENT_BUILD = "20261203-231607";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -273,8 +273,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-230424">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-230424">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-231607">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-231607">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1652,7 +1652,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-230424" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-231607" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -1697,7 +1697,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-230424" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-231607" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -6913,6 +6913,14 @@
   var isCoordEditablePsb = false;
   var DEFAULT_PASSWORD_PSB = 'pandawa2026';
 
+  function setValPsbSafe(id, val) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.value = (val !== undefined && val !== null) ? val : '';
+    }
+    return el;
+  }
+
   function inisialisasiPetaPsb(latDefault, lngDefault) {
     var lat = parseFloat(latDefault);
     var lng = parseFloat(lngDefault);
@@ -6921,7 +6929,7 @@
       lng = 106.053000;
     }
 
-    if (!psbPickerMap && typeof L !== 'undefined') {
+    if (!psbPickerMap && typeof L !== 'undefined' && document.getElementById('psb-picker-map')) {
       psbPickerMap = L.map('psb-picker-map', { zoomControl: false }).setView([lat, lng], 17);
       L.control.zoom({ position: 'topright' }).addTo(psbPickerMap);
 
@@ -6972,21 +6980,29 @@
     if (mode === 'satellite') {
       psbPickerMap.removeLayer(psbStreetLayer);
       psbSatLayer.addTo(psbPickerMap);
-      btnSat.style.background = '#ffffff';
-      btnSat.style.color = '#0f172a';
-      btnSat.style.fontWeight = '700';
-      btnStreet.style.background = '#f8fafc';
-      btnStreet.style.color = '#64748b';
-      btnStreet.style.fontWeight = '500';
+      if (btnSat) {
+        btnSat.style.background = '#ffffff';
+        btnSat.style.color = '#0f172a';
+        btnSat.style.fontWeight = '700';
+      }
+      if (btnStreet) {
+        btnStreet.style.background = '#f8fafc';
+        btnStreet.style.color = '#64748b';
+        btnStreet.style.fontWeight = '500';
+      }
     } else {
       psbPickerMap.removeLayer(psbSatLayer);
       psbStreetLayer.addTo(psbPickerMap);
-      btnStreet.style.background = '#ffffff';
-      btnStreet.style.color = '#0f172a';
-      btnStreet.style.fontWeight = '700';
-      btnSat.style.background = '#f8fafc';
-      btnSat.style.color = '#64748b';
-      btnSat.style.fontWeight = '500';
+      if (btnStreet) {
+        btnStreet.style.background = '#ffffff';
+        btnStreet.style.color = '#0f172a';
+        btnStreet.style.fontWeight = '700';
+      }
+      if (btnSat) {
+        btnSat.style.background = '#f8fafc';
+        btnSat.style.color = '#64748b';
+        btnSat.style.fontWeight = '500';
+      }
     }
   }
 
@@ -6994,9 +7010,9 @@
     var latFixed = Number(lat).toFixed(7);
     var lngFixed = Number(lng).toFixed(7);
 
-    document.getElementById('psb-gps-lat').value = latFixed;
-    document.getElementById('psb-gps-lng').value = lngFixed;
-    document.getElementById('psb-maps').value = latFixed + ', ' + lngFixed;
+    setValPsbSafe('psb-gps-lat', latFixed);
+    setValPsbSafe('psb-gps-lng', lngFixed);
+    setValPsbSafe('psb-maps', latFixed + ', ' + lngFixed);
 
     if (psbPickerMarker) {
       psbPickerMarker.setLatLng([lat, lng]);
@@ -7011,19 +7027,25 @@
       return alert('Browser / perangkat ini tidak mendukung GPS.');
     }
     var btn = document.getElementById('btn-psb-gps');
-    var asli = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mencari Lokasi...';
+    var asli = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mencari Lokasi...';
+    }
 
     navigator.geolocation.getCurrentPosition(
       function (pos) {
-        btn.disabled = false;
-        btn.innerHTML = asli;
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = asli;
+        }
         setKoordinatPsbForm(pos.coords.latitude, pos.coords.longitude, true);
       },
       function (err) {
-        btn.disabled = false;
-        btn.innerHTML = asli;
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = asli;
+        }
         alert('Gagal mengambil lokasi GPS: ' + err.message + '\nPastikan izin lokasi (Location) di HP sudah aktif.');
       },
       { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
@@ -7035,6 +7057,7 @@
     var elLat = document.getElementById('psb-gps-lat');
     var elLng = document.getElementById('psb-gps-lng');
     var btn = document.getElementById('btn-psb-edit-coord');
+    if (!elLat || !elLng) return;
 
     elLat.readOnly = !isCoordEditablePsb;
     elLng.readOnly = !isCoordEditablePsb;
@@ -7044,64 +7067,77 @@
       elLng.style.background = '#ffffff';
       elLat.style.borderColor = '#f59e0b';
       elLng.style.borderColor = '#f59e0b';
-      btn.innerHTML = '<i class="fa-solid fa-lock"></i> Lock Coordinate';
+      if (btn) btn.innerHTML = '<i class="fa-solid fa-lock"></i> Lock Coordinate';
       elLat.focus();
     } else {
       elLat.style.background = '#f1f5f9';
       elLng.style.background = '#f1f5f9';
       elLat.style.borderColor = '';
       elLng.style.borderColor = '';
-      btn.innerHTML = '<i class="fa-solid fa-pen"></i> Edit Coordinate';
+      if (btn) btn.innerHTML = '<i class="fa-solid fa-pen"></i> Edit Coordinate';
     }
   }
 
   function syncKoordinatDariInputPsb() {
-    var lat = parseFloat(document.getElementById('psb-gps-lat').value.replace(',', '.'));
-    var lng = parseFloat(document.getElementById('psb-gps-lng').value.replace(',', '.'));
+    var elLat = document.getElementById('psb-gps-lat');
+    var elLng = document.getElementById('psb-gps-lng');
+    if (!elLat || !elLng) return;
+    var lat = parseFloat(elLat.value.replace(',', '.'));
+    var lng = parseFloat(elLng.value.replace(',', '.'));
     if (!isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
-      document.getElementById('psb-maps').value = lat + ', ' + lng;
+      setValPsbSafe('psb-maps', lat + ', ' + lng);
       if (psbPickerMarker) psbPickerMarker.setLatLng([lat, lng]);
       if (psbPickerMap) psbPickerMap.panTo([lat, lng]);
     }
   }
 
   function isiDropdownPsb() {
-    var selPkt = document.getElementById('psb-paket');
-    var curPkt = selPkt.value;
-    var optPkt = '<option value="">-- Pilih Paket Internet --</option>';
-    for (var i = 0; i < listPaket.length; i++) {
-      var p = listPaket[i];
-      var tipeLayanan = String(p[4] || '').trim().toLowerCase();
-      var isIsolir = tipeLayanan === 'profile isolir';
-      var isHotspot = tipeLayanan.indexOf('hotspot') !== -1;
+    var daftarPaket = (typeof listPaket !== 'undefined' && Array.isArray(listPaket)) ? listPaket : [];
+    var daftarInfra = (typeof listInfra !== 'undefined' && Array.isArray(listInfra)) ? listInfra : [];
 
-      if (p[5] === 'Aktif' && !isIsolir && !isHotspot) {
-        var labelPkt = p[1] + ' (' + p[2] + ' - Rp ' + Number(p[3]).toLocaleString('id-ID') + ')';
-        optPkt += '<option value="' + labelPkt + '">' + labelPkt + '</option>';
+    var selPkt = document.getElementById('psb-paket');
+    if (selPkt) {
+      var curPkt = selPkt.value;
+      var optPkt = '<option value="">-- Pilih Paket Internet --</option>';
+      for (var i = 0; i < daftarPaket.length; i++) {
+        var p = daftarPaket[i];
+        var tipeLayanan = String(p[4] || '').trim().toLowerCase();
+        var isIsolir = tipeLayanan === 'profile isolir';
+        var isHotspot = tipeLayanan.indexOf('hotspot') !== -1;
+
+        if (p[5] === 'Aktif' && !isIsolir && !isHotspot) {
+          var labelPkt = p[1] + ' (' + p[2] + ' - Rp ' + Number(p[3]).toLocaleString('id-ID') + ')';
+          optPkt += '<option value="' + labelPkt + '">' + labelPkt + '</option>';
+        }
       }
+      selPkt.innerHTML = optPkt;
+      if (curPkt) selPkt.value = curPkt;
     }
-    selPkt.innerHTML = optPkt;
-    if (curPkt) selPkt.value = curPkt;
 
     var selOdp = document.getElementById('psb-odp');
-    var curOdp = selOdp.value;
-    var optOdp = '<option value="">-- Pilih ODP --</option>';
-    for (var j = 0; j < listInfra.length; j++) {
-      var inf = listInfra[j];
-      if (inf[1] === 'ODP') {
-        var valOdp = inf[2] + ' (' + inf[0] + ')';
-        optOdp += '<option value="' + valOdp + '" data-kapasitas="' + inf[6] + '">' + inf[2] + ' [' + inf[0] + ' - Kapasitas ' + inf[6] + ' Port]</option>';
+    if (selOdp) {
+      var curOdp = selOdp.value;
+      var optOdp = '<option value="">-- Pilih ODP --</option>';
+      for (var j = 0; j < daftarInfra.length; j++) {
+        var inf = daftarInfra[j];
+        if (inf[1] === 'ODP') {
+          var valOdp = inf[2] + ' (' + inf[0] + ')';
+          optOdp += '<option value="' + valOdp + '" data-kapasitas="' + inf[6] + '">' + inf[2] + ' [' + inf[0] + ' - Kapasitas ' + inf[6] + ' Port]</option>';
+        }
       }
+      selOdp.innerHTML = optOdp;
+      if (curOdp) selOdp.value = curOdp;
     }
-    selOdp.innerHTML = optOdp;
-    if (curOdp) selOdp.value = curOdp;
   }
 
   function updateDropdownPortOdp(portTerpilihSaatEdit) {
     var selOdp = document.getElementById('psb-odp');
     var selPort = document.getElementById('psb-port');
+    if (!selOdp || !selPort) return;
+
     var selectedOpt = selOdp.options[selOdp.selectedIndex];
-    var editId = document.getElementById('edit-id-psb').value;
+    var elEditId = document.getElementById('edit-id-psb');
+    var editId = elEditId ? String(elEditId.value || '').trim() : '';
 
     if (!selectedOpt || !selectedOpt.value) {
       selPort.innerHTML = '<option value="">-- Pilih ODP Terlebih Dahulu --</option>';
@@ -7111,15 +7147,17 @@
     var odpVal = selectedOpt.value;
     var odpBase = String(odpVal).replace(/\s*\([^)]*\)\s*/g, '').trim().toLowerCase();
     var kapasitas = parseInt(selectedOpt.getAttribute('data-kapasitas'), 10) || 8;
+    var daftarPsb = (typeof listPsb !== 'undefined' && Array.isArray(listPsb)) ? listPsb : [];
 
     var portTerpakaiMap = {};
-    for (var i = 0; i < listPsb.length; i++) {
-      var row = listPsb[i];
+    for (var i = 0; i < daftarPsb.length; i++) {
+      var row = daftarPsb[i];
       var rowOdp = String(row[11] || '').trim();
       var rowOdpBase = rowOdp.replace(/\s*\([^)]*\)\s*/g, '').trim().toLowerCase();
       var sameOdp = (rowOdp === odpVal) || (odpBase && rowOdpBase && odpBase === rowOdpBase);
-      if (String(row[0]) !== String(editId) && sameOdp) {
-        portTerpakaiMap[String(row[12])] = String(row[3] || '').toUpperCase();
+      if (String(row[0] || '').trim() !== editId && sameOdp) {
+        var portKey = String(row[12] || '').replace(/^port\s*/i, '').trim();
+        portTerpakaiMap[portKey] = String(row[3] || '').toUpperCase();
       }
     }
 
@@ -7148,20 +7186,37 @@
 
     if (portTerpilihSaatEdit) {
       var pClean = String(portTerpilihSaatEdit).replace(/^port\s*/i, '').trim();
+      var adaPort = Array.from(selPort.options || []).some(function (o) { return o.value === pClean; });
+      if (!adaPort && pClean) {
+        selPort.innerHTML += '<option value="' + pClean + '">Port ' + pClean + '</option>';
+      }
       selPort.value = pClean;
     }
   }
 
   function bukaFormPsb() {
-    document.getElementById('formPsb').reset();
-    document.getElementById('edit-id-psb').value = '';
+    var form = document.getElementById('formPsb');
+    if (form) form.reset();
+    setValPsbSafe('edit-id-psb', '');
     fotoBase64Temp = '';
-    document.getElementById('box-preview-foto').style.display = 'none';
-    document.getElementById('title-form-psb').innerText = 'Input Data PSB Baru';
-    document.getElementById('btn-submit-psb').className = 'btn btn-primary';
-    document.getElementById('btn-submit-psb').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Data PSB';
-    document.getElementById('box-form-psb').style.borderTopColor = '#0284c7';
-    document.getElementById('box-form-psb').style.display = 'block';
+
+    var boxPreview = document.getElementById('box-preview-foto');
+    if (boxPreview) boxPreview.style.display = 'none';
+
+    var titleForm = document.getElementById('title-form-psb');
+    if (titleForm) titleForm.innerText = 'Input Data PSB Baru';
+
+    var btnSubmit = document.getElementById('btn-submit-psb');
+    if (btnSubmit) {
+      btnSubmit.className = 'btn btn-primary';
+      btnSubmit.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Data PSB';
+    }
+
+    var boxForm = document.getElementById('box-form-psb');
+    if (boxForm) {
+      boxForm.style.borderTopColor = '#0284c7';
+      boxForm.style.display = 'block';
+    }
 
     var elPass = document.getElementById('psb-password');
     if (elPass) {
@@ -7175,7 +7230,7 @@
     if (hintPass) hintPass.style.display = 'none';
 
     if (isCoordEditablePsb) toggleEditKoordinatPsb();
-    document.getElementById('psb-tgl').value = new Date().toISOString().split('T')[0];
+    setValPsbSafe('psb-tgl', new Date().toISOString().split('T')[0]);
     isiDropdownPsb();
     updateDropdownPortOdp();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -7183,7 +7238,8 @@
     inisialisasiPetaPsb(-6.015000, 106.053000);
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(function (pos) {
-        if (!document.getElementById('edit-id-psb').value) {
+        var curEditId = (document.getElementById('edit-id-psb') || {}).value;
+        if (!curEditId) {
           setKoordinatPsbForm(pos.coords.latitude, pos.coords.longitude, true);
         }
       });
@@ -7191,24 +7247,28 @@
   }
 
   function tutupFormPsb() {
-    document.getElementById('box-form-psb').style.display = 'none';
-    document.getElementById('formPsb').reset();
-    document.getElementById('edit-id-psb').value = '';
-    var elPass = document.getElementById('psb-password');
-    if (elPass) elPass.value = DEFAULT_PASSWORD_PSB;
+    var boxForm = document.getElementById('box-form-psb');
+    if (boxForm) boxForm.style.display = 'none';
+    var form = document.getElementById('formPsb');
+    if (form) form.reset();
+    setValPsbSafe('edit-id-psb', '');
+    setValPsbSafe('psb-password', DEFAULT_PASSWORD_PSB);
     fotoBase64Temp = '';
-    document.getElementById('box-preview-foto').style.display = 'none';
+    var boxPreview = document.getElementById('box-preview-foto');
+    if (boxPreview) boxPreview.style.display = 'none';
     if (isCoordEditablePsb) toggleEditKoordinatPsb();
   }
 
   function renderTabelPsb() {
-    var f = document.getElementById('filter-kriteria').value;
+    var elFilter = document.getElementById('filter-kriteria');
+    var f = elFilter ? elFilter.value : 'ALL';
     var elSearch = document.getElementById('psb-search');
     var key = (elSearch ? elSearch.value : '').toLowerCase().trim();
     var tb = document.getElementById('tabel-psb');
     if (!tb) return;
 
-    var rows = listPsb.filter(function (r) {
+    var daftarPsb = (typeof listPsb !== 'undefined' && Array.isArray(listPsb)) ? listPsb : [];
+    var rows = daftarPsb.filter(function (r) {
       var kriteriaRow = (r[1] === 'Rumahan / Personal' || !r[1]) ? 'Pelanggan' : String(r[1]);
       var matchKriteria = (f === 'ALL' || kriteriaRow === f || String(r[1]) === f);
       var namaStr = String(r[3] || '').toLowerCase();
@@ -7216,7 +7276,9 @@
       var matchKey = !key || namaStr.indexOf(key) !== -1 || secretStr.indexOf(key) !== -1;
       return matchKriteria && matchKey;
     });
-    document.getElementById('info-jumlah-psb').innerText = '(' + rows.length + ' klien)';
+
+    var infoEl = document.getElementById('info-jumlah-psb');
+    if (infoEl) infoEl.innerText = '(' + rows.length + ' klien)';
 
     if (rows.length === 0) {
       tb.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:24px;">Tidak ada data klien yang cocok dengan pencarian/filter.</td></tr>';
@@ -7226,6 +7288,7 @@
     var htmlRows = '';
     for (var i = rows.length - 1; i >= 0; i--) {
       var r = rows[i];
+      var idPsbEsc = String(r[0] || '').replace(/'/g, "\\'");
       var namaUpper = String(r[3] || '').toUpperCase();
       var kriteria = (r[1] === 'Rumahan / Personal' || !r[1]) ? 'Pelanggan' : String(r[1]);
       var badgeCls = kriteria === 'Member VIP' ? 'tag-VIP' : (kriteria === 'Freedom' ? 'tag-Freedom' : 'tag-Pelanggan');
@@ -7255,8 +7318,8 @@
         '<a href="' + mapUrl + '" target="_blank" class="btn btn-sm btn-map"><i class="fa-solid fa-location-dot"></i> Maps</a>' +
         btnFoto +
         '<a href="https://wa.me/' + waNum + '?text=' + waMsg + '" target="_blank" class="btn btn-sm btn-wa"><i class="fa-brands fa-whatsapp"></i> WA</a>' +
-        '<button type="button" onclick="mulaiEditPsb(\'' + r[0] + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
-        '<button type="button" onclick="hapusPsb(\'' + r[0] + '\')" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Hapus</button>' +
+        '<button type="button" onclick="mulaiEditPsb(\'' + idPsbEsc + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
+        '<button type="button" onclick="hapusPsb(\'' + idPsbEsc + '\')" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Hapus</button>' +
         '</div></td>' +
         '</tr>';
     }
@@ -7264,96 +7327,128 @@
   }
 
   function mulaiEditPsb(id) {
-    var r = listPsb.find(function (x) { return String(x[0]) === String(id); });
-    if (!r) return;
+    var idClean = String(id || '').trim();
+    var daftarPsb = (typeof listPsb !== 'undefined' && Array.isArray(listPsb)) ? listPsb : [];
+    var r = daftarPsb.find(function (x) { return String(x[0] || '').trim() === idClean; });
+    if (!r) {
+      alert('Data PSB (' + idClean + ') tidak ditemukan. Silakan tekan Refresh lalu coba lagi.');
+      return;
+    }
 
-    document.getElementById('box-form-psb').style.display = 'block';
-    document.getElementById('box-form-psb').style.borderTopColor = '#f59e0b';
-    document.getElementById('edit-id-psb').value = r[0];
+    var namaUpper = String(r[3] || '').trim().toUpperCase();
+
+    // Kunci Mode Edit & ID Baris di paling awal agar tidak pernah tertukar dengan form Tambah PSB
+    var boxForm = document.getElementById('box-form-psb');
+    if (boxForm) {
+      boxForm.style.display = 'block';
+      boxForm.style.borderTopColor = '#f59e0b';
+    }
+    setValPsbSafe('edit-id-psb', r[0]);
+
+    var titleForm = document.getElementById('title-form-psb');
+    if (titleForm) titleForm.innerText = 'Edit Data PSB: ' + namaUpper;
+
+    var btnSubmit = document.getElementById('btn-submit-psb');
+    if (btnSubmit) {
+      btnSubmit.className = 'btn btn-warning';
+      btnSubmit.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan';
+    }
+
     fotoBase64Temp = '';
     if (isCoordEditablePsb) toggleEditKoordinatPsb();
 
-    isiDropdownPsb();
+    try {
+      isiDropdownPsb();
 
-    var selKriteria = document.getElementById('psb-kriteria');
-    var kriteriaVal = (r[1] === 'Rumahan / Personal' || !r[1]) ? 'Pelanggan' : String(r[1]);
-    if (Array.from(selKriteria.options).some(function (o) { return o.value === kriteriaVal; })) {
-      selKriteria.value = kriteriaVal;
-    } else {
-      selKriteria.value = 'Pelanggan';
+      var selKriteria = document.getElementById('psb-kriteria');
+      if (selKriteria) {
+        var kriteriaVal = (r[1] === 'Rumahan / Personal' || !r[1]) ? 'Pelanggan' : String(r[1]).trim();
+        var adaKriteria = Array.from(selKriteria.options || []).some(function (o) { return o.value === kriteriaVal; });
+        if (!adaKriteria && kriteriaVal) {
+          selKriteria.innerHTML += '<option value="' + kriteriaVal + '">' + kriteriaVal + '</option>';
+        }
+        selKriteria.value = kriteriaVal || 'Pelanggan';
+      }
+
+      setValPsbSafe('psb-secret', (r[2] && r[2] !== '-') ? String(r[2]).trim() : '');
+
+      var elPass = document.getElementById('psb-password');
+      if (elPass) {
+        var savedPass = (r[19] && r[19] !== '-') ? String(r[19]).trim() : DEFAULT_PASSWORD_PSB;
+        elPass.value = savedPass;
+        elPass.required = false;
+        elPass.placeholder = 'Biarkan kosong jika tidak diganti (Default awal: ' + DEFAULT_PASSWORD_PSB + ')';
+      }
+      var reqPass = document.getElementById('req-pass-psb');
+      var hintPass = document.getElementById('hint-pass-psb');
+      if (reqPass) reqPass.style.display = 'none';
+      if (hintPass) hintPass.style.display = 'block';
+
+      setValPsbSafe('psb-nama', namaUpper);
+      setValPsbSafe('psb-hp', r[4] || '');
+      setValPsbSafe('psb-alamat', r[5] || '');
+      setValPsbSafe('psb-deskripsi', (r[6] && r[6] !== '-') ? r[6] : '');
+      setValPsbSafe('psb-desa', (r[7] && r[7] !== '-') ? r[7] : '');
+      setValPsbSafe('psb-kecamatan', (r[8] && r[8] !== '-') ? r[8] : '');
+      setValPsbSafe('psb-maps', (r[9] && r[9] !== '-') ? r[9] : '');
+
+      var selPkt = document.getElementById('psb-paket');
+      if (selPkt) {
+        var pktRaw = String(r[10] || '').trim();
+        var pktBase = pktRaw.replace(/\s*\([^)]*\)\s*/g, '').trim().toLowerCase();
+        var matchedPktOpt = Array.from(selPkt.options || []).find(function (o) {
+          var oBase = String(o.value || '').replace(/\s*\([^)]*\)\s*/g, '').trim().toLowerCase();
+          return o.value === pktRaw || (pktBase && oBase && oBase === pktBase);
+        });
+        if (matchedPktOpt) {
+          selPkt.value = matchedPktOpt.value;
+        } else if (pktRaw) {
+          selPkt.innerHTML += '<option value="' + pktRaw + '">' + pktRaw + '</option>';
+          selPkt.value = pktRaw;
+        }
+      }
+
+      var selOdp = document.getElementById('psb-odp');
+      if (selOdp) {
+        var odpRaw = String(r[11] || '').trim();
+        var odpBase = odpRaw.replace(/\s*\([^)]*\)\s*/g, '').trim().toLowerCase();
+        var matchedOdpOpt = Array.from(selOdp.options || []).find(function (o) {
+          var oBase = String(o.value || '').replace(/\s*\([^)]*\)\s*/g, '').trim().toLowerCase();
+          return o.value === odpRaw || (odpBase && oBase && oBase === odpBase);
+        });
+        if (matchedOdpOpt) {
+          selOdp.value = matchedOdpOpt.value;
+        } else if (odpRaw) {
+          selOdp.innerHTML += '<option value="' + odpRaw + '" data-kapasitas="8">' + odpRaw + '</option>';
+          selOdp.value = odpRaw;
+        }
+      }
+      updateDropdownPortOdp(r[12]);
+
+      setValPsbSafe('psb-tgl', String(r[13] || '').split('T')[0]);
+
+      var fotoUrl = String(r[14] || '');
+      var boxPreview = document.getElementById('box-preview-foto');
+      if (boxPreview) {
+        if (fotoUrl && fotoUrl !== '-') {
+          var imgPrev = document.getElementById('img-preview-foto');
+          var txtPrev = document.getElementById('txt-preview-foto');
+          if (imgPrev) imgPrev.src = '';
+          if (txtPrev) txtPrev.innerHTML = 'Foto lama tersimpan (<a href="' + fotoUrl + '" target="_blank">Lihat Foto</a>). Pilih file baru jika ingin mengganti.';
+          boxPreview.style.display = 'flex';
+        } else {
+          boxPreview.style.display = 'none';
+        }
+      }
+
+      setValPsbSafe('psb-opm', (r[15] === '-') ? '' : (r[15] || ''));
+      setValPsbSafe('psb-sn', (r[16] === '-') ? '' : (r[16] || ''));
+      setValPsbSafe('psb-biaya', (r[17] === '0' || r[17] === '-') ? '' : (r[17] || ''));
+      setValPsbSafe('psb-status', r[18] || 'Aktif');
+    } catch (errEdit) {
+      console.error('Error saat mengisi field Edit PSB:', errEdit);
     }
 
-    document.getElementById('psb-secret').value = (r[2] && r[2] !== '-') ? r[2] : '';
-
-    var elPass = document.getElementById('psb-password');
-    if (elPass) {
-      var savedPass = (r[19] && r[19] !== '-') ? String(r[19]) : DEFAULT_PASSWORD_PSB;
-      elPass.value = savedPass;
-      elPass.required = false;
-      elPass.placeholder = 'Biarkan kosong jika tidak diganti (Default awal: ' + DEFAULT_PASSWORD_PSB + ')';
-    }
-    var reqPass = document.getElementById('req-pass-psb');
-    var hintPass = document.getElementById('hint-pass-psb');
-    if (reqPass) reqPass.style.display = 'none';
-    if (hintPass) hintPass.style.display = 'block';
-
-    var namaUpper = String(r[3] || '').toUpperCase();
-    document.getElementById('psb-nama').value = namaUpper;
-    document.getElementById('psb-hp').value = r[4] || '';
-    document.getElementById('psb-alamat').value = r[5] || '';
-    document.getElementById('psb-deskripsi').value = (r[6] && r[6] !== '-') ? r[6] : '';
-    document.getElementById('psb-desa').value = (r[7] && r[7] !== '-') ? r[7] : '';
-    document.getElementById('psb-kecamatan').value = (r[8] && r[8] !== '-') ? r[8] : '';
-    document.getElementById('psb-maps').value = (r[9] && r[9] !== '-') ? r[9] : '';
-
-    var selPkt = document.getElementById('psb-paket');
-    var pktRaw = String(r[10] || '').trim();
-    var pktBase = pktRaw.replace(/\s*\([^)]*\)\s*/g, '').trim().toLowerCase();
-    var matchedPktOpt = Array.from(selPkt.options).find(function (o) {
-      var oBase = String(o.value || '').replace(/\s*\([^)]*\)\s*/g, '').trim().toLowerCase();
-      return o.value === pktRaw || (pktBase && oBase && oBase === pktBase);
-    });
-    if (matchedPktOpt) {
-      selPkt.value = matchedPktOpt.value;
-    } else if (pktRaw) {
-      selPkt.innerHTML += '<option value="' + pktRaw + '">' + pktRaw + '</option>';
-      selPkt.value = pktRaw;
-    }
-
-    var selOdp = document.getElementById('psb-odp');
-    var odpRaw = String(r[11] || '').trim();
-    var odpBase = odpRaw.replace(/\s*\([^)]*\)\s*/g, '').trim().toLowerCase();
-    var matchedOdpOpt = Array.from(selOdp.options).find(function (o) {
-      var oBase = String(o.value || '').replace(/\s*\([^)]*\)\s*/g, '').trim().toLowerCase();
-      return o.value === odpRaw || (odpBase && oBase && oBase === odpBase);
-    });
-    if (matchedOdpOpt) {
-      selOdp.value = matchedOdpOpt.value;
-    } else if (odpRaw) {
-      selOdp.innerHTML += '<option value="' + odpRaw + '" data-kapasitas="8">' + odpRaw + '</option>';
-      selOdp.value = odpRaw;
-    }
-    updateDropdownPortOdp(r[12]);
-
-    document.getElementById('psb-tgl').value = String(r[13] || '').split('T')[0];
-
-    var fotoUrl = String(r[14] || '');
-    if (fotoUrl && fotoUrl !== '-') {
-      document.getElementById('img-preview-foto').src = '';
-      document.getElementById('txt-preview-foto').innerHTML = 'Foto lama tersimpan (<a href="' + fotoUrl + '" target="_blank">Lihat Foto</a>). Pilih file baru jika ingin mengganti.';
-      document.getElementById('box-preview-foto').style.display = 'flex';
-    } else {
-      document.getElementById('box-preview-foto').style.display = 'none';
-    }
-
-    document.getElementById('psb-opm').value = (r[15] === '-') ? '' : r[15];
-    document.getElementById('psb-sn').value = (r[16] === '-') ? '' : r[16];
-    document.getElementById('psb-biaya').value = (r[17] === '0' || r[17] === '-') ? '' : r[17];
-    document.getElementById('psb-status').value = r[18] || 'Aktif';
-
-    document.getElementById('title-form-psb').innerText = 'Edit Data PSB: ' + namaUpper;
-    document.getElementById('btn-submit-psb').className = 'btn btn-warning';
-    document.getElementById('btn-submit-psb').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan';
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     var rawMap = String(r[9] || '');
@@ -7391,58 +7486,62 @@
 
   function prosesSimpanPsb(e) {
     e.preventDefault();
-    var latVal = document.getElementById('psb-gps-lat').value.trim();
-    var lngVal = document.getElementById('psb-gps-lng').value.trim();
+    var latVal = (document.getElementById('psb-gps-lat') || {}).value ? document.getElementById('psb-gps-lat').value.trim() : '';
+    var lngVal = (document.getElementById('psb-gps-lng') || {}).value ? document.getElementById('psb-gps-lng').value.trim() : '';
     if (!latVal || !lngVal) {
       return alert('Koordinat Latitude dan Longitude rumah pelanggan wajib diisi.');
     }
-    document.getElementById('psb-maps').value = latVal + ', ' + lngVal;
+    setValPsbSafe('psb-maps', latVal + ', ' + lngVal);
 
     var btn = document.getElementById('btn-submit-psb');
-    var asli = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = fotoBase64Temp
-      ? '<i class="fa-solid fa-spinner fa-spin"></i> Mengompres & Menyimpan...'
-      : '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+    var asli = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = fotoBase64Temp
+        ? '<i class="fa-solid fa-spinner fa-spin"></i> Mengompres & Menyimpan...'
+        : '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+    }
 
     kompresFotoPsbBase64(fotoBase64Temp, function (fotoSiapKirim) {
-      var editId = document.getElementById('edit-id-psb').value;
+      var editId = (document.getElementById('edit-id-psb') || {}).value || '';
       var elPass = document.getElementById('psb-password');
       var passVal = elPass ? elPass.value.trim() : '';
       if (!editId && !passVal) {
         passVal = DEFAULT_PASSWORD_PSB;
       }
 
-      var namaUpper = document.getElementById('psb-nama').value.trim().toUpperCase();
+      var namaUpper = ((document.getElementById('psb-nama') || {}).value || '').trim().toUpperCase();
 
       var payload = {
         id_psb: editId,
-        kriteria: document.getElementById('psb-kriteria').value,
-        id_secret: document.getElementById('psb-secret').value,
+        kriteria: (document.getElementById('psb-kriteria') || {}).value || 'Pelanggan',
+        id_secret: (document.getElementById('psb-secret') || {}).value || '',
         password_pppoe: passVal,
         nama_ktp: namaUpper,
-        no_hp: document.getElementById('psb-hp').value,
-        alamat: document.getElementById('psb-alamat').value,
-        deskripsi_alamat: document.getElementById('psb-deskripsi').value,
-        desa: document.getElementById('psb-desa').value,
-        kecamatan: document.getElementById('psb-kecamatan').value,
-        maps: document.getElementById('psb-maps').value,
-        paket: document.getElementById('psb-paket').value,
-        odp: document.getElementById('psb-odp').value,
-        port_odp: document.getElementById('psb-port').value,
-        tgl_pasang: document.getElementById('psb-tgl').value,
+        no_hp: (document.getElementById('psb-hp') || {}).value || '',
+        alamat: (document.getElementById('psb-alamat') || {}).value || '',
+        deskripsi_alamat: (document.getElementById('psb-deskripsi') || {}).value || '',
+        desa: (document.getElementById('psb-desa') || {}).value || '',
+        kecamatan: (document.getElementById('psb-kecamatan') || {}).value || '',
+        maps: (document.getElementById('psb-maps') || {}).value || '',
+        paket: (document.getElementById('psb-paket') || {}).value || '',
+        odp: (document.getElementById('psb-odp') || {}).value || '',
+        port_odp: (document.getElementById('psb-port') || {}).value || '',
+        tgl_pasang: (document.getElementById('psb-tgl') || {}).value || '',
         foto_base64: fotoSiapKirim,
-        opm: document.getElementById('psb-opm').value,
-        sn_ont: document.getElementById('psb-sn').value,
-        biaya_psb: document.getElementById('psb-biaya').value,
-        status_layanan: document.getElementById('psb-status').value
+        opm: (document.getElementById('psb-opm') || {}).value || '',
+        sn_ont: (document.getElementById('psb-sn') || {}).value || '',
+        biaya_psb: (document.getElementById('psb-biaya') || {}).value || '',
+        status_layanan: (document.getElementById('psb-status') || {}).value || 'Aktif'
       };
 
       var fn = payload.id_psb ? 'updateDataPsb' : 'simpanDataPsb';
       google.script.run
         .withSuccessHandler(function (res) {
-          btn.disabled = false;
-          btn.innerHTML = asli;
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = asli;
+          }
 
           if (Array.isArray(res)) {
             listPsb = res;
@@ -7462,8 +7561,10 @@
           if (typeof renderTabelBilling === 'function') renderTabelBilling();
         })
         .withFailureHandler(function (err) {
-          btn.disabled = false;
-          btn.innerHTML = asli;
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = asli;
+          }
           alert('Gagal menyimpan data PSB:\n' + err.message);
         })[fn](payload);
     });
