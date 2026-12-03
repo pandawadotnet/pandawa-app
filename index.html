@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261204-021345";
+  var CURRENT_BUILD = "20261204-023920";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -273,8 +273,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-021345">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-021345">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-023920">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-023920">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1652,7 +1652,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-021345" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-023920" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -1697,7 +1697,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-021345" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-023920" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -4389,6 +4389,27 @@
     broadcast: false
   };
 
+  // Pelindung Global: Mencegah fetch ke Google Apps Script menggantung selamanya (Max 25 detik)
+  (function () {
+    if (typeof window.fetch === 'function' && !window.__pwFetchWrapped) {
+      window.__pwFetchWrapped = true;
+      var origFetch = window.fetch;
+      window.fetch = function (resource, init) {
+        var urlStr = typeof resource === 'string' ? resource : (resource && resource.url ? resource.url : '');
+        if (urlStr.indexOf('script.google.com') !== -1) {
+          init = init || {};
+          init.cache = 'no-store';
+          if (!init.signal && typeof AbortController !== 'undefined') {
+            var controller = new AbortController();
+            init.signal = controller.signal;
+            setTimeout(function () { controller.abort(); }, 25000);
+          }
+        }
+        return origFetch.call(this, resource, init);
+      };
+    }
+  })();
+
   function toggleSidebar(show) {
     var sb = document.getElementById('sidebar');
     var ov = document.getElementById('sidebar-overlay');
@@ -4430,9 +4451,13 @@
       } else if (typeof muatHalamanHotspot === 'function') {
         muatHalamanHotspot();
       }
-    } else if (sectionId === 'sec-psb' && typeof isiDropdownPsb === 'function') {
-      isiDropdownPsb();
-      if (typeof renderTabelPsb === 'function') renderTabelPsb();
+    } else if (sectionId === 'sec-psb') {
+      if (typeof isiDropdownPsb === 'function') isiDropdownPsb();
+      if (typeof listPsb !== 'undefined' && Array.isArray(listPsb) && listPsb.length > 0) {
+        if (typeof renderTabelPsb === 'function') renderTabelPsb();
+      } else if (typeof refreshPsb === 'function') {
+        refreshPsb();
+      }
     } else if (sectionId === 'sec-pelanggan' && typeof muatHalamanPelanggan === 'function') {
       muatHalamanPelanggan();
     } else if (sectionId === 'sec-billing' && typeof muatHalamanBilling === 'function') {
@@ -4545,6 +4570,13 @@
   // STAGGERED STARTUP LOAD (BERJARAK AGAR BEBAS STORAGE LOCK)
   // ============================================================
   window.addEventListener('load', function () {
+    // Paksa Service Worker memeriksa update terbaru agar tidak nyangkut versi lama
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (reg) { reg.update(); });
+      });
+    }
+
     if (typeof muatHalamanDashboard === 'function') muatHalamanDashboard();
 
     var antreanModul = [
@@ -4556,7 +4588,7 @@
     ];
 
     antreanModul.forEach(function (tugas, urutan) {
-      setTimeout(tugas, (urutan + 1) * 900);
+      setTimeout(tugas, (urutan + 1) * 1000);
     });
   });
 
@@ -7559,24 +7591,50 @@
           renderTabelPsb();
           if (typeof muatHalamanPelanggan === 'function') muatHalamanPelanggan();
           if (typeof renderTabelBilling === 'function') renderTabelBilling();
+
+          if (res && res.mikrotikWarning) {
+            alert(res.mikrotikWarning);
+          }
         })
         .withFailureHandler(function (err) {
           if (btn) {
             btn.disabled = false;
             btn.innerHTML = asli;
           }
-          alert('Gagal menyimpan data PSB:\n' + err.message);
+          var pesan = (err && err.name === 'AbortError')
+            ? 'Koneksi ke server melebihi batas waktu (25 detik). Silakan coba tekan Simpan sekali lagi.'
+            : (err && err.message ? err.message : 'Gagal terhubung ke server.');
+          alert('Gagal menyimpan data PSB:\n' + pesan);
         })[fn](payload);
     });
   }
 
   function refreshPsb() {
-    google.script.run.withSuccessHandler(function (res) {
-      listPsb = res || [];
-      renderTabelPsb();
-      if (typeof muatHalamanPelanggan === 'function') muatHalamanPelanggan();
-      if (typeof renderTabelBilling === 'function') renderTabelBilling();
-    }).getDataPsb();
+    var tb = document.getElementById('tabel-psb');
+    if (tb && (!Array.isArray(listPsb) || listPsb.length === 0)) {
+      tb.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b; padding:24px;"><i class="fa-solid fa-spinner fa-spin"></i> Sedang mengambil data PSB dari server...</td></tr>';
+    }
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        listPsb = Array.isArray(res) ? res : [];
+        renderTabelPsb();
+        if (typeof muatHalamanPelanggan === 'function') muatHalamanPelanggan();
+        if (typeof renderTabelBilling === 'function') renderTabelBilling();
+      })
+      .withFailureHandler(function (err) {
+        var pesan = (err && err.name === 'AbortError')
+          ? 'Koneksi ke server melebihi batas waktu (25 detik).'
+          : (err && err.message ? err.message : 'Gagal terhubung ke server Apps Script.');
+        if (tb) {
+          tb.innerHTML =
+            '<tr><td colspan="6" style="text-align:center; color:#dc2626; padding:24px;">' +
+            '<i class="fa-solid fa-triangle-exclamation"></i> <strong>Gagal memuat data PSB:</strong> ' + pesan +
+            '<br><button type="button" onclick="refreshPsb()" class="btn btn-primary btn-sm" style="margin-top:10px;"><i class="fa-solid fa-rotate"></i> Coba Muat Ulang</button>' +
+            '</td></tr>';
+        }
+      })
+      .getDataPsb();
   }
 
   function hapusPsb(id) {
