@@ -16,15 +16,82 @@
     pointer-events: none;
     box-shadow: 0 0 8px rgba(2, 132, 199, 0.5);
   }
+  #pw-toast-box {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #1e293b;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+    z-index: 999999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    max-width: 90vw;
+    text-align: center;
+  }
+  #pw-toast-box.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  #pw-toast-box.toast-ok { background: #0f766e; }
+  #pw-toast-box.toast-warn { background: #b45309; }
+  #pw-toast-box.toast-err { background: #b91c1c; }
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261203-214257";
+  var CURRENT_BUILD = "20261203-215127";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
   var loaderTimer = null;
   var dashRefreshTimer = null;
+  var toastTimer = null;
+
+  // Notifikasi Toast Melayang
+  window.pwToast = function(pesan, tipe) {
+    if (!document.body) return;
+    var box = document.getElementById("pw-toast-box");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "pw-toast-box";
+      document.body.appendChild(box);
+    }
+    box.className = "";
+    if (tipe === "ok") box.classList.add("toast-ok");
+    else if (tipe === "warn") box.classList.add("toast-warn");
+    else if (tipe === "err") box.classList.add("toast-err");
+
+    box.textContent = pesan;
+    void box.offsetWidth;
+    box.classList.add("show");
+
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() {
+      box.classList.remove("show");
+    }, 3200);
+  };
+
+  // Bersihkan seluruh cache lokal saat ada perubahan data (simpan/edit/bayar/hapus)
+  function bersihkanCacheLokal() {
+    try {
+      var keysToRemove = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(CACHE_PREFIX) === 0) {
+          keysToRemove.push(k);
+        }
+      }
+      keysToRemove.forEach(function(k) {
+        localStorage.removeItem(k);
+      });
+    } catch (e) {}
+  }
 
   // Perbarui tampilan angka & grafik Dashboard otomatis setiap kali data baru masuk
   function jadwalkanRefreshDashboard() {
@@ -64,6 +131,34 @@
     }
   }
 
+  // Kirim request ke GAS dengan fitur Auto-Retry otomatis saat sinyal terputus
+  function fetchDenganRetry(fnName, args, sisaPercobaan) {
+    return fetch(GAS_ENDPOINT, {
+      method: "POST",
+      credentials: "omit",
+      cache: "no-store",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ fn: fnName, args: args })
+    })
+    .then(function(r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    })
+    .catch(function(err) {
+      if (sisaPercobaan > 0) {
+        if (!/^get/i.test(fnName)) {
+          window.pwToast("Sinyal tidak stabil, mencoba kirim ulang...", "warn");
+        }
+        return new Promise(function(resolve) {
+          setTimeout(resolve, 1200);
+        }).then(function() {
+          return fetchDenganRetry(fnName, args, sisaPercobaan - 1);
+        });
+      }
+      throw err;
+    });
+  }
+
   // Cek otomatis ke version.json tanpa cache browser
   fetch("./version.json?t=" + Date.now(), { cache: "no-store" })
     .then(function(r) { return r.ok ? r.json() : null; })
@@ -88,7 +183,8 @@
         return function() {
           var fnName = String(prop);
           var args = Array.prototype.slice.call(arguments);
-          var isCacheableRead = /^get/i.test(fnName) && args.length === 0;
+          var isReadOp = /^get/i.test(fnName);
+          var isCacheableRead = isReadOp && args.length === 0;
           var cacheKey = CACHE_PREFIX + fnName;
           var servedFromCache = false;
 
@@ -109,25 +205,21 @@
             } catch (e) {}
           }
 
-          // 2. Tetap ambil data terbaru dari server Google Sheets di latar belakang
+          // 2. Jalankan request ke server dengan Auto-Retry (1x ulang jika gagal jaringan)
           setGlobalLoading(1);
-          fetch(GAS_ENDPOINT, {
-            method: "POST",
-            credentials: "omit",
-            cache: "no-store",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ fn: fnName, args: args })
-          })
-          .then(function(r) { return r.json(); })
+          fetchDenganRetry(fnName, args, 1)
           .then(function(res) {
             setGlobalLoading(-1);
             if (!res.ok) throw new Error(res.error || "Terjadi kesalahan pada server.");
 
-            // Simpan hasil terbaru ke cache lokal untuk pembukaan berikutnya
             if (isCacheableRead && res.result !== null && res.result !== undefined) {
               try {
                 localStorage.setItem(cacheKey, JSON.stringify(res.result));
               } catch (e) {}
+            } else if (!isReadOp) {
+              // Jika aksi tulis/ubah/hapus berhasil, bersihkan cache lama agar selalu segar
+              bersihkanCacheLokal();
+              window.pwToast("Sinkronisasi data berhasil", "ok");
             }
 
             if (typeof state.onSuccess === "function") {
@@ -138,6 +230,9 @@
           .catch(function(err) {
             setGlobalLoading(-1);
             if (!servedFromCache) {
+              if (!isReadOp) {
+                window.pwToast("Gagal terhubung ke server. Periksa sinyal internet.", "err");
+              }
               if (typeof state.onFailure === "function") {
                 state.onFailure(err, state.userObj);
               } else {
@@ -161,8 +256,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-214257">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-214257">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-215127">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-215127">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1540,7 +1635,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-214257" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-215127" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -1585,7 +1680,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-214257" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-215127" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
