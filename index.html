@@ -2,10 +2,54 @@
 <html lang="id">
 
 <head>
+<style>
+  #pw-top-loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, #0284c7, #38bdf8, #0ea5e9);
+    z-index: 999999;
+    transition: width 0.25s ease, opacity 0.2s ease;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 0 8px rgba(2, 132, 199, 0.5);
+  }
+</style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261203-173242";
+  var CURRENT_BUILD = "20261203-212857";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
+  var CACHE_PREFIX = "pw_swr_v1_";
+  var activeReqCount = 0;
+  var loaderTimer = null;
+
+  // Mesin indikator garis loading di paling atas layar
+  function setGlobalLoading(delta) {
+    activeReqCount = Math.max(0, activeReqCount + delta);
+    var bar = document.getElementById("pw-top-loader");
+    if (!bar && document.body) {
+      bar = document.createElement("div");
+      bar.id = "pw-top-loader";
+      document.body.appendChild(bar);
+    }
+    if (!bar) return;
+
+    if (activeReqCount > 0) {
+      clearTimeout(loaderTimer);
+      bar.style.opacity = "1";
+      bar.style.width = activeReqCount === 1 ? "65%" : "85%";
+    } else {
+      bar.style.width = "100%";
+      loaderTimer = setTimeout(function() {
+        bar.style.opacity = "0";
+        setTimeout(function() {
+          if (activeReqCount === 0) bar.style.width = "0%";
+        }, 200);
+      }, 180);
+    }
+  }
 
   // Cek otomatis ke version.json tanpa cache browser
   fetch("./version.json?t=" + Date.now(), { cache: "no-store" })
@@ -27,28 +71,71 @@
         if (prop === "withSuccessHandler") return function(fn) { return createRunner({ onSuccess: fn, onFailure: state.onFailure, userObj: state.userObj }); };
         if (prop === "withFailureHandler") return function(fn) { return createRunner({ onSuccess: state.onSuccess, onFailure: fn, userObj: state.userObj }); };
         if (prop === "withUserObject") return function(obj) { return createRunner({ onSuccess: state.onSuccess, onFailure: state.onFailure, userObj: obj }); };
+
         return function() {
+          var fnName = String(prop);
           var args = Array.prototype.slice.call(arguments);
+          var isCacheableRead = /^get/i.test(fnName) && args.length === 0;
+          var cacheKey = CACHE_PREFIX + fnName;
+          var servedFromCache = false;
+
+          // 1. Jika fungsi pembaca data (get...), tampilkan cache lokal seketika (< 0.1 detik)
+          if (isCacheableRead && typeof state.onSuccess === "function") {
+            try {
+              var rawCached = localStorage.getItem(cacheKey);
+              if (rawCached) {
+                var parsedCached = JSON.parse(rawCached);
+                servedFromCache = true;
+                setTimeout(function() {
+                  try {
+                    state.onSuccess(parsedCached, state.userObj);
+                  } catch (e) {}
+                }, 0);
+              }
+            } catch (e) {}
+          }
+
+          // 2. Tetap ambil data terbaru dari server Google Sheets di latar belakang
+          setGlobalLoading(1);
           fetch(GAS_ENDPOINT, {
             method: "POST",
             credentials: "omit",
             cache: "no-store",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ fn: String(prop), args: args })
+            body: JSON.stringify({ fn: fnName, args: args })
           })
           .then(function(r) { return r.json(); })
           .then(function(res) {
+            setGlobalLoading(-1);
             if (!res.ok) throw new Error(res.error || "Terjadi kesalahan pada server.");
-            if (typeof state.onSuccess === "function") state.onSuccess(res.result, state.userObj);
+
+            // Simpan hasil terbaru ke cache lokal untuk pembukaan berikutnya
+            if (isCacheableRead && res.result !== null && res.result !== undefined) {
+              try {
+                localStorage.setItem(cacheKey, JSON.stringify(res.result));
+              } catch (e) {}
+            }
+
+            if (typeof state.onSuccess === "function") {
+              state.onSuccess(res.result, state.userObj);
+            }
           })
           .catch(function(err) {
-            if (typeof state.onFailure === "function") state.onFailure(err, state.userObj);
-            else console.error("GAS API Error [" + String(prop) + "]:", err);
+            setGlobalLoading(-1);
+            // Jika data cache sudah tampil, jangan ganggu user dengan error jaringan sementara
+            if (!servedFromCache) {
+              if (typeof state.onFailure === "function") {
+                state.onFailure(err, state.userObj);
+              } else {
+                console.error("GAS API Error [" + fnName + "]:", err);
+              }
+            }
           });
         };
       }
     });
   }
+
   window.google = window.google || {};
   window.google.script = window.google.script || {};
   window.google.script.run = createRunner({});
@@ -60,8 +147,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-173242">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-173242">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-212857">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-212857">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1439,7 +1526,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-173242" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-212857" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -1484,7 +1571,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-173242" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-212857" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
