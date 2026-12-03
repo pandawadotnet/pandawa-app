@@ -5872,8 +5872,13 @@
       selOdp.innerHTML = '<option value="">-- Pilih ODP --</option>';
       ODP_TIKET_CACHE.forEach(function (o) {
         var opt = document.createElement('option');
-        opt.value = o;
-        opt.textContent = o;
+        if (typeof o === 'object' && o !== null) {
+          opt.value = o.value;
+          opt.textContent = o.label;
+        } else {
+          opt.value = o;
+          opt.textContent = o;
+        }
         selOdp.appendChild(opt);
       });
     }
