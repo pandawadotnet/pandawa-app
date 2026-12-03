@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261203-222025";
+  var CURRENT_BUILD = "20261203-223539";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -273,8 +273,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-222025">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-222025">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-223539">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-223539">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1652,7 +1652,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-222025" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-223539" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -1697,7 +1697,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-222025" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-223539" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -6204,6 +6204,34 @@
     return isGithubDaftar ? base : (base + '?page=daftar');
   }
 
+  function normalisasiNamaOdp(str) {
+    return String(str || '')
+      .trim()
+      .toLowerCase()
+      .replace(/\s*\([^)]*\)\s*/g, '')
+      .replace(/\s*\[[^\]]*\]\s*/g, '')
+      .trim();
+  }
+
+  function isSameOdp(odpA, odpB) {
+    var aRaw = String(odpA || '').trim().toLowerCase();
+    var bRaw = String(odpB || '').trim().toLowerCase();
+    if (!aRaw || !bRaw) return false;
+    if (aRaw === bRaw) return true;
+    var aBase = normalisasiNamaOdp(aRaw);
+    var bBase = normalisasiNamaOdp(bRaw);
+    return Boolean(aBase && bBase && aBase === bBase);
+  }
+
+  function normalisasiNomorPort(portVal) {
+    var s = String(portVal || '').trim();
+    if (!s || s === '-') return '';
+    if (/^cadangan/i.test(s)) {
+      return s.toLowerCase();
+    }
+    return s.replace(/^port\s*/i, '').trim();
+  }
+
   function muatHalamanTicketing() {
     muatDataTiketing();
   }
@@ -6220,9 +6248,12 @@
       tbody.innerHTML = '<tr><td colspan="7" class="tkt-empty-row" style="text-align:center; padding:24px; color:#64748b;"><i class="fa-solid fa-spinner fa-spin"></i> Memuat data tiket...</td></tr>';
     }
 
-    // Pastikan data PSB juga tersedia di memori agar pengecekan Port ODP selalu akurat
+    // Pastikan data PSB & Infrastruktur tersedia di memori untuk sinkronisasi ODP & Port
     if (typeof listPsb !== 'undefined' && (!Array.isArray(listPsb) || listPsb.length === 0) && typeof refreshPsb === 'function') {
       refreshPsb();
+    }
+    if (typeof listInfra !== 'undefined' && (!Array.isArray(listInfra) || listInfra.length === 0) && typeof refreshInfra === 'function') {
+      refreshInfra();
     }
 
     google.script.run
@@ -6273,20 +6304,18 @@
   }
 
   function cariKapasitasOdp(odpVal, labelText) {
-    // 1. Cek dari data global infrastruktur (listInfra)
     if (typeof listInfra !== 'undefined' && Array.isArray(listInfra)) {
       for (var i = 0; i < listInfra.length; i++) {
         var inf = listInfra[i];
         if (inf[1] === 'ODP') {
           var fullVal = inf[2] + ' (' + inf[0] + ')';
-          if (String(fullVal) === String(odpVal) || String(inf[2]) === String(odpVal)) {
+          if (isSameOdp(fullVal, odpVal) || isSameOdp(inf[2], odpVal)) {
             var kapInfra = parseInt(inf[6], 10);
             if (!isNaN(kapInfra) && kapInfra > 0) return kapInfra;
           }
         }
       }
     }
-    // 2. Cek dari teks label (contoh: "ODP-01 [INF-001 - Kapasitas 8 Port]")
     var m = String(labelText || '').match(/Kapasitas\s*(\d+)/i);
     if (m && m[1]) {
       var kapLabel = parseInt(m[1], 10);
@@ -6314,7 +6343,19 @@
       var curOdp = selOdp.value;
       selOdp.innerHTML = '<option value="">-- Pilih ODP --</option>';
 
-      if (ODP_TIKET_CACHE && ODP_TIKET_CACHE.length > 0) {
+      // Prioritaskan listInfra agar format value 100% sama dengan form PSB: "Nama ODP (INF-xxx)"
+      if (typeof listInfra !== 'undefined' && Array.isArray(listInfra) && listInfra.length > 0) {
+        listInfra.forEach(function (inf) {
+          if (inf[1] === 'ODP') {
+            var opt = document.createElement('option');
+            var valOdp = inf[2] + ' (' + inf[0] + ')';
+            opt.value = valOdp;
+            opt.textContent = inf[2] + ' [' + inf[0] + ' - Kapasitas ' + inf[6] + ' Port]';
+            opt.setAttribute('data-kapasitas', inf[6] || 8);
+            selOdp.appendChild(opt);
+          }
+        });
+      } else if (ODP_TIKET_CACHE && ODP_TIKET_CACHE.length > 0) {
         ODP_TIKET_CACHE.forEach(function (o) {
           var opt = document.createElement('option');
           if (typeof o === 'object' && o !== null) {
@@ -6329,21 +6370,30 @@
           }
           selOdp.appendChild(opt);
         });
-      } else if (typeof listInfra !== 'undefined' && Array.isArray(listInfra)) {
-        listInfra.forEach(function (inf) {
-          if (inf[1] === 'ODP') {
-            var opt = document.createElement('option');
-            var valOdp = inf[2] + ' (' + inf[0] + ')';
-            opt.value = valOdp;
-            opt.textContent = inf[2] + ' [' + inf[0] + ' - Kapasitas ' + inf[6] + ' Port]';
-            opt.setAttribute('data-kapasitas', inf[6] || 8);
-            selOdp.appendChild(opt);
-          }
-        });
       }
 
-      if (curOdp) selOdp.value = curOdp;
+      if (curOdp) {
+        var matchedOpt = Array.from(selOdp.options).find(function (o) {
+          return isSameOdp(o.value, curOdp);
+        });
+        if (matchedOpt) selOdp.value = matchedOpt.value;
+      }
     }
+  }
+
+  function setHintStatusPortTiket(htmlText) {
+    var selPort = document.getElementById('tkt-port');
+    if (!selPort || !selPort.parentElement) return;
+    var hint = document.getElementById('tkt-port-status-hint');
+    if (!hint) {
+      hint = document.createElement('small');
+      hint.id = 'tkt-port-status-hint';
+      hint.style.display = 'block';
+      hint.style.marginTop = '4px';
+      hint.style.fontSize = '11.5px';
+      selPort.parentElement.appendChild(hint);
+    }
+    hint.innerHTML = htmlText;
   }
 
   // Sinkronisasi otomatis Port ODP dari data PSB (listPsb) & Tiket Aktif
@@ -6357,6 +6407,7 @@
 
     if (!selectedOpt || !selectedOpt.value) {
       selPort.innerHTML = '<option value="">-- Pilih ODP Dahulu --</option>';
+      setHintStatusPortTiket('');
       return;
     }
 
@@ -6364,13 +6415,15 @@
     var kapasitas = parseInt(selectedOpt.getAttribute('data-kapasitas'), 10) || cariKapasitasOdp(odpVal, selectedOpt.textContent);
 
     var portTerpakaiMap = {};
+    var dataPsbList = (typeof listPsb !== 'undefined' && Array.isArray(listPsb)) ? listPsb : [];
 
-    // 1. Cek port yang sudah terisi di Database PSB (listPsb)
-    if (typeof listPsb !== 'undefined' && Array.isArray(listPsb)) {
-      for (var i = 0; i < listPsb.length; i++) {
-        var row = listPsb[i];
-        if (String(row[11]) === odpVal && row[12]) {
-          portTerpakaiMap[String(row[12])] = 'Terpakai: ' + String(row[3] || '').toUpperCase();
+    // 1. Cek seluruh port yang sudah terpakai di Database PSB (listPsb)
+    for (var i = 0; i < dataPsbList.length; i++) {
+      var row = dataPsbList[i];
+      if (isSameOdp(row[11], odpVal)) {
+        var pNorm = normalisasiNomorPort(row[12]);
+        if (pNorm) {
+          portTerpakaiMap[pNorm] = 'Terpakai: ' + String(row[3] || '').toUpperCase();
         }
       }
     }
@@ -6383,32 +6436,34 @@
         String(tkt[0]) !== editTicketId &&
         stTkt !== 'Diproses PSB' &&
         stTkt !== 'Batal' &&
-        String(tkt[11]) === odpVal &&
-        tkt[12]
+        isSameOdp(tkt[11], odpVal)
       ) {
-        var pKey = String(tkt[12]);
-        if (!portTerpakaiMap[pKey]) {
-          portTerpakaiMap[pKey] = 'Booking Tiket: ' + String(tkt[3] || '').toUpperCase();
+        var pTktNorm = normalisasiNomorPort(tkt[12]);
+        if (pTktNorm && !portTerpakaiMap[pTktNorm]) {
+          portTerpakaiMap[pTktNorm] = 'Booking Tiket: ' + String(tkt[3] || '').toUpperCase();
         }
       }
     }
 
     var optPort = '<option value="">-- Pilih Nomor Port --</option>';
+    var jumlahTersedia = 0;
 
     for (var portNum = 1; portNum <= kapasitas; portNum++) {
       var pStr = String(portNum);
       if (portTerpakaiMap[pStr]) {
-        optPort += '<option value="' + pStr + '" disabled>Port ' + pStr + ' (' + portTerpakaiMap[pStr] + ')</option>';
+        optPort += '<option value="' + pStr + '" disabled style="color:#dc2626; background:#fef2f2;">❌ Port ' + pStr + ' (' + portTerpakaiMap[pStr] + ')</option>';
       } else {
-        optPort += '<option value="' + pStr + '">Port ' + pStr + ' (Tersedia)</option>';
+        jumlahTersedia++;
+        optPort += '<option value="' + pStr + '" style="color:#15803d; font-weight:600;">✅ Port ' + pStr + ' (Tersedia)</option>';
       }
     }
 
     var portCadangan = ['Cadangan 1', 'Cadangan 2'];
     for (var c = 0; c < portCadangan.length; c++) {
       var cStr = portCadangan[c];
-      if (portTerpakaiMap[cStr]) {
-        optPort += '<option value="' + cStr + '" disabled>' + cStr + ' (' + portTerpakaiMap[cStr] + ')</option>';
+      var cKey = cStr.toLowerCase();
+      if (portTerpakaiMap[cKey]) {
+        optPort += '<option value="' + cStr + '" disabled style="color:#dc2626; background:#fef2f2;">❌ ' + cStr + ' (' + portTerpakaiMap[cKey] + ')</option>';
       } else {
         optPort += '<option value="' + cStr + '">' + cStr + ' (Slot Kosong / Transit)</option>';
       }
@@ -6417,12 +6472,21 @@
     selPort.innerHTML = optPort;
 
     if (portTerpilihSaatEdit) {
-      var pVal = String(portTerpilihSaatEdit);
-      var adaOpsi = Array.from(selPort.options).some(function (o) { return o.value === pVal; });
-      if (!adaOpsi) {
-        selPort.innerHTML += '<option value="' + pVal + '">Port ' + pVal + '</option>';
+      var pEditNorm = normalisasiNomorPort(portTerpilihSaatEdit);
+      var matchedPortOpt = Array.from(selPort.options).find(function (o) {
+        return normalisasiNomorPort(o.value) === pEditNorm;
+      });
+      if (matchedPortOpt) {
+        selPort.value = matchedPortOpt.value;
       }
-      selPort.value = pVal;
+    }
+
+    if (dataPsbList.length === 0) {
+      setHintStatusPortTiket('<span style="color:#0284c7;"><i class="fa-solid fa-spinner fa-spin"></i> Memeriksa port terpakai di PSB...</span>');
+    } else if (jumlahTersedia === 0) {
+      setHintStatusPortTiket('<span style="color:#dc2626; font-weight:600;">⚠️ Semua ' + kapasitas + ' port utama ODP ini sudah penuh!</span>');
+    } else {
+      setHintStatusPortTiket('<span style="color:#0f766e;">Tersedia <b>' + jumlahTersedia + '</b> dari ' + kapasitas + ' port utama</span>');
     }
   }
 
@@ -6631,6 +6695,32 @@
     }
   }
 
+  function segarkanDataReferensiTiket(portSaatIni) {
+    if (typeof listInfra !== 'undefined' && (!Array.isArray(listInfra) || listInfra.length === 0)) {
+      google.script.run.withSuccessHandler(function (resInf) {
+        listInfra = resInf || [];
+        var curOdp = document.getElementById('tkt-odp').value;
+        var curPort = document.getElementById('tkt-port').value || portSaatIni;
+        isiDropdownModalTiket();
+        if (curOdp) {
+          var matched = Array.from(document.getElementById('tkt-odp').options).find(function (o) {
+            return isSameOdp(o.value, curOdp);
+          });
+          if (matched) document.getElementById('tkt-odp').value = matched.value;
+        }
+        updateDropdownPortTiket(curPort);
+      }).getDataInfra();
+    }
+
+    if (typeof listPsb !== 'undefined' && (!Array.isArray(listPsb) || listPsb.length === 0)) {
+      google.script.run.withSuccessHandler(function (resPsb) {
+        listPsb = resPsb || [];
+        var curPort = document.getElementById('tkt-port').value || portSaatIni;
+        updateDropdownPortTiket(curPort);
+      }).getDataPsb();
+    }
+  }
+
   function bukaModalTiketBaru() {
     document.getElementById('modal-tiket-title').textContent = 'Buat Tiket Pemasangan Baru';
     document.getElementById('formTiketAdmin').reset();
@@ -6639,6 +6729,7 @@
     isiDropdownModalTiket();
     updateDropdownPortTiket('');
     document.getElementById('modal-tiket').style.display = 'flex';
+    segarkanDataReferensiTiket('');
   }
 
   function bukaModalEditTiket(idTiket) {
@@ -6665,10 +6756,19 @@
     document.getElementById('tkt-catatan').value = r[10];
 
     var selOdp = document.getElementById('tkt-odp');
-    if (r[11] && !Array.from(selOdp.options).some(function (o) { return o.value === r[11]; })) {
-      selOdp.innerHTML += '<option value="' + r[11] + '" data-kapasitas="8">' + r[11] + '</option>';
+    if (r[11]) {
+      var matchedOdpOpt = Array.from(selOdp.options).find(function (o) {
+        return isSameOdp(o.value, r[11]);
+      });
+      if (matchedOdpOpt) {
+        selOdp.value = matchedOdpOpt.value;
+      } else {
+        selOdp.innerHTML += '<option value="' + r[11] + '" data-kapasitas="' + cariKapasitasOdp(r[11], r[11]) + '">' + r[11] + '</option>';
+        selOdp.value = r[11];
+      }
+    } else {
+      selOdp.value = '';
     }
-    selOdp.value = r[11] || '';
 
     // Isi dropdown Port ODP otomatis sesuai kapasitas & cek port terpakai di PSB
     updateDropdownPortTiket(r[12]);
@@ -6681,15 +6781,7 @@
     document.getElementById('tkt-pass-wifi').value = r[19] || '';
 
     document.getElementById('modal-tiket').style.display = 'flex';
-
-    // Jika listPsb belum termuat di memori, tarik di latar belakang lalu segarkan status port
-    if (typeof listPsb !== 'undefined' && (!Array.isArray(listPsb) || listPsb.length === 0)) {
-      google.script.run.withSuccessHandler(function (resPsb) {
-        listPsb = resPsb || [];
-        var curPort = document.getElementById('tkt-port').value || r[12];
-        updateDropdownPortTiket(curPort);
-      }).getDataPsb();
-    }
+    segarkanDataReferensiTiket(r[12]);
   }
 
   function tutupModalTiket() {
