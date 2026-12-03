@@ -4,46 +4,46 @@
 <head>
 <script>
 (function() {
+  var CURRENT_BUILD = "20261203-132034";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
+
+  // Cek otomatis ke version.json tanpa cache browser
+  fetch("./version.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function(r) { return r.ok ? r.json() : null; })
+    .then(function(data) {
+      if (data && data.version && data.version !== CURRENT_BUILD) {
+        var url = new URL(window.location.href);
+        if (url.searchParams.get("v") !== data.version) {
+          url.searchParams.set("v", data.version);
+          window.location.replace(url.toString());
+        }
+      }
+    })
+    .catch(function() {});
+
   function createRunner(state) {
     return new Proxy(function() {}, {
       get: function(target, prop) {
-        if (prop === "withSuccessHandler") {
-          return function(fn) {
-            return createRunner({ onSuccess: fn, onFailure: state.onFailure, userObj: state.userObj });
-          };
-        }
-        if (prop === "withFailureHandler") {
-          return function(fn) {
-            return createRunner({ onSuccess: state.onSuccess, onFailure: fn, userObj: state.userObj });
-          };
-        }
-        if (prop === "withUserObject") {
-          return function(obj) {
-            return createRunner({ onSuccess: state.onSuccess, onFailure: state.onFailure, userObj: obj });
-          };
-        }
+        if (prop === "withSuccessHandler") return function(fn) { return createRunner({ onSuccess: fn, onFailure: state.onFailure, userObj: state.userObj }); };
+        if (prop === "withFailureHandler") return function(fn) { return createRunner({ onSuccess: state.onSuccess, onFailure: fn, userObj: state.userObj }); };
+        if (prop === "withUserObject") return function(obj) { return createRunner({ onSuccess: state.onSuccess, onFailure: state.onFailure, userObj: obj }); };
         return function() {
           var args = Array.prototype.slice.call(arguments);
           fetch(GAS_ENDPOINT, {
             method: "POST",
             credentials: "omit",
+            cache: "no-store",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({ fn: String(prop), args: args })
           })
           .then(function(r) { return r.json(); })
           .then(function(res) {
             if (!res.ok) throw new Error(res.error || "Terjadi kesalahan pada server.");
-            if (typeof state.onSuccess === "function") {
-              state.onSuccess(res.result, state.userObj);
-            }
+            if (typeof state.onSuccess === "function") state.onSuccess(res.result, state.userObj);
           })
           .catch(function(err) {
-            if (typeof state.onFailure === "function") {
-              state.onFailure(err, state.userObj);
-            } else {
-              console.error("GAS API Error [" + String(prop) + "]:", err);
-            }
+            if (typeof state.onFailure === "function") state.onFailure(err, state.userObj);
+            else console.error("GAS API Error [" + String(prop) + "]:", err);
           });
         };
       }
@@ -58,10 +58,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pandawa Management System</title>
 
-  
+  <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-132034">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-132034">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -83,7 +83,7 @@
     font-size: 14px;
   }
 
-   
+  /* MOBILE TOPBAR */
   .mobile-header {
     display: none;
     position: sticky;
@@ -131,7 +131,7 @@
     display: block;
   }
 
-   
+  /* SIDEBAR KIRI */
   .sidebar {
     width: 230px;
     height: 100vh;
@@ -206,7 +206,7 @@
     font-size: 13px;
   }
 
-   
+  /* INFO USER DI BAWAH SIDEBAR PUTIH */
   #sidebar-user-info div:first-child {
     color: #0f172a !important;
   }
@@ -216,7 +216,7 @@
     font-weight: 600;
   }
 
-   
+  /* MAIN CONTENT */
   .main {
     margin-left: 230px;
     padding: 24px;
@@ -245,7 +245,7 @@
     font-size: 20px;
   }
 
-   
+  /* CARD & FORM */
   .card {
     background: #fff;
     border-radius: 12px;
@@ -343,7 +343,7 @@
     border-radius: 6px;
   }
 
-   
+  /* BUTTONS & FONT AWESOME SPACING */
   .btn {
     padding: 10px 16px;
     border: none;
@@ -433,7 +433,7 @@
     text-decoration: none;
   }
 
-   
+  /* TABLE DESKTOP */
   .table-wrap {
     width: 100%;
     overflow-x: auto;
@@ -520,7 +520,7 @@
     flex-wrap: nowrap;
   }
 
-   
+  /* RESPONSIVE MOBILE (< 768px) */
   @media (max-width: 768px) {
     .mobile-header {
       display: flex;
@@ -655,7 +655,7 @@
     }
   }
 
-   
+  /* TOMBOL & DROPDOWN EXCEL */
   .header-actions {
     display: flex;
     gap: 8px;
@@ -752,7 +752,7 @@
     }
   }
 
-   
+  /* STATISTIK DATABASE PELANGGAN */
   .stats-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -793,7 +793,7 @@
     }
   }
 
-   
+  /* PERBAIKAN TAMPILAN NAMA PELANGGAN & FILTER DI MOBILE */
   .plg-name-full {
     font-weight: 700;
     font-size: 14px;
@@ -836,7 +836,7 @@
     }
   }
 
-   
+  /* SUB-TAB NAVIGASI MODUL KEUANGAN */
   .keu-tabs {
     display: flex;
     gap: 10px;
@@ -871,7 +871,7 @@
     box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
   }
 
-   
+  /* ATURAN CETAK / SIMPAN PDF (MODE HEMAT KERTAS) */
   #print-area-keuangan {
     display: none;
   }
@@ -959,7 +959,7 @@
       font-size: 8.5pt;
     }
 
-     
+    /* Paksa tabel tetap horizontal (batalkan gaya kartu HP < 768px) */
     .print-table {
       display: table !important;
       table-layout: fixed !important;
@@ -1028,7 +1028,7 @@
     }
   }
 
-   
+  /* DASHBOARD CHARTS & LAYOUT */
   .dash-sub {
     display: block;
     font-size: 11px;
@@ -1123,7 +1123,7 @@
     }
   }
 
-   
+  /* MAPPING TOPOLOGI NOC STYLE */
   .map-floating-switcher {
     position: absolute;
     top: 12px;
@@ -1292,7 +1292,7 @@
     }
   }
 
-   
+  /* ANIMASI ALIRAN DATA PADA GARIS KABEL PETA */
   @keyframes cablePulseFlow {
     from {
       stroke-dashoffset: 44;
@@ -1315,7 +1315,7 @@
     animation: cablePulseFlow 2.6s linear infinite;
   }
 
-   
+  /* BROADCASTING & MODAL PILIH PESAN WA */
   .bc-template-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -1367,7 +1367,7 @@
     }
   }
 
-   
+  /* PAGINATION UNIVERSAL (20 DATA PER HALAMAN) */
   .dt-pagination-bar {
     display: flex;
     justify-content: space-between;
@@ -1428,17 +1428,18 @@
     padding: 0 6px;
     color: #64748b;
   }
-</style></head>
+</style>
+</head>
 
 <body>
 
-  
+  <!-- LAYAR LOGIN USER -->
   <div id="auth-login-overlay"
     style="display:flex; position:fixed; inset:0; background:linear-gradient(135deg, #0f172a 0%, #1e293b 100%); z-index:99999; align-items:center; justify-content:center; padding:16px;">
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-132034" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -1471,7 +1472,7 @@
     </div>
   </div>
 
-  
+  <!-- HEADER MOBILE (TANPA LOGO, HANYA TOMBOL HAMBURGER) -->
   <div class="mobile-header" style="justify-content:flex-end;">
     <button type="button" class="btn-hamburger" onclick="toggleSidebar(true)"><i class="fa-solid fa-bars"></i>
       Menu</button>
@@ -1479,11 +1480,11 @@
 
   <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar(false)"></div>
 
-  
+  <!-- SIDEBAR KIRI -->
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-132034" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -1526,11 +1527,11 @@
     </div>
   </div>
 
-  
+  <!-- KONTEN UTAMA -->
   <div class="main">
-    
-
-
+    <!-- ============================================================ -->
+<!-- FILE: View_Dashboard.html -->
+<!-- ============================================================ -->
 
 <div id="sec-dashboard" class="page-section active">
   <div class="header-bar">
@@ -1543,7 +1544,7 @@
     </div>
   </div>
 
-  
+  <!-- 4 KARTU RINGKASAN UTAMA (KPI) -->
   <div class="stats-grid">
     <div class="stat-card" style="border-left: 4px solid #0284c7;">
       <span class="stat-label">Pelanggan Aktif</span>
@@ -1570,7 +1571,7 @@
     </div>
   </div>
 
-  
+  <!-- MONITOR REAL-TIME CORE ROUTER MIKROTIK -->
   <div class="card" style="margin-bottom: 16px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
       <div style="display:flex; align-items:center; gap:8px;">
@@ -1609,9 +1610,9 @@
     </div>
   </div>
 
-  
+  <!-- BARIS GRAFIK 1: ARUS KAS 6 BULAN & STATUS BILLING -->
   <div class="dash-grid-2">
-    
+    <!-- GRAFIK KEUANGAN (CASHFLOW BULANAN) -->
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
         <div>
@@ -1628,7 +1629,7 @@
       </div>
     </div>
 
-    
+    <!-- GRAFIK STATUS BILLING & NERACA PIUTANG -->
     <div class="card">
       <div style="margin-bottom:12px;">
         <strong style="font-size:15px;">Status Penagihan & Buku Piutang</strong>
@@ -1650,9 +1651,9 @@
     </div>
   </div>
 
-  
+  <!-- BARIS GRAFIK 2: UTILISASI PORT ODP & PANTAUAN ISOLIR -->
   <div class="dash-grid-2">
-    
+    <!-- MONITOR KAPASITAS PORT ODP -->
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <div>
@@ -1666,7 +1667,7 @@
       </div>
     </div>
 
-    
+    <!-- DAFTAR PANTAUAN ISOLIR & BELUM BAYAR -->
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <div>
@@ -1680,9 +1681,10 @@
       </div>
     </div>
   </div>
-</div>    
-
-
+</div>
+    <!-- ============================================================ -->
+<!-- FILE: View_Infra.html -->
+<!-- ============================================================ -->
 
 
 
@@ -1697,7 +1699,7 @@
     </div>
   </div>
 
-  
+  <!-- FORM INFRASTRUKTUR -->
   <div class="card" id="box-form-infra" style="display:none; border-top: 4px solid #0284c7;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
       <strong id="title-form-infra" style="color:#0284c7; font-size:15px;">Tambah Perangkat Baru</strong>
@@ -1773,13 +1775,13 @@
         </div>
       </div>
 
-      
+      <!-- PEMILIH LOKASI PETA INTERAKTIF (SEPERTI REFERENSI) -->
       <div class="form-group" style="margin-top:16px;">
         <label style="font-weight:600; color:#1e293b; margin-bottom:6px; display:block;">Lokasi Peta & Koordinat GPS</label>
         <input type="hidden" id="in-gps" required>
 
         <div style="position:relative; width:100%; height:260px; border-radius:10px; overflow:hidden; border:1px solid #cbd5e1; background:#f1f5f9;">
-          
+          <!-- Switch Map / Satellite -->
           <div style="position:absolute; top:10px; left:10px; z-index:1000; display:flex; background:#ffffff; border-radius:6px; box-shadow:0 2px 6px rgba(0,0,0,0.2); overflow:hidden;">
             <button type="button" id="infra-map-btn-street" onclick="setBasemapInfra('street')" style="border:none; padding:7px 14px; font-size:12px; font-weight:700; cursor:pointer; background:#ffffff; color:#0f172a; border-right:1px solid #e2e8f0;">Map</button>
             <button type="button" id="infra-map-btn-sat" onclick="setBasemapInfra('satellite')" style="border:none; padding:7px 14px; font-size:12px; font-weight:500; cursor:pointer; background:#f8fafc; color:#64748b;">Satellite</button>
@@ -1788,7 +1790,7 @@
           <div id="infra-picker-map" style="width:100%; height:100%; z-index:1;"></div>
         </div>
 
-        
+        <!-- Tombol Get Current Location & Edit Coordinate -->
         <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:12px 0;">
           <button type="button" id="btn-infra-gps" onclick="ambilGpsInfraPicker()" style="background:#0284c7; color:#ffffff; border:none; padding:9px 16px; border-radius:7px; font-size:13px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 4px rgba(2,132,199,0.25);">
             <i class="fa-solid fa-location-crosshairs"></i> Get Current Location
@@ -1798,7 +1800,7 @@
           </button>
         </div>
 
-        
+        <!-- Kotak Latitude & Longitude -->
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
           <div>
             <input type="text" id="in-gps-lat" placeholder="Latitude (contoh: -6.0370843)" readonly oninput="syncKoordinatDariInputInfra()" style="background:#f1f5f9; color:#334155; font-family:monospace; font-size:13px; text-align:center;" required>
@@ -1817,7 +1819,7 @@
     </form>
   </div>
 
-  
+  <!-- TABEL INFRASTRUKTUR -->
   <div class="card">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
       <div>
@@ -1853,9 +1855,10 @@
       </table>
     </div>
   </div>
-</div>    
-
-
+</div>
+    <!-- ============================================================ -->
+<!-- FILE: View_Paket.html -->
+<!-- ============================================================ -->
 
 
 <div id="sec-paket" class="page-section">
@@ -1888,7 +1891,7 @@
     </div>
   </div>
 
-  
+  <!-- FORM DATA PAKET -->
   <div class="card" id="box-form-paket" style="display:none; border-top: 4px solid #0284c7;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
       <strong id="title-form-paket" style="color:#0284c7; font-size:15px;">Tambah Paket Internet Baru</strong>
@@ -1944,7 +1947,7 @@
     </form>
   </div>
 
-  
+  <!-- TABEL DATA PAKET -->
   <div class="card">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
       <div>
@@ -1974,9 +1977,10 @@
       </table>
     </div>
   </div>
-</div>    
-
-
+</div>
+    <!-- ============================================================ -->
+<!-- FILE: View_Hotspot.html -->
+<!-- ============================================================ -->
 
 <div id="sec-hotspot" class="page-section">
     <div class="header-bar">
@@ -1995,7 +1999,7 @@
         </div>
     </div>
 
-    
+    <!-- KARTU STATISTIK LIVE HOTSPOT -->
     <div
         style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:16px;">
         <div class="card" style="padding:14px; border-left:4px solid #16a34a; margin:0;">
@@ -2016,7 +2020,7 @@
         </div>
     </div>
 
-    
+    <!-- FORM GENERATE VOUCHER SATUAN / MASSAL -->
     <div class="card" id="box-form-generate-hs" style="display:none; border-top:4px solid #0284c7;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
             <strong style="color:#0284c7; font-size:15px;"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate
@@ -2109,7 +2113,7 @@
         </form>
     </div>
 
-    
+    <!-- FORM TAMBAH / EDIT USER PROFILE HOTSPOT -->
     <div class="card" id="box-form-profile-hs" style="display:none; border-top:4px solid #6366f1;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
             <strong id="title-form-prof-hs" style="color:#6366f1; font-size:15px;">Tambah User Profile Hotspot
@@ -2164,7 +2168,7 @@
         </form>
     </div>
 
-    
+    <!-- NAVIGASI SUB-TAB MODUL HOTSPOT -->
     <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
         <button type="button" class="btn btn-primary btn-sm hs-tab-btn" id="tab-btn-voucher"
             onclick="gantiTabHotspot('voucher')"><i class="fa-solid fa-ticket"></i> Daftar Voucher</button>
@@ -2176,7 +2180,7 @@
             onclick="gantiTabHotspot('profiles')"><i class="fa-solid fa-sliders"></i> User Profiles</button>
     </div>
 
-    
+    <!-- TAB 1: DAFTAR VOUCHER -->
     <div class="card hs-tab-panel" id="hs-panel-voucher">
         <div
             style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
@@ -2221,7 +2225,7 @@
         </div>
     </div>
 
-    
+    <!-- TAB 2: USER ACTIVE (LIVE) -->
     <div class="card hs-tab-panel" id="hs-panel-active" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
             <strong style="font-size:15px;">Sesi User Hotspot Sedang Online</strong>
@@ -2250,7 +2254,7 @@
         </div>
     </div>
 
-    
+    <!-- TAB 3: HOSTS & IP BINDING -->
     <div class="card hs-tab-panel" id="hs-panel-hosts" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
             <strong style="font-size:15px;">Perangkat Terhubung di Hotspot Hosts</strong>
@@ -2279,7 +2283,7 @@
         </div>
     </div>
 
-    
+    <!-- TAB 4: USER PROFILES -->
     <div class="card hs-tab-panel" id="hs-panel-profiles" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
             <strong style="font-size:15px;">Daftar User Profile Hotspot MikroTik</strong>
@@ -2308,7 +2312,7 @@
         </div>
     </div>
 
-    
+    <!-- MODAL PREVIEW & CETAK VOUCHER -->
     <div id="modal-cetak-voucher"
         style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.75); z-index:9999; align-items:center; justify-content:center; padding:16px;">
         <div
@@ -2339,9 +2343,10 @@
             <div id="area-preview-voucher" style="padding:16px; overflow-y:auto; background:#f8fafc; flex:1;"></div>
         </div>
     </div>
-</div>    
-
-
+</div>
+    <!-- ============================================================ -->
+<!-- FILE: View_Ticketing.html -->
+<!-- ============================================================ -->
 <div id="sec-ticketing" class="page-section">
   <div class="header-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
     <div>
@@ -2355,7 +2360,7 @@
     </div>
   </div>
 
-  
+  <!-- TOOLBAR LINK PENDAFTARAN PUBLIK / UNIK KLIEN -->
   <div class="card" style="margin-bottom:18px; background:#f8fafc; border:1px solid #cbd5e1; border-left:4px solid #0284c7; padding:14px 16px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
       <div style="display:flex; align-items:center; gap:8px;">
@@ -2397,7 +2402,7 @@
     </div>
   </div>
 
-  
+  <!-- FILTER & PENCARIAN -->
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
     <div style="display:flex; gap:6px; flex-wrap:wrap;" id="tkt-filter-tabs">
       <button type="button" class="btn btn-primary btn-sm" style="height:34px; display:inline-flex; align-items:center; gap:5px;" onclick="filterStatusTiket('ALL', this)">Semua (<span id="cnt-tkt-all">0</span>)</button>
@@ -2408,7 +2413,7 @@
     <input type="text" id="tkt-search" placeholder="Cari nama, WA, alamat, ID tiket..." oninput="renderTabelTiketing()" style="max-width:260px; height:34px; margin:0;">
   </div>
 
-  
+  <!-- TABEL TIKET -->
   <div class="card" style="padding:0; overflow:hidden;">
     <div style="overflow-x:auto;">
       <table class="data-table" style="width:100%; border-collapse:collapse;">
@@ -2431,7 +2436,7 @@
   </div>
 </div>
 
-
+<!-- MODAL BUAT / LENGKAPI TIKET -->
 <div id="modal-tiket" class="modal-backdrop" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.6); z-index:9999; align-items:center; justify-content:center; padding:14px;">
   <div class="card" style="width:100%; max-width:640px; max-height:92vh; overflow-y:auto; margin:0; position:relative;">
     <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid #e2e8f0; margin-bottom:16px;">
@@ -2547,9 +2552,10 @@
       </div>
     </form>
   </div>
-</div>    
-
-
+</div>
+    <!-- ============================================================ -->
+<!-- FILE: View_PSB.html -->
+<!-- ============================================================ -->
 
 <div id="sec-psb" class="page-section">
   <div class="header-bar">
@@ -2584,7 +2590,7 @@
     </div>
   </div>
 
-  
+  <!-- FORM DATA PSB -->
   <div class="card" id="box-form-psb" style="display:none; border-top: 4px solid #0284c7;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
       <strong id="title-form-psb" style="color:#0284c7; font-size:15px;">Input Data PSB Baru</strong>
@@ -2687,7 +2693,7 @@
         </div>
       </div>
 
-      
+      <!-- PEMILIH LOKASI PETA INTERAKTIF RUMAH PELANGGAN -->
       <div class="form-group" style="margin-top:16px;">
         <label style="font-weight:600; color:#1e293b; margin-bottom:6px; display:block;">13. Lokasi Peta & Koordinat
           Rumah Pelanggan <span class="req">*</span></label>
@@ -2695,7 +2701,7 @@
 
         <div
           style="position:relative; width:100%; height:260px; border-radius:10px; overflow:hidden; border:1px solid #cbd5e1; background:#f1f5f9;">
-          
+          <!-- Switch Map / Satellite -->
           <div
             style="position:absolute; top:10px; left:10px; z-index:1000; display:flex; background:#ffffff; border-radius:6px; box-shadow:0 2px 6px rgba(0,0,0,0.2); overflow:hidden;">
             <button type="button" id="psb-map-btn-street" onclick="setBasemapPsb('street')"
@@ -2707,7 +2713,7 @@
           <div id="psb-picker-map" style="width:100%; height:100%; z-index:1;"></div>
         </div>
 
-        
+        <!-- Tombol Get Current Location & Edit Coordinate -->
         <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:12px 0;">
           <button type="button" id="btn-psb-gps" onclick="ambilGpsPsbPicker()"
             style="background:#0284c7; color:#ffffff; border:none; padding:9px 16px; border-radius:7px; font-size:13px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 4px rgba(2,132,199,0.25);">
@@ -2719,7 +2725,7 @@
           </button>
         </div>
 
-        
+        <!-- Kotak Latitude & Longitude -->
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
           <div>
             <input type="text" id="psb-gps-lat" placeholder="Latitude (contoh: -6.0370843)" readonly
@@ -2773,7 +2779,7 @@
     </form>
   </div>
 
-  
+  <!-- TABEL DATA PSB -->
   <div class="card">
     <div
       style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
@@ -2816,9 +2822,10 @@
       </table>
     </div>
   </div>
-</div>    
-
-
+</div>
+    <!-- ============================================================ -->
+<!-- FILE: View_Pelanggan.html -->
+<!-- ============================================================ -->
 
 <div id="sec-pelanggan" class="page-section">
   <div class="header-bar">
@@ -2832,7 +2839,7 @@
     </div>
   </div>
 
-  
+  <!-- RINGKASAN STATISTIK PELANGGAN -->
   <div class="stats-grid">
     <div class="stat-card">
       <span class="stat-label">Total Pelanggan</span>
@@ -2852,7 +2859,7 @@
     </div>
   </div>
 
-  
+  <!-- FILTER & SORTIR ODP -->
   <div class="card">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
       <div>
@@ -2921,9 +2928,10 @@
       </table>
     </div>
   </div>
-</div>    
-
-
+</div>
+    <!-- ============================================================ -->
+<!-- FILE: View_Billing.html (Tampilan Halaman Billing & Isolir)   -->
+<!-- ============================================================ -->
 <div id="sec-billing" class="page-section">
   <div class="header-bar">
     <div>
@@ -2937,7 +2945,7 @@
     </div>
   </div>
 
-  
+  <!-- STATISTIK BILLING & ISOLIR -->
   <div class="stats-grid">
     <div class="stat-card">
       <span class="stat-label">Estimasi Omzet Bulanan</span>
@@ -2957,7 +2965,7 @@
     </div>
   </div>
 
-  
+  <!-- FORM EDIT TIPE & JATUH TEMPO BILLING (RINGKAS) -->
   <div class="card" id="box-form-billing" style="display:none; border-top: 4px solid #f59e0b;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
       <strong id="title-form-billing" style="color:#b45309; font-size:15px;">Atur Tipe Tagihan Pelanggan</strong>
@@ -2982,7 +2990,7 @@
           </select>
         </div>
 
-        
+        <!-- INPUT KHUSUS FIXED BILLING (HANYA TANGGAL) -->
         <div class="form-group" id="box-bill-fixed">
           <label style="color:#0284c7;">Tanggal Penagihan Bulanan (Fixed) <span class="req">*</span></label>
           <select id="bill-tgl-fixed">
@@ -3017,7 +3025,7 @@
           </select>
         </div>
 
-        
+        <!-- INPUT KHUSUS ANNIVERSARY BILLING (TANGGAL, BULAN, TAHUN) -->
         <div class="form-group" id="box-bill-anniv" style="display:none;">
           <label style="color:#7e22ce;">Jatuh Tempo (Tanggal, Bulan & Tahun) <span class="req">*</span></label>
           <input type="date" id="bill-tgl-anniv">
@@ -3046,7 +3054,7 @@
     </form>
   </div>
 
-  
+  <!-- TABEL & FILTER BILLING PELANGGAN -->
   <div class="card">
     <div
       style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
@@ -3114,9 +3122,10 @@
       </table>
     </div>
   </div>
-</div>    
-
-
+</div>
+    <!-- ============================================================ -->
+<!-- FILE: View_Keuangan.html -->
+<!-- ============================================================ -->
 <div id="sec-keuangan" class="page-section">
   <div class="header-bar">
     <div>
@@ -3129,7 +3138,7 @@
     </div>
   </div>
 
-  
+  <!-- RINGKASAN NERACA KAS & PIUTANG -->
   <div class="stats-grid">
     <div class="stat-card" style="border-left: 4px solid #16a34a;">
       <span class="stat-label">Total Pemasukan (Cash In)</span>
@@ -3149,7 +3158,7 @@
     </div>
   </div>
 
-  
+  <!-- NAVIGASI SUB-TAB KEUANGAN -->
   <div class="keu-tabs">
     <button type="button" class="keu-tab-btn active" id="tab-btn-cashflow" onclick="pindahTabKeuangan('cashflow')">
       <i class="fa-solid fa-money-bill-transfer"></i> 1. Cashflow (Pemasukan & Pengeluaran)
@@ -3159,7 +3168,7 @@
     </button>
   </div>
 
-  
+  <!-- PANEL 1: CASHFLOW (PEMASUKAN & PENGELUARAN) -->
   <div id="panel-keu-cashflow">
     <div class="card" id="box-form-cf" style="display:none; border-top: 4px solid #0284c7;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -3266,7 +3275,7 @@
     </div>
   </div>
 
-  
+  <!-- PANEL 2: PIUTANG & HUTANG (DEBITUR & KREDITUR) -->
   <div id="panel-keu-piutang" style="display:none;">
     <div class="card" id="box-form-pk" style="display:none; border-top: 4px solid #7e22ce;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -3371,9 +3380,10 @@
       </div>
     </div>
   </div>
-</div>    
-
-
+</div>
+    <!-- ============================================================ -->
+<!-- FILE: View_Mapping.html -->
+<!-- ============================================================ -->
 
 <div id="sec-mapping" class="page-section">
   <div class="header-bar">
@@ -3387,16 +3397,16 @@
     </div>
   </div>
 
-  
+  <!-- 1. KANVAS PETA UTAMA -->
   <div class="card" style="padding:0; overflow:hidden; margin-bottom:14px; border:1px solid #cbd5e1;">
     <div style="position:relative; width:100%; height:520px;">
-      
+      <!-- Floating Switch Map / Satellite -->
       <div class="map-floating-switcher">
         <button type="button" id="btn-mode-street" class="map-mode-btn active" onclick="setBasemapMode('street')">Map</button>
         <button type="button" id="btn-mode-sat" class="map-mode-btn" onclick="setBasemapMode('satellite')">Satellite</button>
       </div>
 
-      
+      <!-- Floating Info Panjang Kabel -->
       <div class="map-floating-cable" id="map-cable-summary">
         <span><i style="background:#dc2626;"></i> Backbone: <b id="lbl-dist-bb">0 m</b></span>
         <span><i style="background:#0284c7;"></i> Distribusi: <b id="lbl-dist-dist">0 m</b></span>
@@ -3407,11 +3417,11 @@
     </div>
   </div>
 
-  
+  <!-- 2. BAR LEGENDA PERANGKAT, STATUS & LIVE COUNTER -->
   <div class="card" style="padding:14px 18px; margin-bottom:14px;">
     <div class="noc-legend-wrap">
       <div class="noc-legend-left">
-        
+        <!-- BARIS PERANGKAT -->
         <div class="noc-legend-row">
           <span class="noc-row-title">Perangkat:</span>
           <label class="noc-chip active" id="chip-srv">
@@ -3436,7 +3446,7 @@
           </label>
         </div>
 
-        
+        <!-- BARIS STATUS KONEKSI & BILLING PELANGGAN -->
         <div class="noc-legend-row" style="margin-top:10px; padding-top:10px; border-top:1px solid #f1f5f9;">
           <span class="noc-row-title">Status Klien:</span>
           <label class="noc-chip active" id="chip-st-online">
@@ -3462,13 +3472,13 @@
         </div>
       </div>
 
-      
+      <!-- LIVE STATUS COUNTER DI KANAN -->
       <div class="noc-live-box">
         <div style="font-weight:700; font-size:12px; color:#0f172a; margin-bottom:6px;">Live Status Pelanggan</div>
         <div class="noc-live-counts">
           <span title="Online (PPPoE Aktif)"><i style="background:#16a34a;"></i> Online: <b id="live-cnt-online">0</b></span>
           <span title="Offline (Terputus)"><i style="background:#f97316;"></i> Offline: <b id="live-cnt-offline">0</b></span>
-          <span title="Isolir (H&#43;1)"><i style="background:#dc2626;"></i> Isolir: <b id="live-cnt-isolir">0</b></span>
+          <span title="Isolir (H+1)"><i style="background:#dc2626;"></i> Isolir: <b id="live-cnt-isolir">0</b></span>
           <span title="Member VIP"><i style="background:#eab308;"></i> VIP: <b id="live-cnt-vip">0</b></span>
           <span title="Nonaktif"><i style="background:#64748b;"></i> Nonaktif: <b id="live-cnt-nonaktif">0</b></span>
         </div>
@@ -3477,7 +3487,7 @@
     </div>
   </div>
 
-  
+  <!-- 3. TABEL DIREKTORI PERANGKAT & PELANGGAN TERPETAKAN -->
   <div class="card">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
       <div>
@@ -3521,9 +3531,10 @@
       </table>
     </div>
   </div>
-</div>    
-
-
+</div>
+    <!-- ============================================================ -->
+<!-- FILE: View_Broadcast.html (Tampilan Broadcast & Template WA) -->
+<!-- ============================================================ -->
 <div id="sec-broadcast" class="page-section">
   <div class="header-bar">
     <div>
@@ -3537,7 +3548,7 @@
     </div>
   </div>
 
-  
+  <!-- NAVIGASI SUB-TAB BROADCAST -->
   <div class="keu-tabs">
     <button type="button" class="keu-tab-btn active" id="tab-btn-bc-tpl" onclick="pindahTabBroadcast('tpl')">
       <i class="fa-solid fa-file-lines"></i> 1. Bank Template Pesan WA (Baca & Edit)
@@ -3547,7 +3558,7 @@
     </button>
   </div>
 
-  
+  <!-- FORM TAMBAH / EDIT TEMPLATE -->
   <div class="card" id="box-form-tpl" style="display:none; border-top: 4px solid #16a34a;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
       <strong id="title-form-tpl" style="color:#15803d; font-size:15px;">Buat Template Pesan WA Baru</strong>
@@ -3563,7 +3574,7 @@
             <option value="Maintenance">Maintenance Jaringan</option>
             <option value="Gangguan">Info Gangguan / FO Cut</option>
             <option value="Tagihan">Pengingat Tagihan & Isolir</option>
-            <option value="Promo &amp; Info">Promo & Upgrade Paket</option>
+            <option value="Promo & Info">Promo & Upgrade Paket</option>
             <option value="Layanan">Layanan & Informasi Umum</option>
           </select>
         </div>
@@ -3595,7 +3606,7 @@
     </form>
   </div>
 
-  
+  <!-- PANEL 1: DAFTAR BANK TEMPLATE (TAMPILAN PENUH) -->
   <div id="panel-bc-tpl">
     <div class="card" style="padding:14px 16px; margin-bottom:14px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -3605,7 +3616,7 @@
             <option value="Maintenance">Maintenance</option>
             <option value="Gangguan">Gangguan</option>
             <option value="Tagihan">Tagihan</option>
-            <option value="Promo &amp; Info">Promo & Info</option>
+            <option value="Promo & Info">Promo & Info</option>
             <option value="Layanan">Layanan</option>
           </select>
           <input type="text" id="bc-search-tpl" placeholder="Cari judul atau isi template..." oninput="renderKartuTemplateBc()" style="min-height:36px; padding:6px 12px; font-size:13px; width:240px;">
@@ -3619,7 +3630,7 @@
     </div>
   </div>
 
-  
+  <!-- PANEL 2: BROADCAST MASSAL / PER-ODP DENGAN VIEW & EDITOR PESAN -->
   <div id="panel-bc-blast" style="display:none;">
     <div class="card" style="border-top: 4px solid #0284c7;">
       <div class="form-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom:14px;">
@@ -3643,7 +3654,7 @@
         </div>
       </div>
 
-      
+      <!-- KOTAK VIEW & EDIT PESAN LANGSUNG SEBELUM BROADCAST -->
       <div class="form-group" style="margin-bottom:14px; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #cbd5e1;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
           <label style="margin:0; color:#0f172a;"><i class="fa-solid fa-pen-to-square" style="color:#0284c7; margin-right:4px;"></i> View & Edit Teks Broadcast (Perubahan langsung diterapkan ke tombol Kirim WA di bawah):</label>
@@ -3681,7 +3692,7 @@
   </div>
 </div>
 
-
+<!-- MODAL PILIH PESAN WA (DIPANGGIL DARI DATABASE PELANGGAN) -->
 <div id="modal-wa-pelanggan" class="wa-modal-backdrop" style="display:none;">
   <div class="wa-modal-box">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:14px;">
@@ -3709,9 +3720,10 @@
       <button type="button" class="btn btn-wa" style="padding:10px 18px; font-size:13px;" onclick="eksekusiKirimModalWa()"><i class="fa-solid fa-paper-plane"></i> Kirim via WhatsApp</button>
     </div>
   </div>
-</div>    
-
-
+</div>
+    <!-- ============================================================ -->
+<!-- FILE: View_Mikrotik.html -->
+<!-- ============================================================ -->
 <div id="sec-mikrotik" class="page-section">
   <div class="page-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
     <div>
@@ -3725,7 +3737,7 @@
     </div>
   </div>
 
-  
+  <!-- BANNER STATUS KONEKSI ROUTER -->
   <div id="mt-status-banner" class="card" style="margin-bottom:18px; border-left:4px solid #94a3b8; padding:16px;">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
       <div>
@@ -3740,7 +3752,7 @@
   </div>
 
   <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:18px; align-items:start;">
-    
+    <!-- FORM KONFIGURASI WAJIB MIKROTIK -->
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid #f1f5f9;">
         <h3 style="margin:0; font-size:16px; color:#0f172a;">Parameter Wajib Sinkronisasi</h3>
@@ -3804,7 +3816,7 @@
       </form>
     </div>
 
-    
+    <!-- PANEL PANDUAN SYARAT DI ROUTER & DETEKSI PROFILE -->
     <div style="display:flex; flex-direction:column; gap:18px;">
       <div class="card">
         <h3 style="margin:0 0 10px; font-size:15px; color:#0f172a;"><i class="fa-solid fa-list-check" style="color:#16a34a;"></i> PPP Profile Terdeteksi di Router</h3>
@@ -3827,9 +3839,10 @@
       </div>
     </div>
   </div>
-</div>    
-
-
+</div>
+    <!-- ============================================================ -->
+<!-- FILE: View_Users.html -->
+<!-- ============================================================ -->
 
 <div id="sec-users" class="page-section">
   <div class="header-bar">
@@ -3845,7 +3858,7 @@
     </div>
   </div>
 
-  
+  <!-- FORM TAMBAH / EDIT USER & PERMISSION -->
   <div class="card" id="box-form-user" style="display:none; border-top:4px solid #0284c7;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
       <strong style="font-size:16px;" id="title-form-user">Tambah Akun Pegawai Baru</strong>
@@ -3892,7 +3905,7 @@
         </div>
       </div>
 
-      
+      <!-- CHECKLIST HAK AKSES MENU (PERMISSION) -->
       <div style="margin-top:14px; padding:14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;">
         <div
           style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
@@ -3996,7 +4009,7 @@
     </form>
   </div>
 
-  
+  <!-- TABEL DAFTAR USER & ROLE -->
   <div class="card">
     <div style="margin-bottom:12px;">
       <strong style="font-size:15px;">Daftar Akun Pengguna Aplikasi</strong>
@@ -4022,13 +4035,14 @@
       </table>
     </div>
   </div>
-</div>  </div>
+</div>
+  </div>
 
-  
+  <!-- SCRIPT MODULAR -->
   <script>
-  
-  
-  
+  // ==========================================
+  // CORE NAVIGATION, SIDEBAR & HELPER GLOBAL
+  // ==========================================
   function toggleSidebar(show) {
     var sb = document.getElementById('sidebar');
     var ov = document.getElementById('sidebar-overlay');
@@ -4061,7 +4075,7 @@
     }
     if (el) el.classList.add('active');
 
-    
+    // Jalankan inisialisasi khusus tiap halaman dengan aman
     if (sectionId === 'sec-dashboard' && typeof muatHalamanDashboard === 'function') {
       muatHalamanDashboard();
     } else if (sectionId === 'sec-hotspot' && typeof muatHalamanHotspot === 'function') {
@@ -4110,7 +4124,7 @@
     return digits;
   }
 
-  
+  // Muat seluruh data awal saat Web App dibuka
   window.onload = function () {
     if (typeof refreshInfra === 'function') refreshInfra();
     if (typeof refreshPaket === 'function') refreshPaket();
@@ -4132,10 +4146,10 @@
     }, 3500);
   };
 
-  
-  
-  
-  
+  // ============================================================
+  // MESIN PAGINATION UNIVERSAL (20 BARIS PER HALAMAN)
+  // Otomatis aktif untuk: Infra, Paket, Hotspot, PSB, Pelanggan, Billing, Keuangan, Mapping
+  // ============================================================
   (function () {
     var TARGET_TBODIES = [
       'tabel-infra',
@@ -4158,7 +4172,7 @@
       if (!tb) return;
 
       var allRows = Array.from(tb.querySelectorAll('tr'));
-      
+      // Abaikan baris pesan kosong ("Mengambil data..." atau "Tidak ada data...")
       var isPlaceholder = allRows.length === 1 && allRows[0].querySelector('td[colspan]');
       var totalEntries = isPlaceholder ? 0 : allRows.length;
 
@@ -4167,7 +4181,7 @@
       }
       var st = statePagination[tbodyId];
 
-      
+      // Jika jumlah data berubah (karena filter/search/tambah/hapus), kembali ke halaman 1
       if (resetKeHalamanSatu || st.lastCount !== totalEntries) {
         st.page = 1;
         st.lastCount = totalEntries;
@@ -4209,7 +4223,7 @@
       btnsHtml += '<button type="button" class="dt-page-btn" ' + (currentPage <= 1 ? 'disabled' : '') +
         ' onclick="gantiHalamanTabel(\'' + tbodyId + '\', ' + (currentPage - 1) + ')">Previous</button>';
 
-      
+      // Logika nomor halaman (menampilkan elipsis "..." jika halaman banyak)
       var pagesToShow = [];
       for (var p = 1; p <= totalPages; p++) {
         if (p === 1 || p === totalPages || (p >= currentPage - 1 && p <= currentPage + 1)) {
@@ -4244,7 +4258,7 @@
       terapkanPaginationTabel(tbodyId, false);
     };
 
-    
+    // Pantau otomatis setiap kali tabel selesai dirender / difilter
     document.addEventListener('DOMContentLoaded', function () {
       TARGET_TBODIES.forEach(function (id) {
         var tb = document.getElementById(id);
@@ -4257,7 +4271,8 @@
       });
     });
   })();
-</script>  <script>
+</script>
+  <script>
   function refreshSemuaDataDashboard() {
     refreshInfra();
     refreshPaket();
@@ -4279,7 +4294,7 @@
   function renderDashboard() {
     if (!document.getElementById('sec-dashboard')) return;
 
-    
+    // 1. HITUNG METRIK PELANGGAN & BILLING
     var billingData = (typeof getMergedBillingData === 'function') ? getMergedBillingData() : [];
     var totalAktif = 0, totalIsolir = 0, totalNonaktif = 0;
     var omzetBulan = 0, lunasBulan = 0, belumBulan = 0;
@@ -4323,7 +4338,7 @@
     document.getElementById('dash-kpi-bill').innerText = 'Rp ' + lunasBulan.toLocaleString('id-ID');
     document.getElementById('dash-kpi-bill-sub').innerText = persenLunas + '% dari Rp ' + omzetBulan.toLocaleString('id-ID');
 
-    
+    // 2. HITUNG METRIK KEUANGAN (CASHFLOW & PIUTANG/HUTANG)
     var kasMasuk = 0, kasKeluar = 0;
     for (var c = 0; c < listCashflow.length; c++) {
       var nom = Number(listCashflow[c][5]) || 0;
@@ -4343,7 +4358,7 @@
     document.getElementById('dash-sisa-piutang').innerText = 'Rp ' + sisaPiutang.toLocaleString('id-ID');
     document.getElementById('dash-sisa-hutang').innerText = 'Rp ' + sisaHutang.toLocaleString('id-ID');
 
-    
+    // 3. HITUNG KAPASITAS PORT ODP
     var odpList = listInfra.filter(function(inf) { return inf[1] === 'ODP'; });
     var totalKapasitasPort = 0;
     var portTerpakaiPerOdp = {};
@@ -4367,14 +4382,14 @@
     document.getElementById('dash-kpi-odp').innerText = totalPortTerisi + ' / ' + totalKapasitasPort + ' Port';
     document.getElementById('dash-kpi-odp-sub').innerText = odpList.length + ' Unit ODP Terpasang';
 
-    
+    // RENDER GRAFIK-GRAFIK
     renderGrafikCashflow6Bulan();
     renderGrafikStatusBilling(jmlLunas, jmlBelum, jmlIsolir, lunasBulan, belumBulan);
     renderMonitorOdp(odpStats);
     renderPantauanIsolir(billingData);
   }
 
-  
+  // GRAFIK BATANG ARUS KAS 6 BULAN TERAKHIR (PURE SVG/HTML)
   function renderGrafikCashflow6Bulan() {
     var box = document.getElementById('dash-chart-cashflow');
     if (!box) return;
@@ -4434,7 +4449,7 @@
     box.innerHTML = html;
   }
 
-  
+  // GRAFIK PROPORSI STATUS TAGIHAN
   function renderGrafikStatusBilling(jmlLunas, jmlBelum, jmlIsolir, nomLunas, nomBelum) {
     var box = document.getElementById('dash-chart-billing');
     if (!box) return;
@@ -4462,7 +4477,7 @@
       '</div>';
   }
 
-  
+  // MONITOR KAPASITAS PORT ODP
   function renderMonitorOdp(odpStats) {
     var box = document.getElementById('dash-list-odp');
     if (!box) return;
@@ -4492,7 +4507,7 @@
     box.innerHTML = html;
   }
 
-  
+  // DAFTAR PANTAUAN KLIEN ISOLIR & JATUH TEMPO
   function renderPantauanIsolir(billingData) {
     var box = document.getElementById('dash-list-isolir');
     if (!box) return;
@@ -4528,7 +4543,7 @@
     box.innerHTML = html;
   }
 
-  
+  // MONITOR REAL-TIME ROUTER MIKROTIK
   function refreshMikrotikDashboard() {
     var badge = document.getElementById('mk-badge-status');
     if (!badge) return;
@@ -4573,13 +4588,14 @@
       .getDashboardMikrotik();
   }
 
-  
+  // Pemicu otomatis saat Web App selesai dimuat pertama kali
   window.addEventListener('load', function() {
     if (typeof refreshMikrotikDashboard === 'function') {
       refreshMikrotikDashboard();
     }
   });
-</script>  <script>
+</script>
+  <script>
   var infraPickerMap = null;
   var infraPickerMarker = null;
   var infraStreetLayer = null;
@@ -4751,7 +4767,7 @@
     aturFormInfra();
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    
+    // Default titik ke Cilegon atau langsung tarik GPS jika tersedia
     inisialisasiPetaInfra(-6.015000, 106.053000);
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(function (pos) {
@@ -4929,7 +4945,8 @@
       listInfra = res || []; updateUplink(); renderTabelInfra();
     }).hapusDataInfra(id);
   }
-</script>  <script>
+</script>
+  <script>
   function cekModeTipePaket() {
     var tipeEl = document.getElementById('pilih-tipe-paket');
     var namaEl = document.getElementById('in-nama-paket');
@@ -5099,7 +5116,7 @@
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menarik Data...';
     }
 
-    
+    // Pengaman jika server/router tidak merespons lebih dari 20 detik
     var timerBatas = setTimeout(function() {
       if (!selesai) {
         selesai = true;
@@ -5136,10 +5153,11 @@
       })
       .syncPaketDariMikrotik();
   }
-</script>  <script>
-    
-    
-    
+</script>
+  <script>
+    // ============================================================
+    // FILE: JS_Hotspot.html
+    // ============================================================
     var stateHotspot = {
         vouchers: [],
         profiles: [],
@@ -5211,7 +5229,7 @@
     }
 
     function isiDropdownFormHotspot() {
-        
+        // 1. Dropdown Server Hotspot
         var selSrv = document.getElementById('hs-gen-server');
         if (selSrv) {
             var htmlSrv = '<option value="all">all (Semua Server)</option>';
@@ -5222,7 +5240,7 @@
             selSrv.innerHTML = htmlSrv;
         }
 
-        
+        // 2. Dropdown User Profile
         var selPrf = document.getElementById('hs-gen-profile');
         if (selPrf) {
             var htmlPrf = '';
@@ -5238,7 +5256,7 @@
             selPrf.innerHTML = htmlPrf || '<option value="default">default</option>';
         }
 
-        
+        // 3. Dropdown Filter Batch
         var batchSet = {};
         for (var k = 0; k < stateHotspot.vouchers.length; k++) {
             var bId = stateHotspot.vouchers[k][0];
@@ -5277,9 +5295,9 @@
         }
     }
 
-    
-    
-    
+    // ==========================================
+    // GENERATE & HAPUS VOUCHER
+    // ==========================================
     function bukaFormGenerateHotspot() {
         document.getElementById('box-form-profile-hs').style.display = 'none';
         document.getElementById('box-form-generate-hs').style.display = 'block';
@@ -5402,9 +5420,9 @@
         }).hapusBatchVoucherHotspot(batchId);
     }
 
-    
-    
-    
+    // ==========================================
+    // MONITORING LIVE: USER ACTIVE & HOSTS
+    // ==========================================
     function formatBytesHotspot(bytes) {
         var b = parseInt(bytes, 10) || 0;
         if (b === 0) return '0 B';
@@ -5505,9 +5523,9 @@
         }).hapusHostHotspot(hostId);
     }
 
-    
-    
-    
+    // ==========================================
+    // MANAJEMEN USER PROFILE HOTSPOT
+    // ==========================================
     function bukaFormProfileHotspot() {
         document.getElementById('formProfileHotspot').reset();
         document.getElementById('hs-prof-id').value = '';
@@ -5603,9 +5621,9 @@
         tb.innerHTML = html;
     }
 
-    
-    
-    
+    // ==========================================
+    // CETAK VOUCHER SIAP PRINT (4 PILIHAN TEMA)
+    // ==========================================
     function bukaModalCetakBatch(batchIdOpsional) {
         var modal = document.getElementById('modal-cetak-voucher');
         if (!modal) return;
@@ -5648,7 +5666,7 @@
                 : ('Durasi: ' + v[4]);
 
             if (tema === 'midnight') {
-                
+                // TEMA 2: MIDNIGHT GOLD (Hitam & Emas Eksklusif)
                 var credGold = isSame
                     ? '<div style="font-size:10px; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px;">Kode Akses</div>' +
                     '<div style="font-size:17px; font-weight:800; letter-spacing:1.5px; color:#0f172a; margin:2px 0;">' + v[1] + '</div>'
@@ -5668,7 +5686,7 @@
                     '</div>';
 
             } else if (tema === 'mono') {
-                
+                // TEMA 3: MINIMALIST MONO (Putih Bersih / Hemat Tinta)
                 var credMono = isSame
                     ? '<div style="font-size:17px; font-weight:800; letter-spacing:1.5px; color:#000000; border:1px solid #000000; padding:4px; margin:6px 0; border-radius:4px;">' + v[1] + '</div>'
                     : '<div style="font-size:11px; color:#000000; border:1px solid #000000; padding:4px; margin:6px 0; border-radius:4px;">U: <strong>' + v[1] + '</strong> | P: <strong>' + v[2] + '</strong></div>';
@@ -5686,7 +5704,7 @@
                     '</div>';
 
             } else if (tema === 'emerald') {
-                
+                // TEMA 4: EMERALD FRESH (Hijau Modern & Simpel)
                 var credEmerald = isSame
                     ? '<div style="font-size:10px; color:#059669; font-weight:600;">VOUCHER WIFI</div>' +
                     '<div style="font-size:17px; font-weight:800; letter-spacing:1.2px; color:#064e3b; margin:2px 0;">' + v[1] + '</div>'
@@ -5705,7 +5723,7 @@
                     '</div>';
 
             } else {
-                
+                // TEMA 1: CORPORATE OCEAN (Biru Elegan - Default)
                 var credOcean = isSame
                     ? '<div style="font-size:10.5px; color:#475569;">Kode Voucher</div>' +
                     '<div style="font-size:16px; font-weight:800; letter-spacing:1px; color:#0f172a;">' + v[1] + '</div>'
@@ -5759,7 +5777,8 @@
             })
             .bersihkanVoucherKadaluarsa();
     }
-</script>  <script>
+</script>
+  <script>
   var DATA_TIKET_CACHE = [];
   var PAKET_TIKET_CACHE = [];
   var ODP_TIKET_CACHE = [];
@@ -6219,9 +6238,10 @@
         password_wifi: r[19] || ''
       });
   }
-</script>  
-
-
+</script>
+  <!-- ============================================================ -->
+<!-- FILE: JS_PSB.html -->
+<!-- ============================================================ -->
 <script>
   var psbPickerMap = null;
   var psbPickerMarker = null;
@@ -6534,7 +6554,7 @@
       return;
     }
 
-    
+    // Buffer String DOM: jauh lebih cepat daripada innerHTML += di dalam loop
     var htmlRows = '';
     for (var i = rows.length - 1; i >= 0; i--) {
       var r = rows[i];
@@ -6648,7 +6668,7 @@
     inisialisasiPetaPsb(latEdit, lngEdit);
   }
 
-  
+  // Kompresi otomatis foto Base64 di browser (maksimal lebar 800px, kualitas 72%)
   function kompresFotoPsbBase64(base64Str, callback) {
     if (!base64Str || base64Str.indexOf('data:image') !== 0) {
       return callback(base64Str || '');
@@ -6730,7 +6750,7 @@
           btn.disabled = false;
           btn.innerHTML = asli;
 
-          
+          // Delta Update: perbarui memori listPsb langsung tanpa tarik ulang seluruh sheet
           if (Array.isArray(res)) {
             listPsb = res;
           } else if (res && res.status === 'OK' && res.row) {
@@ -6791,7 +6811,8 @@
       elSearch.addEventListener('input', renderTabelPsb);
     }
   });
-</script>  <script>
+</script>
+  <script>
   var selectedPlgIds = {};
   var broadcastSelectedIds = null;
 
@@ -6860,7 +6881,7 @@
     pastikanOpsiSortirTerbaru();
     var statusMap = (typeof getMapStatusBillingPelanggan === 'function') ? getMapStatusBillingPelanggan() : {};
 
-    
+    // 1. Hitung Statistik Atas
     var totalPlg = listPsb.length;
     var jmlAktif = 0;
     var jmlIsolirNonaktif = 0;
@@ -6884,7 +6905,7 @@
     if (elIso) elIso.innerText = jmlIsolirNonaktif;
     if (elOdp) elOdp.innerText = Object.keys(odpSet).length + ' ODP';
 
-    
+    // 2. Filter & Sortir Data
     var fOdp = document.getElementById('plg-filter-odp') ? document.getElementById('plg-filter-odp').value : 'ALL';
     var fStatus = document.getElementById('plg-filter-status') ? document.getElementById('plg-filter-status').value : 'ALL';
     var sortBy = document.getElementById('plg-sort') ? document.getElementById('plg-sort').value : 'TERBARU';
@@ -6907,7 +6928,7 @@
       return mOdp && mSt && mKey;
     });
 
-    
+    // Balik urutan default agar baris paling bawah di Sheet (input terbaru) berada di Page 1 paling atas
     filtered.reverse();
 
     if (sortBy === 'NAMA_ASC') {
@@ -6939,7 +6960,7 @@
       return;
     }
 
-    
+    // 3. Render Baris Tabel
     var rowsHtml = '';
     for (var i = 0; i < filtered.length; i++) {
       var r = filtered[i];
@@ -6996,7 +7017,7 @@
     updateCounterPilihanPlg();
   }
 
-  
+  // Sesuai dengan View_Pelanggan.html: onclick="pilihSemuaPelanggan(true/false/this.checked)"
   function pilihSemuaPelanggan(selectAll) {
     var boxes = document.getElementsByClassName('chk-plg-item');
     for (var i = 0; i < boxes.length; i++) {
@@ -7018,9 +7039,9 @@
     if (el2) el2.innerText = count;
   }
 
-  
-  
-  
+  // ==========================================
+  // 1. TOMBOL SALIN NO. HP TERPILIH (onclick="salinNomorTerpilih()")
+  // ==========================================
   function salinNomorTerpilih() {
     var ids = Object.keys(selectedPlgIds);
     if (ids.length === 0) {
@@ -7081,9 +7102,9 @@
     }
   }
 
-  
-  
-  
+  // ==========================================
+  // 2. TOMBOL LANJUT KE BROADCASTING (onclick="siapkanBroadcast()")
+  // ==========================================
   function siapkanBroadcast() {
     var ids = Object.keys(selectedPlgIds);
     if (ids.length === 0) {
@@ -7117,9 +7138,10 @@
     }
   }
   var lanjutKeBroadcasting = siapkanBroadcast;
-</script>  
-
-
+</script>
+  <!-- ============================================================ -->
+<!-- FILE: JS_Billing.html -->
+<!-- ============================================================ -->
 <script>
   var listBilling = [];
   var isolirSyncRunning = false;
@@ -7178,7 +7200,7 @@
     return 0;
   }
 
-  
+  // Helper tambah 1 bulan (kesepakatan manajemen: 30-31 Jan -> 28 Feb -> seterusnya tgl 28)
   function tambahSatuBulanIso(isoDateStr) {
     var clean = String(isoDateStr || '').split('T')[0];
     if (!clean || clean.indexOf('-') === -1) {
@@ -7199,7 +7221,7 @@
     return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
   }
 
-  
+  // Helper tambah 1 tahun (default aman untuk klien baru hasil PSB/Import)
   function tambahTigaTahunIso(isoDateStr) {
     var clean = String(isoDateStr || '').split('T')[0];
     if (!clean || clean.indexOf('-') === -1) {
@@ -7235,7 +7257,7 @@
     return Math.round(diffMs / (1000 * 60 * 60 * 24));
   }
 
-  
+  // Helper timestamp tanggal jatuh tempo untuk pengurutan A-Z / Z-A
   function hitungTimestampJatuhTempo(tipeBilling, tglFixed, tglAnniv) {
     if (tipeBilling === 'Anniversary Billing') {
       var annivStr = String(tglAnniv || '').split('T')[0];
@@ -7251,7 +7273,7 @@
     }
   }
 
-  
+  // Helper membuat Nomor Invoice acak dengan awalan INV-
   function generateNomorInvoice() {
     var now = new Date();
     var y = now.getFullYear();
@@ -7261,7 +7283,7 @@
     return 'INV-' + y + m + d + '-' + rand;
   }
 
-  
+  // Helper menghitung tanggal pasti auto-isolir (H+2 dari jatuh tempo)
   function hitungTanggalAutoIsolir(tipeBilling, tglFixed, tglAnniv) {
     var dueDate = null;
     if (tipeBilling === 'Anniversary Billing') {
@@ -7284,9 +7306,9 @@
     return formatTanggalBilling(isoStr);
   }
 
-  
-  
-  
+  // ============================================================
+  // AMBIL & RANGKAI PESAN WA DARI TEMPLATE MENU BROADCASTING
+  // ============================================================
   function ambilPesanDariBroadcastBilling(jenisAksi, r, tempoInfo, noInvoice, tglAutoIsolir) {
     var sumberTpl = [];
     if (typeof listTemplateBc !== 'undefined' && Array.isArray(listTemplateBc) && listTemplateBc.length > 0) {
@@ -7309,7 +7331,7 @@
     }
 
     var teksTemplate = '';
-    
+    // 1. Cari kecocokan persis berdasarkan ID Template resmi (TPL-04 / TPL-05 / TPL-06)
     for (var i = 0; i < sumberTpl.length; i++) {
       if (String(sumberTpl[i][0] || '').trim().toUpperCase() === targetId) {
         teksTemplate = String(sumberTpl[i][3] || '');
@@ -7317,7 +7339,7 @@
       }
     }
 
-    
+    // 2. Fallback pencarian berdasarkan kategori Tagihan & kata kunci judul jika ID diganti
     if (!teksTemplate) {
       for (var j = 0; j < sumberTpl.length; j++) {
         var kat = String(sumberTpl[j][1] || '').toLowerCase();
@@ -7365,7 +7387,7 @@
       var defaultTgl = (tglPasangStr && tglPasangStr.split('-')[2]) ? String(parseInt(tglPasangStr.split('-')[2], 10)) : '10';
       if (parseInt(defaultTgl, 10) > 28) defaultTgl = '28';
 
-      
+      // Default klien baru PSB/Import: Anniversary Billing, Tempo +1 Tahun, Status Belum Bayar
       var defaultAnnivAman = tambahTigaTahunIso(tglPasangStr);
       var tipe = b ? String(b[1] || 'Anniversary Billing') : 'Anniversary Billing';
       var tFixed = b ? String(b[2] || defaultTgl) : '-';
@@ -7504,10 +7526,10 @@
       return mTipe && mStatus && mOdp && mKey;
     });
 
-    
+    // Balik urutan default agar input PSB terbaru langsung muncul di Page 1 paling atas
     rows.reverse();
 
-    
+    // Pengurutan Jadwal Jatuh Tempo (A-Z / Z-A)
     if (fSort === 'ASC' || fSort === 'DESC') {
       rows.sort(function (a, b) {
         if (a.is_gratis && !b.is_gratis) return 1;
@@ -7578,21 +7600,21 @@
       var btnWaHtml = '';
 
       if (!r.is_gratis && isLunas) {
-        
+        // Ambil pesan Terima Kasih / Konfirmasi Pembayaran Lunas (TPL-06) dari Broadcasting
         rawMsg = ambilPesanDariBroadcastBilling('LUNAS', r, tempoInfo, noInvoice, '-');
         if (!rawMsg) {
           rawMsg = 'Halo Bapak/Ibu *' + r.nama + '*,\n\nPembayaran tagihan internet Anda sebesar *Rp ' + r.nominal.toLocaleString('id-ID') + '* telah kami terima (Status: *LUNAS*). Terima kasih!';
         }
         btnWaHtml = '<a href="https://wa.me/' + waNum + '?text=' + encodeURIComponent(rawMsg) + '" target="_blank" class="btn btn-sm btn-wa"><i class="fa-brands fa-whatsapp"></i> Kirim WA</a>';
       } else if (!r.is_gratis && (isIsolir || r.hari_telat >= 1)) {
-        
+        // Ambil pesan Pemberitahuan Isolir Sementara (TPL-05) dari Broadcasting
         rawMsg = ambilPesanDariBroadcastBilling('ISOLIR', r, tempoInfo, noInvoice, '-');
         if (!rawMsg) {
           rawMsg = 'Yth. Bapak/Ibu *' + r.nama + '*,\n\nLayanan internet Anda (*' + r.id_secret + '*) saat ini berstatus *ISOLIR SEMENTARA* karena tagihan sebesar *Rp ' + r.nominal.toLocaleString('id-ID') + '* telah melewati jatuh tempo.';
         }
         btnWaHtml = '<a href="https://wa.me/' + waNum + '?text=' + encodeURIComponent(rawMsg) + '" target="_blank" class="btn btn-sm btn-danger"><i class="fa-brands fa-whatsapp"></i> WA Isolir</a>';
       } else if (!r.is_gratis && (r.hari_telat === -1 || r.hari_telat === 0)) {
-        
+        // Ambil pesan Pengingat Tagihan Layanan Bulanan (TPL-04) dari Broadcasting
         var tglAutoIsolir = hitungTanggalAutoIsolir(r.tipe_billing, r.tgl_fixed, r.tgl_anniversary);
         rawMsg = ambilPesanDariBroadcastBilling('TAGIH', r, tempoInfo, noInvoice, tglAutoIsolir);
         if (!rawMsg) {
@@ -7751,9 +7773,10 @@
       })
       .simpanAtauUpdateBilling(payload);
   }
-</script>  
-
-
+</script>
+  <!-- ============================================================ -->
+<!-- FILE: JS_Keuangan.html -->
+<!-- ============================================================ -->
 <script>
   var listCashflow = [];
   var listPiutang = [];
@@ -7848,9 +7871,9 @@
       '<span style="color:#dc2626;">Hutang: Rp ' + sisaKreditur.toLocaleString('id-ID') + '</span>';
   }
 
-  
-  
-  
+  // ==========================================
+  // LOGIKA CASHFLOW (PEMASUKAN & PENGELUARAN)
+  // ==========================================
   function aturKategoriCf(selectedKat) {
     var jenis = document.getElementById('cf-jenis').value;
     var sel = document.getElementById('cf-kategori');
@@ -7904,7 +7927,7 @@
       return mJenis && mBulan && mKey;
     });
 
-    
+    // Urutkan terbaru di atas
     rows.sort(function (a, b) { return (b[1] || '').localeCompare(a[1] || ''); });
 
     document.getElementById('info-jumlah-cf').innerText = '(' + rows.length + ' transaksi)';
@@ -8003,9 +8026,9 @@
     }).hapusDataCashflow(id);
   }
 
-  
-  
-  
+  // ==========================================
+  // LOGIKA PIUTANG & HUTANG (DEBITUR & KREDITUR)
+  // ==========================================
   function bukaFormPk() {
     document.getElementById('formPk').reset();
     document.getElementById('pk-id').value = '';
@@ -8199,9 +8222,9 @@
     }).hapusDataPiutang(id);
   }
 
-  
-  
-  
+  // ==========================================
+  // CETAK / SIMPAN PDF LAPORAN KEUANGAN (MODE HEMAT KERTAS)
+  // ==========================================
   function pasangStyleCetakSimpel() {
     var styleId = 'style-print-keuangan-simpel';
     if (document.getElementById(styleId)) return;
@@ -8233,9 +8256,9 @@
     document.head.appendChild(style);
   }
 
-  
-  
-  
+  // ==========================================
+  // CETAK / SIMPAN PDF LAPORAN KEUANGAN (MODE HEMAT KERTAS)
+  // ==========================================
   function cetakLaporanKeuangan() {
     var isCashflowActive = document.getElementById('panel-keu-cashflow').style.display !== 'none';
     var tglCetak = formatTanggalIndo(new Date().toISOString().split('T')[0]);
@@ -8404,9 +8427,10 @@
 
     window.print();
   }
-</script>  
-
-
+</script>
+  <!-- ============================================================ -->
+<!-- FILE: JS_Mapping.html -->
+<!-- ============================================================ -->
 <script>
   var ispMap = null;
   var mapLayerGroup = null;
@@ -8708,7 +8732,7 @@
         if (oLabel && oLabel !== '-') portDipakai[oLabel] = (portDipakai[oLabel] || 0) + 1;
       }
 
-      
+      // 1. PETAKAN INFRASTRUKTUR (SERVER, ODC, ODP)
       for (var i = 0; i < dataInfra.length; i++) {
         var inf = dataInfra[i];
         var id = String(inf[0] || '').trim();
@@ -8785,7 +8809,7 @@
         }
       }
 
-      
+      // 2. GARIS JALUR BERGERAK: BACKBONE (SERVER -> ODC) & DISTRIBUSI (ODC -> ODP)
       for (var j = 0; j < validInfraList.length; j++) {
         var node = validInfraList[j];
         var parentNode = cariNodeInduk(node.parentStr, validInfraList);
@@ -8822,7 +8846,7 @@
         }
       }
 
-      
+      // 3. PETAKAN PELANGGAN & GARIS DROPCORE BERGERAK (ODP -> RUMAH KLIEN)
       var statusMap = (typeof getMapStatusBillingPelanggan === 'function') ? getMapStatusBillingPelanggan() : {};
       var cntOnline = 0, cntOffline = 0, cntIsolir = 0, cntVip = 0, cntNonaktif = 0;
 
@@ -8935,7 +8959,7 @@
         }
       }
 
-      
+      // 4. UPDATE LIVE STATUS & PANJANG KABEL
       var elBb = document.getElementById('lbl-dist-bb');
       var elDist = document.getElementById('lbl-dist-dist');
       var elDrop = document.getElementById('lbl-dist-drop');
@@ -9027,9 +9051,10 @@
     }
     tb.innerHTML = rowsHtml;
   }
-</script>  
-
-
+</script>
+  <!-- ============================================================ -->
+<!-- FILE: JS_Broadcast.html -->
+<!-- ============================================================ -->
 <script>
   var DEFAULT_PANDAWA_TPL = [
     [
@@ -9167,9 +9192,9 @@
     }
   }
 
-  
-  
-  
+  // ==========================================
+  // FORM CRUD TEMPLATE PESAN WA
+  // ==========================================
   function bukaFormTemplateBc(tplRow) {
     var box = document.getElementById('box-form-tpl');
     if (!box) return;
@@ -9340,9 +9365,9 @@
       .replace(/>/g, '&gt;');
   }
 
-  
-  
-  
+  // ==========================================
+  // HELPER VARIABEL KLIEN & FORMAT WA
+  // ==========================================
   function formatNomorWaIndo(hpRaw) {
     var digits = String(hpRaw || '').replace(/\D/g, '');
     if (!digits) return '';
@@ -9378,7 +9403,7 @@
     var hargaNum = 0;
     var jatuhTempo = '-';
 
-    
+    // Cek dari data billing jika tersedia
     if (typeof listBilling !== 'undefined' && Array.isArray(listBilling)) {
       for (var b = 0; b < listBilling.length; b++) {
         if (String(listBilling[b][0]).trim() === id) {
@@ -9442,9 +9467,9 @@
       .replace(/\{\s*status\s*\}/gi, klienObj.status);
   }
 
-  
-  
-  
+  // ==========================================
+  // PANEL BROADCAST MASSAL / PER-ODP
+  // ==========================================
   function isiDropdownTemplateBroadcast() {
     pastikanTemplateTersedia();
     var sel = document.getElementById('blast-select-tpl');
@@ -9570,9 +9595,9 @@
     }
   }
 
-  
-  
-  
+  // ==========================================
+  // MODAL PILIH TEMPLATE WA DARI DATABASE PELANGGAN
+  // ==========================================
   function bukaModalWaPelanggan(idPelanggan) {
     pastikanTemplateTersedia();
     var found = null;
@@ -9648,13 +9673,14 @@
     window.open(url, '_blank');
   }
 
-  
+  // Render langsung saat skrip dimuat
   setTimeout(function () {
     refreshBroadcast();
   }, 300);
-</script>  
-
-
+</script>
+  <!-- ============================================================ -->
+<!-- FILE: JS_Mikrotik.html -->
+<!-- ============================================================ -->
 <script>
   function muatHalamanMikrotik() {
     if (typeof google === 'undefined' || !google.script || !google.script.run) return;
@@ -9800,9 +9826,10 @@
       })
       .resetPengaturanMikrotikDefault();
   }
-</script>  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+</script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <script>
-  
+  // Buka / Tutup Menu Dropdown Excel
   function toggleExcelMenu(menuId, event) {
     if (event) event.stopPropagation();
     var allMenus = document.getElementsByClassName('excel-dropdown-menu');
@@ -9817,7 +9844,7 @@
     for (var i = 0; i < allMenus.length; i++) allMenus[i].classList.remove('show');
   });
 
-  
+  // Unduh Template Excel (.xlsx dengan Dropdown)
   function unduhExcel(modul, mode) {
     var btnId = modul === 'PAKET' ? 'btn-excel-paket' : 'btn-excel-psb';
     var btn = document.getElementById(btnId);
@@ -9830,7 +9857,7 @@
         btn.disabled = false;
         btn.innerText = asli;
         
-        
+        // Konversi Base64 ke file unduhan .xlsx
         var byteChars = atob(res.base64);
         var byteNums = new Array(byteChars.length);
         for (var i = 0; i < byteChars.length; i++) {
@@ -9854,7 +9881,7 @@
       .exportTemplateExcel(modul, mode);
   }
 
-  
+  // Pilih File Excel untuk Di-import
   function triggerUploadExcel(inputId) {
     if (typeof XLSX === 'undefined') {
       alert('Library pembaca Excel sedang dimuat, silakan tunggu 2 detik lalu coba lagi.');
@@ -9880,7 +9907,7 @@
         var data = new Uint8Array(e.target.result);
         var workbook = XLSX.read(data, { type: 'array' });
         var firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-        
+        // Ambil baris mulai indeks ke-1 (lewati header)
         var jsonRows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
         var dataRows = jsonRows.slice(1);
 
@@ -9914,7 +9941,8 @@
     };
     reader.readAsArrayBuffer(file);
   }
-</script>  <script>
+</script>
+  <script>
   var currentUserSession = null;
   var listUsers = [];
 
@@ -10000,7 +10028,7 @@
     var overlay = document.getElementById('auth-login-overlay');
     if (overlay) overlay.style.display = 'none';
 
-    
+    // Tampilkan info user aktif di sidebar
     var infoBox = document.getElementById('sidebar-user-info');
     if (infoBox) {
       infoBox.innerHTML =
@@ -10008,7 +10036,7 @@
         '<div style="font-size:11px; color:#0284c7; margin-top:2px;">Role: ' + userObj.role + '</div>';
     }
 
-    
+    // Terapkan Role & Permission ke Sidebar Menu
     var allowed = userObj.permissions || [];
     var menus = document.getElementsByClassName('menu-item');
     var firstAllowedSection = null;
@@ -10028,7 +10056,7 @@
       }
     }
 
-    
+    // Arahkan ke halaman pertama yang diizinkan jika halaman aktif saat ini tidak diizinkan
     var activeSec = document.querySelector('.page-section.active');
     var activeId = activeSec ? activeSec.id : '';
     if (userObj.role !== 'Super Admin' && allowed.indexOf(activeId) === -1 && firstAllowedSection) {
@@ -10042,9 +10070,9 @@
     }
   }
 
-  
-  
-  
+  // ==========================================
+  // CRUD MANAJEMEN USER & ROLE
+  // ==========================================
   function refreshUsers() {
     google.script.run.withSuccessHandler(function (res) {
       listUsers = res || [];
@@ -10209,12 +10237,13 @@
     tb.innerHTML = html;
   }
 
-  
+  // Jalankan pengecekan login saat halaman selesai dimuat
   window.addEventListener('DOMContentLoaded', function () {
     inisialisasiAuthSystem();
   });
 </script>
-  
+
+  <!-- REGISTRASI SERVICE WORKER & INSTALASI PWA -->
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
