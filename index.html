@@ -4,7 +4,7 @@
 <head>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261203-172304";
+  var CURRENT_BUILD = "20261203-173242";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
 
   // Cek otomatis ke version.json tanpa cache browser
@@ -60,8 +60,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-172304">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-172304">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-173242">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-173242">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1439,7 +1439,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-172304" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-173242" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -1484,7 +1484,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-172304" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-173242" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -4047,7 +4047,6 @@
     hotspot: false,
     broadcast: false
   };
-  var CACHE_KEY_AWAL = 'pandawa_paket_awal_v1';
 
   function toggleSidebar(show) {
     var sb = document.getElementById('sidebar');
@@ -4140,123 +4139,14 @@
     return digits;
   }
 
-  function muatFallbackIndividual() {
+  // Jalankan pemuatan awal untuk seluruh modul inti
+  window.addEventListener('load', function () {
     if (typeof refreshInfra === 'function') refreshInfra();
     if (typeof refreshPaket === 'function') refreshPaket();
     if (typeof refreshPsb === 'function') refreshPsb();
     if (typeof refreshBilling === 'function') refreshBilling();
     if (typeof refreshSemuaKeuangan === 'function') refreshSemuaKeuangan();
-  }
-
-  // Terapkan paket data ke memori & UI (dipakai baik oleh Cache Lokal maupun Server Live)
-  function terapkanPaketDataAplikasi(res, dariCache) {
-    if (!res || typeof res !== 'object') {
-      if (!dariCache) muatFallbackIndividual();
-      return;
-    }
-
-    var adaInfra = Array.isArray(res.infra);
-    var adaPaket = Array.isArray(res.paket);
-    var adaPsb = Array.isArray(res.psb);
-    var adaBilling = Array.isArray(res.billing);
-    var adaCashflow = Array.isArray(res.cashflow);
-    var adaPiutang = Array.isArray(res.piutang);
-
-    // 1. Isi memori hanya jika data benar-benar berupa Array valid
-    if (adaInfra && typeof listInfra !== 'undefined') listInfra = res.infra;
-    if (adaPaket && typeof listPaket !== 'undefined') listPaket = res.paket;
-    if (adaPsb && typeof listPsb !== 'undefined') listPsb = res.psb;
-    if (adaBilling && typeof listBilling !== 'undefined') listBilling = res.billing;
-    if (adaCashflow && typeof listCashflow !== 'undefined') listCashflow = res.cashflow;
-    if (adaPiutang && typeof listPiutang !== 'undefined') listPiutang = res.piutang;
-
-    // 2. Render Dashboard & simpan cache hanya jika data lengkap
-    if (dariCache) {
-      try { if (typeof renderDashboard === 'function') renderDashboard(); } catch (e) {}
-      var tglEl = document.getElementById('dash-tanggal-hari-ini');
-      if (tglEl) tglEl.innerText = 'Menyinkronkan data terbaru...';
-    } else {
-      if (adaPsb && adaBilling) {
-        try { localStorage.setItem(CACHE_KEY_AWAL, JSON.stringify(res)); } catch (e) {}
-      }
-      try { if (typeof muatHalamanDashboard === 'function') muatHalamanDashboard(); } catch (e) {}
-    }
-
-    // 3. Render tabel atau jalankan fallback otomatis jika data server kosong
-    try {
-      if (adaInfra) {
-        if (typeof renderTabelInfra === 'function') renderTabelInfra();
-      } else if (!dariCache && typeof refreshInfra === 'function') {
-        refreshInfra();
-      }
-    } catch (e) {}
-
-    try {
-      if (adaPaket) {
-        if (typeof renderTabelPaket === 'function') renderTabelPaket();
-      } else if (!dariCache && typeof refreshPaket === 'function') {
-        refreshPaket();
-      }
-    } catch (e) {}
-
-    try {
-      if (adaPsb) {
-        if (typeof isiDropdownPsb === 'function') isiDropdownPsb();
-        if (typeof renderTabelPsb === 'function') renderTabelPsb();
-        if (typeof muatHalamanPelanggan === 'function') muatHalamanPelanggan();
-      } else if (!dariCache && typeof refreshPsb === 'function') {
-        refreshPsb();
-      }
-    } catch (e) {}
-
-    try {
-      if (adaBilling) {
-        if (!dariCache && typeof cekDanJalankanIsolirOtomatis === 'function') {
-          cekDanJalankanIsolirOtomatis();
-        }
-        if (typeof renderTabelBilling === 'function') renderTabelBilling();
-      } else if (!dariCache && typeof refreshBilling === 'function') {
-        refreshBilling();
-      }
-    } catch (e) {}
-
-    try {
-      if (adaCashflow && adaPiutang) {
-        if (typeof updateStatistikKeuangan === 'function') updateStatistikKeuangan();
-        if (typeof renderTabelCashflow === 'function') renderTabelCashflow();
-        if (typeof renderTabelPiutang === 'function') renderTabelPiutang();
-      } else if (!dariCache && typeof refreshSemuaKeuangan === 'function') {
-        refreshSemuaKeuangan();
-      }
-    } catch (e) {}
-  }
-
-  // Mulai segera saat struktur HTML siap (tidak perlu menunggu gambar/font/CDN selesai)
-  document.addEventListener('DOMContentLoaded', function () {
-    // 1. Tampilkan data cache lokal seketika (< 0.2 detik) jika pernah dibuka sebelumnya
-    try {
-      var cachedRaw = localStorage.getItem(CACHE_KEY_AWAL);
-      if (cachedRaw) {
-        var cachedObj = JSON.parse(cachedRaw);
-        terapkanPaketDataAplikasi(cachedObj, true);
-      }
-    } catch (e) {}
-
-    // 2. Tarik data terbaru dari server Google Sheets secara paralel
-    if (typeof google === 'undefined' || !google.script || !google.script.run) return;
-
-    google.script.run
-      .withSuccessHandler(function (res) {
-        if (!res) {
-          muatFallbackIndividual();
-          return;
-        }
-        terapkanPaketDataAplikasi(res, false);
-      })
-      .withFailureHandler(function () {
-        muatFallbackIndividual();
-      })
-      .getPaketAwalAplikasi();
+    if (typeof muatHalamanDashboard === 'function') muatHalamanDashboard();
   });
 
   // ============================================================
@@ -4382,19 +4272,12 @@
 </script>
   <script>
   function refreshSemuaDataDashboard() {
-    if (typeof google !== 'undefined' && google.script && google.script.run) {
-      google.script.run
-        .withSuccessHandler(function (res) {
-          if (res) {
-            if (typeof terapkanPaketDataAplikasi === 'function') {
-              terapkanPaketDataAplikasi(res, false);
-            } else {
-              muatHalamanDashboard();
-            }
-          }
-        })
-        .getPaketAwalAplikasi();
-    }
+    if (typeof refreshInfra === 'function') refreshInfra();
+    if (typeof refreshPaket === 'function') refreshPaket();
+    if (typeof refreshPsb === 'function') refreshPsb();
+    if (typeof refreshBilling === 'function') refreshBilling();
+    if (typeof refreshSemuaKeuangan === 'function') refreshSemuaKeuangan();
+    muatHalamanDashboard();
   }
 
   function muatHalamanDashboard() {
@@ -4478,7 +4361,7 @@
     // 3. HITUNG KAPASITAS PORT ODP
     var infArr = (typeof listInfra !== 'undefined') ? listInfra : [];
     var psbArr = (typeof listPsb !== 'undefined') ? listPsb : [];
-    var odpList = infArr.filter(function (inf) { return inf[1] === 'ODP'; });
+    var odpList = infArr.filter(function(inf) { return inf[1] === 'ODP'; });
     var totalKapasitasPort = 0;
     var portTerpakaiPerOdp = {};
     for (var j = 0; j < psbArr.length; j++) {
@@ -4489,7 +4372,7 @@
     }
 
     var totalPortTerisi = 0;
-    var odpStats = odpList.map(function (o) {
+    var odpStats = odpList.map(function(o) {
       var fullName = o[2] + ' (' + o[0] + ')';
       var kap = parseInt(o[6], 10) || 8;
       var isi = portTerpakaiPerOdp[fullName] || 0;
@@ -4554,15 +4437,15 @@
 
       html +=
         '<div class="bar-group">' +
-        '<div class="bar-values">' +
-        '<span style="color:#15803d;">' + fmtMasuk + '</span>' +
-        '<span style="color:#dc2626;">' + fmtKeluar + '</span>' +
-        '</div>' +
-        '<div class="bar-pair">' +
-        '<div class="bar-col bar-in" style="height:' + hMasuk + 'px;" title="Pemasukan ' + item.label + ': Rp ' + item.masuk.toLocaleString('id-ID') + '"></div>' +
-        '<div class="bar-col bar-out" style="height:' + hKeluar + 'px;" title="Pengeluaran ' + item.label + ': Rp ' + item.keluar.toLocaleString('id-ID') + '"></div>' +
-        '</div>' +
-        '<div class="bar-label">' + item.label + '</div>' +
+          '<div class="bar-values">' +
+            '<span style="color:#15803d;">' + fmtMasuk + '</span>' +
+            '<span style="color:#dc2626;">' + fmtKeluar + '</span>' +
+          '</div>' +
+          '<div class="bar-pair">' +
+            '<div class="bar-col bar-in" style="height:' + hMasuk + 'px;" title="Pemasukan ' + item.label + ': Rp ' + item.masuk.toLocaleString('id-ID') + '"></div>' +
+            '<div class="bar-col bar-out" style="height:' + hKeluar + 'px;" title="Pengeluaran ' + item.label + ': Rp ' + item.keluar.toLocaleString('id-ID') + '"></div>' +
+          '</div>' +
+          '<div class="bar-label">' + item.label + '</div>' +
         '</div>';
     }
     html += '</div>';
@@ -4586,14 +4469,14 @@
 
     box.innerHTML =
       '<div class="stacked-bar">' +
-      (pLunas > 0 ? '<div style="width:' + pLunas + '%; background:#16a34a;" title="Lunas: ' + jmlLunas + ' klien"></div>' : '') +
-      (pBelum > 0 ? '<div style="width:' + pBelum + '%; background:#f59e0b;" title="Belum Bayar: ' + jmlBelum + ' klien"></div>' : '') +
-      (pIsolir > 0 ? '<div style="width:' + pIsolir + '%; background:#dc2626;" title="Isolir: ' + jmlIsolir + ' klien"></div>' : '') +
+        (pLunas > 0 ? '<div style="width:' + pLunas + '%; background:#16a34a;" title="Lunas: ' + jmlLunas + ' klien"></div>' : '') +
+        (pBelum > 0 ? '<div style="width:' + pBelum + '%; background:#f59e0b;" title="Belum Bayar: ' + jmlBelum + ' klien"></div>' : '') +
+        (pIsolir > 0 ? '<div style="width:' + pIsolir + '%; background:#dc2626;" title="Isolir: ' + jmlIsolir + ' klien"></div>' : '') +
       '</div>' +
       '<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; font-size:12px;">' +
-      '<div><span style="color:#16a34a; font-weight:700;"><i class="fa-solid fa-circle" style="font-size:9px; margin-right:4px;"></i>Lunas (' + jmlLunas + ')</span><div style="color:#475569;">Rp ' + nomLunas.toLocaleString('id-ID') + '</div></div>' +
-      '<div><span style="color:#d97706; font-weight:700;"><i class="fa-solid fa-circle" style="font-size:9px; margin-right:4px;"></i>Belum Bayar (' + jmlBelum + ')</span><div style="color:#475569;">Rp ' + nomBelum.toLocaleString('id-ID') + '</div></div>' +
-      '<div><span style="color:#dc2626; font-weight:700;"><i class="fa-solid fa-circle" style="font-size:9px; margin-right:4px;"></i>Isolir H+1 (' + jmlIsolir + ')</span><div style="color:#475569;">' + pIsolir + '% dari klien</div></div>' +
+        '<div><span style="color:#16a34a; font-weight:700;"><i class="fa-solid fa-circle" style="font-size:9px; margin-right:4px;"></i>Lunas (' + jmlLunas + ')</span><div style="color:#475569;">Rp ' + nomLunas.toLocaleString('id-ID') + '</div></div>' +
+        '<div><span style="color:#d97706; font-weight:700;"><i class="fa-solid fa-circle" style="font-size:9px; margin-right:4px;"></i>Belum Bayar (' + jmlBelum + ')</span><div style="color:#475569;">Rp ' + nomBelum.toLocaleString('id-ID') + '</div></div>' +
+        '<div><span style="color:#dc2626; font-weight:700;"><i class="fa-solid fa-circle" style="font-size:9px; margin-right:4px;"></i>Isolir H+1 (' + jmlIsolir + ')</span><div style="color:#475569;">' + pIsolir + '% dari klien</div></div>' +
       '</div>';
   }
 
@@ -4607,7 +4490,7 @@
       return;
     }
 
-    odpStats.sort(function (a, b) { return b.persen - a.persen; });
+    odpStats.sort(function(a, b) { return b.persen - a.persen; });
 
     var html = '';
     for (var i = 0; i < odpStats.length; i++) {
@@ -4615,13 +4498,13 @@
       var color = o.persen >= 90 ? '#dc2626' : (o.persen >= 75 ? '#f59e0b' : '#0284c7');
       html +=
         '<div style="margin-bottom:10px;">' +
-        '<div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">' +
-        '<strong>' + o.nama + ' <span style="color:#64748b; font-weight:400;">(' + o.kode + ')</span></strong>' +
-        '<span style="font-weight:700; color:' + color + ';">' + o.terisi + ' / ' + o.kapasitas + ' Port (' + o.persen + '%)</span>' +
-        '</div>' +
-        '<div style="width:100%; height:8px; background:#f1f5f9; border-radius:99px; overflow:hidden;">' +
-        '<div style="width:' + o.persen + '%; height:100%; background:' + color + '; border-radius:99px;"></div>' +
-        '</div>' +
+          '<div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">' +
+            '<strong>' + o.nama + ' <span style="color:#64748b; font-weight:400;">(' + o.kode + ')</span></strong>' +
+            '<span style="font-weight:700; color:' + color + ';">' + o.terisi + ' / ' + o.kapasitas + ' Port (' + o.persen + '%)</span>' +
+          '</div>' +
+          '<div style="width:100%; height:8px; background:#f1f5f9; border-radius:99px; overflow:hidden;">' +
+            '<div style="width:' + o.persen + '%; height:100%; background:' + color + '; border-radius:99px;"></div>' +
+          '</div>' +
         '</div>';
     }
     box.innerHTML = html;
@@ -4632,11 +4515,11 @@
     var box = document.getElementById('dash-list-isolir');
     if (!box) return;
 
-    var alerts = billingData.filter(function (r) {
+    var alerts = billingData.filter(function(r) {
       return r.status_layanan !== 'Nonaktif' && (r.status_bayar === 'Isolir' || (r.hari_telat >= 0 && r.status_bayar !== 'Lunas'));
     });
 
-    alerts.sort(function (a, b) { return b.hari_telat - a.hari_telat; });
+    alerts.sort(function(a, b) { return b.hari_telat - a.hari_telat; });
 
     if (alerts.length === 0) {
       box.innerHTML = '<div style="text-align:center; color:#15803d; background:#f0fdf4; border-radius:8px; padding:20px; font-size:13px;"><i class="fa-solid fa-circle-check" style="margin-right:6px;"></i>Tidak ada klien yang menunggak atau terisolir saat ini.</div>';
@@ -4653,11 +4536,11 @@
 
       html +=
         '<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #f1f5f9; gap:8px;">' +
-        '<div>' +
-        '<strong style="font-size:13px;">' + r.nama + '</strong><br>' +
-        '<span style="font-size:11px; color:#64748b;">' + r.odp + ' • Rp ' + r.nominal.toLocaleString('id-ID') + '</span>' +
-        '</div>' +
-        '<div>' + badge + '</div>' +
+          '<div>' +
+            '<strong style="font-size:13px;">' + r.nama + '</strong><br>' +
+            '<span style="font-size:11px; color:#64748b;">' + r.odp + ' • Rp ' + r.nominal.toLocaleString('id-ID') + '</span>' +
+          '</div>' +
+          '<div>' + badge + '</div>' +
         '</div>';
     }
     box.innerHTML = html;
@@ -4673,7 +4556,7 @@
     badge.style.color = '#d97706';
 
     google.script.run
-      .withSuccessHandler(function (data) {
+      .withSuccessHandler(function(data) {
         if (data && data.status === 'online') {
           badge.innerText = 'Terhubung';
           badge.style.background = '#dcfce7';
@@ -4698,7 +4581,7 @@
           document.getElementById('mk-uptime').innerText = (data && data.error) ? data.error : 'Periksa API MikroTik';
         }
       })
-      .withFailureHandler(function (err) {
+      .withFailureHandler(function(err) {
         badge.innerText = 'Error';
         badge.style.background = '#fee2e2';
         badge.style.color = '#dc2626';
