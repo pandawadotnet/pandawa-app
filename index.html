@@ -4,7 +4,7 @@
 <head>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261203-140230";
+  var CURRENT_BUILD = "20261203-163508";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
 
   // Cek otomatis ke version.json tanpa cache browser
@@ -60,8 +60,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-140230">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-140230">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-163508">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-163508">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1439,7 +1439,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-140230" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-163508" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -1484,7 +1484,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-140230" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-163508" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -4047,6 +4047,7 @@
     hotspot: false,
     broadcast: false
   };
+  var CACHE_KEY_AWAL = 'pandawa_paket_awal_v1';
 
   function toggleSidebar(show) {
     var sb = document.getElementById('sidebar');
@@ -4080,7 +4081,6 @@
     }
     if (el) el.classList.add('active');
 
-    // Jalankan inisialisasi khusus tiap halaman secara instan dari cache memori
     if (sectionId === 'sec-dashboard' && typeof muatHalamanDashboard === 'function') {
       muatHalamanDashboard();
     } else if (sectionId === 'sec-hotspot') {
@@ -4148,8 +4148,83 @@
     if (typeof refreshSemuaKeuangan === 'function') refreshSemuaKeuangan();
   }
 
-  // Muat seluruh data awal dalam 1x request cepat & reaktif (tanpa setTimeout buta)
-  window.onload = function () {
+  // Terapkan paket data ke memori & UI (dipakai baik oleh Cache Lokal maupun Server Live)
+  function terapkanPaketDataAplikasi(res, dariCache) {
+    if (!res) return;
+
+    if (res.infra !== null && typeof listInfra !== 'undefined') {
+      listInfra = res.infra || [];
+      if (typeof renderTabelInfra === 'function') renderTabelInfra();
+    } else if (!dariCache && typeof refreshInfra === 'function') {
+      refreshInfra();
+    }
+
+    if (res.paket !== null && typeof listPaket !== 'undefined') {
+      listPaket = res.paket || [];
+      if (typeof renderTabelPaket === 'function') renderTabelPaket();
+    } else if (!dariCache && typeof refreshPaket === 'function') {
+      refreshPaket();
+    }
+
+    if (res.psb !== null && typeof listPsb !== 'undefined') {
+      listPsb = res.psb || [];
+      if (typeof isiDropdownPsb === 'function') isiDropdownPsb();
+      if (typeof renderTabelPsb === 'function') renderTabelPsb();
+      if (typeof muatHalamanPelanggan === 'function') muatHalamanPelanggan();
+    } else if (!dariCache && typeof refreshPsb === 'function') {
+      refreshPsb();
+    }
+
+    if (res.billing !== null && typeof listBilling !== 'undefined') {
+      listBilling = res.billing || [];
+      if (!dariCache && typeof cekDanJalankanIsolirOtomatis === 'function') {
+        cekDanJalankanIsolirOtomatis();
+      }
+      if (typeof renderTabelBilling === 'function') renderTabelBilling();
+    } else if (!dariCache && typeof refreshBilling === 'function') {
+      refreshBilling();
+    }
+
+    if (res.cashflow !== null && typeof listCashflow !== 'undefined') {
+      listCashflow = res.cashflow || [];
+    }
+    if (res.piutang !== null && typeof listPiutang !== 'undefined') {
+      listPiutang = res.piutang || [];
+    }
+    if (res.cashflow !== null && res.piutang !== null) {
+      if (typeof updateStatistikKeuangan === 'function') updateStatistikKeuangan();
+      if (typeof renderTabelCashflow === 'function') renderTabelCashflow();
+      if (typeof renderTabelPiutang === 'function') renderTabelPiutang();
+    } else if (!dariCache && typeof refreshSemuaKeuangan === 'function') {
+      refreshSemuaKeuangan();
+    }
+
+    if (dariCache) {
+      // Render angka & grafik Dashboard seketika dari cache lokal tanpa menunggu API MikroTik
+      if (typeof renderDashboard === 'function') renderDashboard();
+      var tglEl = document.getElementById('dash-tanggal-hari-ini');
+      if (tglEl) tglEl.innerText = 'Menyinkronkan data terbaru...';
+    } else {
+      // Data live server sudah tiba: perbarui seluruh Dashboard & simpan ke cache lokal
+      if (typeof muatHalamanDashboard === 'function') muatHalamanDashboard();
+      try {
+        localStorage.setItem(CACHE_KEY_AWAL, JSON.stringify(res));
+      } catch (e) {}
+    }
+  }
+
+  // Mulai segera saat struktur HTML siap (tidak perlu menunggu gambar/font/CDN selesai)
+  document.addEventListener('DOMContentLoaded', function () {
+    // 1. Tampilkan data cache lokal seketika (< 0.2 detik) jika pernah dibuka sebelumnya
+    try {
+      var cachedRaw = localStorage.getItem(CACHE_KEY_AWAL);
+      if (cachedRaw) {
+        var cachedObj = JSON.parse(cachedRaw);
+        terapkanPaketDataAplikasi(cachedObj, true);
+      }
+    } catch (e) {}
+
+    // 2. Tarik data terbaru dari server Google Sheets secara paralel
     if (typeof google === 'undefined' || !google.script || !google.script.run) return;
 
     google.script.run
@@ -4158,63 +4233,13 @@
           muatFallbackIndividual();
           return;
         }
-
-        // 1. Distribusikan data ke variabel global tiap modul (atau fallback jika null)
-        if (res.infra !== null && typeof listInfra !== 'undefined') {
-          listInfra = res.infra || [];
-          if (typeof renderTabelInfra === 'function') renderTabelInfra();
-        } else if (typeof refreshInfra === 'function') {
-          refreshInfra();
-        }
-
-        if (res.paket !== null && typeof listPaket !== 'undefined') {
-          listPaket = res.paket || [];
-          if (typeof renderTabelPaket === 'function') renderTabelPaket();
-        } else if (typeof refreshPaket === 'function') {
-          refreshPaket();
-        }
-
-        if (res.psb !== null && typeof listPsb !== 'undefined') {
-          listPsb = res.psb || [];
-          if (typeof isiDropdownPsb === 'function') isiDropdownPsb();
-          if (typeof renderTabelPsb === 'function') renderTabelPsb();
-          if (typeof muatHalamanPelanggan === 'function') muatHalamanPelanggan();
-        } else if (typeof refreshPsb === 'function') {
-          refreshPsb();
-        }
-
-        if (res.billing !== null && typeof listBilling !== 'undefined') {
-          listBilling = res.billing || [];
-          if (typeof cekDanJalankanIsolirOtomatis === 'function') cekDanJalankanIsolirOtomatis();
-          if (typeof renderTabelBilling === 'function') renderTabelBilling();
-        } else if (typeof refreshBilling === 'function') {
-          refreshBilling();
-        }
-
-        if (res.cashflow !== null && typeof listCashflow !== 'undefined') {
-          listCashflow = res.cashflow || [];
-        }
-        if (res.piutang !== null && typeof listPiutang !== 'undefined') {
-          listPiutang = res.piutang || [];
-        }
-        if (res.cashflow !== null && res.piutang !== null) {
-          if (typeof updateStatistikKeuangan === 'function') updateStatistikKeuangan();
-          if (typeof renderTabelCashflow === 'function') renderTabelCashflow();
-          if (typeof renderTabelPiutang === 'function') renderTabelPiutang();
-        } else if (typeof refreshSemuaKeuangan === 'function') {
-          refreshSemuaKeuangan();
-        }
-
-        // 2. Langsung render Dashboard seketika (panel ODP, Isolir, Keuangan, Grafik langsung terisi)
-        if (typeof muatHalamanDashboard === 'function') {
-          muatHalamanDashboard();
-        }
+        terapkanPaketDataAplikasi(res, false);
       })
       .withFailureHandler(function () {
         muatFallbackIndividual();
       })
       .getPaketAwalAplikasi();
-  };
+  });
 
   // ============================================================
   // MESIN PAGINATION UNIVERSAL (20 BARIS PER HALAMAN)
