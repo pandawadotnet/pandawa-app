@@ -45,7 +45,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261203-215127";
+  var CURRENT_BUILD = "20261203-215806";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -256,8 +256,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-215127">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-215127">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-215806">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-215806">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1635,7 +1635,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-215127" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-215806" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -1680,7 +1680,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-215127" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261203-215806" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -4342,7 +4342,6 @@
     var btn = e.target.closest('button');
     if (!btn) return;
 
-    // Abaikan tombol navigasi, pagination, tab, atau penutup modal
     if (
       btn.classList.contains('dt-page-btn') ||
       btn.classList.contains('menu-item') ||
@@ -4363,7 +4362,6 @@
       return;
     }
 
-    // Jika tombol aksi baru saja ditekan < 1.2 detik lalu, cegah eksekusi ganda
     var now = Date.now();
     var lastTap = Number(btn.dataset.pwLastTap || 0);
     if (now - lastTap < 1200) {
@@ -4375,13 +4373,35 @@
   }, true);
 
   // ============================================================
+  // GLOBAL SEARCH DEBOUNCE (KETIKAN PENCARIAN SUPER RINGAN)
+  // ============================================================
+  document.addEventListener('DOMContentLoaded', function () {
+    var searchInputs = document.querySelectorAll('input[type="search"], input[id*="cari" i], input[id*="search" i], input[placeholder*="cari" i]');
+    searchInputs.forEach(function (inp) {
+      var inlineHandler = inp.getAttribute('oninput') || inp.getAttribute('onkeyup');
+      if (!inlineHandler) return;
+
+      inp.removeAttribute('oninput');
+      inp.removeAttribute('onkeyup');
+
+      var debounceTimer = null;
+      var runner = new Function('event', inlineHandler);
+
+      inp.addEventListener('input', function (ev) {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(function () {
+          runner.call(inp, ev);
+        }, 250);
+      });
+    });
+  });
+
+  // ============================================================
   // STAGGERED STARTUP LOAD (PEMUATAN BERTAHAP AGAR BEBAS TIMEOUT)
   // ============================================================
   window.addEventListener('load', function () {
-    // Prioritas 0: Gambar Dashboard langsung dari cache lokal
     if (typeof muatHalamanDashboard === 'function') muatHalamanDashboard();
 
-    // Prioritas 1-5: Antrekan sinkronisasi server dengan jeda 250ms
     var antreanModul = [
       function () { if (typeof refreshPsb === 'function') refreshPsb(); },
       function () { if (typeof refreshBilling === 'function') refreshBilling(); },
