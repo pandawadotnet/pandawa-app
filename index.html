@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261204-023920";
+  var CURRENT_BUILD = "20261204-073649";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -273,8 +273,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-023920">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-023920">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-073649">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-073649">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1652,7 +1652,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-023920" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-073649" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -1697,7 +1697,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-023920" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-073649" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -4713,7 +4713,18 @@
     });
   })();
 </script>
-  <script>
+  <!-- ============================================================ -->
+<!-- FILE: JS_Dashboard.html -->
+<!-- ============================================================ -->
+<script>
+  var _dashLastFingerprint = '';
+  var _dashBooted = false;
+
+  function setDashTextSafe(id, text) {
+    var el = document.getElementById(id);
+    if (el) el.innerText = text;
+  }
+
   function refreshSemuaDataDashboard() {
     if (typeof refreshInfra === 'function') refreshInfra();
     if (typeof refreshPaket === 'function') refreshPaket();
@@ -4725,8 +4736,9 @@
 
   function muatHalamanDashboard() {
     var tglEl = document.getElementById('dash-tanggal-hari-ini');
-    if (tglEl && typeof formatTanggalIndo === 'function') {
-      tglEl.innerText = 'Update Data per ' + formatTanggalIndo(new Date().toISOString().split('T')[0]);
+    if (tglEl) {
+      var todayIso = new Date().toISOString().split('T')[0];
+      tglEl.innerText = 'Update Data per ' + (typeof formatTanggalIndo === 'function' ? formatTanggalIndo(todayIso) : todayIso);
     }
     renderDashboard();
     refreshMikrotikDashboard();
@@ -4741,31 +4753,31 @@
     var omzetBulan = 0, lunasBulan = 0, belumBulan = 0;
     var jmlLunas = 0, jmlBelum = 0, jmlIsolir = 0;
 
-    if (billingData.length > 0) {
+    if (Array.isArray(billingData) && billingData.length > 0) {
       for (var i = 0; i < billingData.length; i++) {
         var b = billingData[i];
         if (b.status_layanan === 'Nonaktif') {
           totalNonaktif++;
           continue;
         }
-        omzetBulan += b.nominal;
+        omzetBulan += Number(b.nominal) || 0;
         if (b.status_bayar === 'Lunas') {
           totalAktif++;
           jmlLunas++;
-          lunasBulan += b.nominal;
+          lunasBulan += Number(b.nominal) || 0;
         } else if (b.status_bayar === 'Isolir') {
           totalIsolir++;
           jmlIsolir++;
-          belumBulan += b.nominal;
+          belumBulan += Number(b.nominal) || 0;
         } else {
           totalAktif++;
           jmlBelum++;
-          belumBulan += b.nominal;
+          belumBulan += Number(b.nominal) || 0;
         }
       }
-    } else if (typeof listPsb !== 'undefined') {
+    } else if (typeof listPsb !== 'undefined' && Array.isArray(listPsb)) {
       for (var p = 0; p < listPsb.length; p++) {
-        var st = (listPsb[p][18] || 'Aktif').trim();
+        var st = String(listPsb[p][18] || 'Aktif').trim();
         if (st === 'Aktif') totalAktif++;
         else if (st === 'Isolir') totalIsolir++;
         else totalNonaktif++;
@@ -4773,38 +4785,38 @@
     }
 
     var persenLunas = omzetBulan > 0 ? Math.round((lunasBulan / omzetBulan) * 100) : 0;
-    document.getElementById('dash-kpi-plg').innerText = totalAktif + ' Klien';
-    document.getElementById('dash-kpi-plg-sub').innerText = totalIsolir + ' Isolir • ' + totalNonaktif + ' Nonaktif';
+    setDashTextSafe('dash-kpi-plg', totalAktif + ' Klien');
+    setDashTextSafe('dash-kpi-plg-sub', totalIsolir + ' Isolir • ' + totalNonaktif + ' Nonaktif');
 
-    document.getElementById('dash-kpi-bill').innerText = 'Rp ' + lunasBulan.toLocaleString('id-ID');
-    document.getElementById('dash-kpi-bill-sub').innerText = persenLunas + '% dari Rp ' + omzetBulan.toLocaleString('id-ID');
+    setDashTextSafe('dash-kpi-bill', 'Rp ' + lunasBulan.toLocaleString('id-ID'));
+    setDashTextSafe('dash-kpi-bill-sub', persenLunas + '% dari Rp ' + omzetBulan.toLocaleString('id-ID'));
 
     // 2. HITUNG METRIK KEUANGAN (CASHFLOW & PIUTANG/HUTANG)
     var kasMasuk = 0, kasKeluar = 0;
-    var cfArr = (typeof listCashflow !== 'undefined') ? listCashflow : [];
+    var cfArr = (typeof listCashflow !== 'undefined' && Array.isArray(listCashflow)) ? listCashflow : [];
     for (var c = 0; c < cfArr.length; c++) {
       var nom = Number(cfArr[c][5]) || 0;
       if (cfArr[c][2] === 'Pemasukan') kasMasuk += nom;
       else if (cfArr[c][2] === 'Pengeluaran') kasKeluar += nom;
     }
     var saldoKas = kasMasuk - kasKeluar;
-    document.getElementById('dash-kpi-saldo').innerText = 'Rp ' + saldoKas.toLocaleString('id-ID');
-    document.getElementById('dash-kpi-saldo-sub').innerText = 'Masuk Rp ' + kasMasuk.toLocaleString('id-ID') + ' • Keluar Rp ' + kasKeluar.toLocaleString('id-ID');
+    setDashTextSafe('dash-kpi-saldo', 'Rp ' + saldoKas.toLocaleString('id-ID'));
+    setDashTextSafe('dash-kpi-saldo-sub', 'Masuk Rp ' + kasMasuk.toLocaleString('id-ID') + ' • Keluar Rp ' + kasKeluar.toLocaleString('id-ID'));
 
     var sisaPiutang = 0, sisaHutang = 0;
-    var ptArr = (typeof listPiutang !== 'undefined') ? listPiutang : [];
+    var ptArr = (typeof listPiutang !== 'undefined' && Array.isArray(listPiutang)) ? listPiutang : [];
     for (var k = 0; k < ptArr.length; k++) {
       var sisa = Number(ptArr[k][7]) || 0;
       if (ptArr[k][1] === 'Debitur (Piutang)') sisaPiutang += sisa;
       else sisaHutang += sisa;
     }
-    document.getElementById('dash-sisa-piutang').innerText = 'Rp ' + sisaPiutang.toLocaleString('id-ID');
-    document.getElementById('dash-sisa-hutang').innerText = 'Rp ' + sisaHutang.toLocaleString('id-ID');
+    setDashTextSafe('dash-sisa-piutang', 'Rp ' + sisaPiutang.toLocaleString('id-ID'));
+    setDashTextSafe('dash-sisa-hutang', 'Rp ' + sisaHutang.toLocaleString('id-ID'));
 
     // 3. HITUNG KAPASITAS PORT ODP
-    var infArr = (typeof listInfra !== 'undefined') ? listInfra : [];
-    var psbArr = (typeof listPsb !== 'undefined') ? listPsb : [];
-    var odpList = infArr.filter(function(inf) { return inf[1] === 'ODP'; });
+    var infArr = (typeof listInfra !== 'undefined' && Array.isArray(listInfra)) ? listInfra : [];
+    var psbArr = (typeof listPsb !== 'undefined' && Array.isArray(listPsb)) ? listPsb : [];
+    var odpList = infArr.filter(function (inf) { return inf[1] === 'ODP'; });
     var totalKapasitasPort = 0;
     var portTerpakaiPerOdp = {};
     for (var j = 0; j < psbArr.length; j++) {
@@ -4815,7 +4827,7 @@
     }
 
     var totalPortTerisi = 0;
-    var odpStats = odpList.map(function(o) {
+    var odpStats = odpList.map(function (o) {
       var fullName = o[2] + ' (' + o[0] + ')';
       var kap = parseInt(o[6], 10) || 8;
       var isi = portTerpakaiPerOdp[fullName] || 0;
@@ -4824,8 +4836,8 @@
       return { nama: o[2], kode: o[0], terisi: isi, kapasitas: kap, persen: Math.min(100, Math.round((isi / kap) * 100)) };
     });
 
-    document.getElementById('dash-kpi-odp').innerText = totalPortTerisi + ' / ' + totalKapasitasPort + ' Port';
-    document.getElementById('dash-kpi-odp-sub').innerText = odpList.length + ' Unit ODP Terpasang';
+    setDashTextSafe('dash-kpi-odp', totalPortTerisi + ' / ' + totalKapasitasPort + ' Port');
+    setDashTextSafe('dash-kpi-odp-sub', odpList.length + ' Unit ODP Terpasang');
 
     // RENDER GRAFIK-GRAFIK
     renderGrafikCashflow6Bulan();
@@ -4853,7 +4865,7 @@
       mapBulan[ym] = obj;
     }
 
-    var cfArr = (typeof listCashflow !== 'undefined') ? listCashflow : [];
+    var cfArr = (typeof listCashflow !== 'undefined' && Array.isArray(listCashflow)) ? listCashflow : [];
     for (var c = 0; c < cfArr.length; c++) {
       var tgl = String(cfArr[c][1] || '');
       var ymKey = tgl.slice(0, 7);
@@ -4933,7 +4945,7 @@
       return;
     }
 
-    odpStats.sort(function(a, b) { return b.persen - a.persen; });
+    odpStats.sort(function (a, b) { return b.persen - a.persen; });
 
     var html = '';
     for (var i = 0; i < odpStats.length; i++) {
@@ -4958,11 +4970,12 @@
     var box = document.getElementById('dash-list-isolir');
     if (!box) return;
 
-    var alerts = billingData.filter(function(r) {
+    var arr = Array.isArray(billingData) ? billingData : [];
+    var alerts = arr.filter(function (r) {
       return r.status_layanan !== 'Nonaktif' && (r.status_bayar === 'Isolir' || (r.hari_telat >= 0 && r.status_bayar !== 'Lunas'));
     });
 
-    alerts.sort(function(a, b) { return b.hari_telat - a.hari_telat; });
+    alerts.sort(function (a, b) { return b.hari_telat - a.hari_telat; });
 
     if (alerts.length === 0) {
       box.innerHTML = '<div style="text-align:center; color:#15803d; background:#f0fdf4; border-radius:8px; padding:20px; font-size:13px;"><i class="fa-solid fa-circle-check" style="margin-right:6px;"></i>Tidak ada klien yang menunggak atau terisolir saat ini.</div>';
@@ -4981,7 +4994,7 @@
         '<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #f1f5f9; gap:8px;">' +
           '<div>' +
             '<strong style="font-size:13px;">' + r.nama + '</strong><br>' +
-            '<span style="font-size:11px; color:#64748b;">' + r.odp + ' • Rp ' + r.nominal.toLocaleString('id-ID') + '</span>' +
+            '<span style="font-size:11px; color:#64748b;">' + r.odp + ' • Rp ' + (Number(r.nominal) || 0).toLocaleString('id-ID') + '</span>' +
           '</div>' +
           '<div>' + badge + '</div>' +
         '</div>';
@@ -4994,44 +5007,89 @@
     var badge = document.getElementById('mk-badge-status');
     if (!badge) return;
 
+    if (typeof google === 'undefined' || !google.script || !google.script.run) {
+      badge.innerText = 'Menunggu API...';
+      setTimeout(refreshMikrotikDashboard, 800);
+      return;
+    }
+
     badge.innerText = 'Menghubungkan...';
     badge.style.background = '#fef3c7';
     badge.style.color = '#d97706';
 
     google.script.run
-      .withSuccessHandler(function(data) {
+      .withSuccessHandler(function (data) {
         if (data && data.status === 'online') {
           badge.innerText = 'Terhubung';
           badge.style.background = '#dcfce7';
           badge.style.color = '#15803d';
 
-          document.getElementById('mk-board').innerText = data.identity + ' (' + data.board + ')';
-          document.getElementById('mk-uptime').innerText = 'ROS ' + data.version + ' • Up: ' + data.uptime;
+          setDashTextSafe('mk-board', data.identity + ' (' + data.board + ')');
+          setDashTextSafe('mk-uptime', 'ROS ' + data.version + ' • Up: ' + data.uptime);
 
           var cpuEl = document.getElementById('mk-cpu');
-          cpuEl.innerText = 'CPU: ' + data.cpuLoad + '% (' + data.cpuCount + ' Core)';
-          cpuEl.style.color = parseInt(data.cpuLoad, 10) >= 80 ? '#dc2626' : '#0f172a';
+          if (cpuEl) {
+            cpuEl.innerText = 'CPU: ' + data.cpuLoad + '% (' + data.cpuCount + ' Core)';
+            cpuEl.style.color = parseInt(data.cpuLoad, 10) >= 80 ? '#dc2626' : '#0f172a';
+          }
 
-          document.getElementById('mk-ram').innerText = 'RAM: ' + data.ramUsedMB + ' / ' + data.ramTotalMB + ' MB (' + data.ramPercent + '%)';
-          document.getElementById('mk-pppoe-online').innerText = data.pppoeOnline + ' Online';
-          document.getElementById('mk-pppoe-sub').innerText = data.pppoeOffline + ' Offline • ' + data.pppoeTotal + ' Total Secret';
-          document.getElementById('mk-pppoe-isolir').innerText = data.pppoeIsolir + ' Akun Isolir';
+          setDashTextSafe('mk-ram', 'RAM: ' + data.ramUsedMB + ' / ' + data.ramTotalMB + ' MB (' + data.ramPercent + '%)');
+          setDashTextSafe('mk-pppoe-online', data.pppoeOnline + ' Online');
+          setDashTextSafe('mk-pppoe-sub', data.pppoeOffline + ' Offline • ' + data.pppoeTotal + ' Total Secret');
+          setDashTextSafe('mk-pppoe-isolir', data.pppoeIsolir + ' Akun Isolir');
         } else {
           badge.innerText = 'Terputus';
           badge.style.background = '#fee2e2';
           badge.style.color = '#dc2626';
-          document.getElementById('mk-board').innerText = 'Koneksi Gagal';
-          document.getElementById('mk-uptime').innerText = (data && data.error) ? data.error : 'Periksa API MikroTik';
+          setDashTextSafe('mk-board', 'Koneksi Gagal');
+          setDashTextSafe('mk-uptime', (data && data.error) ? data.error : 'Periksa API MikroTik');
         }
       })
-      .withFailureHandler(function(err) {
+      .withFailureHandler(function (err) {
         badge.innerText = 'Error';
         badge.style.background = '#fee2e2';
         badge.style.color = '#dc2626';
-        document.getElementById('mk-board').innerText = 'Gagal Memuat';
-        document.getElementById('mk-uptime').innerText = err.message || 'Timeout';
+        setDashTextSafe('mk-board', 'Gagal Memuat');
+        setDashTextSafe('mk-uptime', (err && err.message) ? err.message : 'Timeout');
       })
       .getDashboardMikrotik();
+  }
+
+  // AUTO-BOOT & PEMANTAU SINKRONISASI DATA OTOMATIS DI MOBILE & DESKTOP
+  function inisialisasiAutoDashboard() {
+    if (_dashBooted) return;
+    _dashBooted = true;
+
+    muatHalamanDashboard();
+
+    // Pantau setiap 1,2 detik selama 25 detik pertama: begitu listPsb, listBilling,
+    // listCashflow, listPiutang, atau listInfra terisi, langsung render ulang Dashboard!
+    var cekKe = 0;
+    var timerSync = setInterval(function () {
+      cekKe++;
+      var fp = [
+        (typeof listPsb !== 'undefined' && Array.isArray(listPsb)) ? listPsb.length : -1,
+        (typeof listBilling !== 'undefined' && Array.isArray(listBilling)) ? listBilling.length : -1,
+        (typeof listCashflow !== 'undefined' && Array.isArray(listCashflow)) ? listCashflow.length : -1,
+        (typeof listPiutang !== 'undefined' && Array.isArray(listPiutang)) ? listPiutang.length : -1,
+        (typeof listInfra !== 'undefined' && Array.isArray(listInfra)) ? listInfra.length : -1
+      ].join('|');
+
+      if (fp !== _dashLastFingerprint) {
+        _dashLastFingerprint = fp;
+        renderDashboard();
+      }
+
+      if (cekKe >= 20) {
+        clearInterval(timerSync);
+      }
+    }, 1200);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', inisialisasiAutoDashboard);
+  } else {
+    inisialisasiAutoDashboard();
   }
 </script>
   <script>
