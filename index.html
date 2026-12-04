@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261204-090039";
+  var CURRENT_BUILD = "20261204-095321";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -270,8 +270,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-090039">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-090039">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-095321">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-095321">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1649,7 +1649,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-090039" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-095321" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -1694,7 +1694,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-090039" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-095321" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -8311,25 +8311,21 @@
     if (!teksTemplate) return '';
 
     var hargaStr = 'Rp ' + (Number(r.nominal) || 0).toLocaleString('id-ID');
-    return teksTemplate
-      .replace(/\{nama\}/gi, r.nama)
-      .replace(/\{id\}/gi, r.id_psb)
-      .replace(/\{secret\}/gi, r.id_secret)
-      .replace(/\{id_pelanggan\}/gi, r.id_secret)
-      .replace(/\{no_hp\}/gi, r.no_hp || '-')
-      .replace(/\{paket\}/gi, r.paket)
-      .replace(/\{harga\}/gi, hargaStr)
-      .replace(/\{nominal\}/gi, hargaStr)
-      .replace(/\{tagihan\}/gi, hargaStr)
-      .replace(/\{total_tagihan\}/gi, hargaStr)
-      .replace(/\{odp\}/gi, r.odp)
-      .replace(/\{alamat\}/gi, r.alamat || '-')
-      .replace(/\{tempo\}/gi, tempoInfo || '-')
-      .replace(/\{jatuh_tempo\}/gi, tempoInfo || '-')
-      .replace(/\{tgl_jatuh_tempo\}/gi, tempoInfo || '-')
-      .replace(/\{no_invoice\}/gi, noInvoice || '-')
-      .replace(/\{invoice\}/gi, noInvoice || '-')
-      .replace(/\{tgl_isolir\}/gi, tglAutoIsolir || '-');
+    var invStr = String(noInvoice || generateNomorInvoice());
+    var teksBersih = String(teksTemplate || '').replace(/[\u200B-\u200D\uFEFF]/g, '');
+
+    return teksBersih
+      .replace(/\{\s*nama\s*\}/gi, r.nama)
+      .replace(/\{\s*id\s*\}/gi, r.id_psb)
+      .replace(/\{\s*(?:secret|id_pelanggan)\s*\}/gi, r.id_secret)
+      .replace(/\{\s*(?:no_hp|hp|no_wa|wa)\s*\}/gi, r.no_hp || '-')
+      .replace(/\{\s*paket\s*\}/gi, r.paket)
+      .replace(/\{\s*(?:harga|nominal|tagihan|total_tagihan)\s*\}/gi, hargaStr)
+      .replace(/\{\s*odp\s*\}/gi, r.odp)
+      .replace(/\{\s*alamat\s*\}/gi, r.alamat || '-')
+      .replace(/\{\s*(?:tempo|jatuh[\s_]*tempo|tgl[\s_]*jatuh[\s_]*tempo|tgl[\s_]*tempo)\s*\}/gi, tempoInfo || '-')
+      .replace(/\{\s*(?:no[\s_]*invoice|nomor[\s_]*invoice|no[\s_]*inv|invoice)\s*\}/gi, invStr)
+      .replace(/\{\s*(?:tgl[\s_]*isolir|tanggal[\s_]*isolir)\s*\}/gi, tglAutoIsolir || '-');
   }
 
   function kirimWaBillingDariBroadcast(jenisAksi, idPsb) {
@@ -10090,21 +10086,21 @@
       'TPL-04',
       'Tagihan',
       'Pengingat Tagihan Layanan Bulanan',
-      'Halo Bapak/Ibu *{nama}*,\n\nTerima kasih telah mempercayakan kebutuhan internet Anda kepada *Pandawa Network Solution*. Berikut rincian tagihan layanan Anda bulan ini:\n\n• ID / PPPoE: *{secret}*\n• Paket Layanan: *{paket}*\n• Total Tagihan: *{harga}*\n• Jatuh Tempo: *{jatuh_tempo}*\n\nMohon melakukan pembayaran sebelum tanggal jatuh tempo agar layanan internet tetap aktif tanpa terisolir. Abaikan pesan ini apabila Anda sudah melakukan pembayaran.\n\nTerima kasih.\n*Admin Billing – Pandawa Network Solution*',
+      'Halo Bapak/Ibu *{nama}*,\n\nTerima kasih telah mempercayakan kebutuhan internet Anda kepada *Pandawa Network Solution*. Berikut rincian tagihan layanan Anda bulan ini:\n\n• Nomor Invoice: *{no_invoice}*\n• ID / PPPoE: *{secret}*\n• Paket Layanan: *{paket}*\n• Total Tagihan: *{harga}*\n• Jatuh Tempo: *{jatuh_tempo}*\n\nMohon melakukan pembayaran sebelum tanggal jatuh tempo agar layanan internet tetap aktif tanpa terisolir. Abaikan pesan ini apabila Anda sudah melakukan pembayaran.\n\nTerima kasih.\n*Admin Billing – Pandawa Network Solution*',
       '-'
     ],
     [
       'TPL-05',
       'Tagihan',
       'Pemberitahuan Isolir Sementara (H+1)',
-      'Yth. Bapak/Ibu *{nama}*,\n\nKami informasikan bahwa layanan internet *Pandawa Network Solution* Anda ({secret} – Paket {paket}) saat ini berstatus *ISOLIR SEMENTARA* karena tagihan sebesar *{harga}* telah melewati batas jatuh tempo.\n\nSilakan lakukan pembayaran dan kirimkan bukti transfer ke nomor ini agar koneksi internet Anda dapat segera diaktifkan kembali.\n\nTerima kasih atas kerja samanya.\n*Admin Billing – Pandawa Network Solution*',
+      'Yth. Bapak/Ibu *{nama}*,\n\nKami informasikan bahwa layanan internet *Pandawa Network Solution* Anda ({secret} – Paket {paket}) saat ini berstatus *ISOLIR SEMENTARA* karena tagihan (*{no_invoice}*) sebesar *{harga}* telah melewati batas jatuh tempo.\n\nSilakan lakukan pembayaran dan kirimkan bukti transfer ke nomor ini agar koneksi internet Anda dapat segera diaktifkan kembali.\n\nTerima kasih atas kerja samanya.\n*Admin Billing – Pandawa Network Solution*',
       '-'
     ],
     [
       'TPL-06',
       'Tagihan',
       'Konfirmasi Pembayaran Lunas',
-      'Halo Bapak/Ibu *{nama}*,\n\nPembayaran tagihan internet *Pandawa Network Solution* Anda telah kami terima dengan rincian:\n\n• ID Pelanggan: *{id}*\n• Paket: *{paket}*\n• Nominal: *{harga}*\n• Status: *LUNAS ✅*\n\nTerima kasih telah melakukan pembayaran tepat waktu. Selamat menikmati layanan internet cepat dan stabil dari kami!\n\n*Admin Billing – Pandawa Network Solution*',
+      'Halo Bapak/Ibu *{nama}*,\n\nPembayaran tagihan internet *Pandawa Network Solution* Anda telah kami terima dengan rincian:\n\n• Nomor Invoice: *{no_invoice}*\n• ID Pelanggan: *{id}*\n• Paket: *{paket}*\n• Nominal: *{harga}*\n• Status: *LUNAS ✅*\n\nTerima kasih telah melakukan pembayaran tepat waktu. Selamat menikmati layanan internet cepat dan stabil dari kami!\n\n*Admin Billing – Pandawa Network Solution*',
       '-'
     ],
     [
@@ -10123,7 +10119,11 @@
     ]
   ];
 
-  var listTemplateBc = DEFAULT_PANDAWA_TPL.slice();
+  var listTemplateBc = (Array.isArray(window.listTemplateBc) && window.listTemplateBc.length > 0)
+    ? window.listTemplateBc
+    : DEFAULT_PANDAWA_TPL.slice();
+  window.listTemplateBc = listTemplateBc;
+
   var filteredTemplateBc = [];
   var activeWaClientData = null;
 
@@ -10131,6 +10131,7 @@
     if (!listTemplateBc || listTemplateBc.length === 0) {
       listTemplateBc = DEFAULT_PANDAWA_TPL.slice();
     }
+    window.listTemplateBc = listTemplateBc;
   }
 
   function refreshBroadcast() {
@@ -10146,8 +10147,12 @@
           } else {
             pastikanTemplateTersedia();
           }
+          window.listTemplateBc = listTemplateBc;
           renderKartuTemplateBc();
           isiDropdownTemplateBroadcast();
+          if (typeof renderTabelBilling === 'function' && document.getElementById('tabel-billing')) {
+            renderTabelBilling();
+          }
         })
         .getDataBroadcast();
     }
@@ -10156,6 +10161,7 @@
   function muatUlangTemplatePandawa() {
     if (!confirm('Muat ulang seluruh 8 template resmi "Pandawa Network Solution"?')) return;
     listTemplateBc = DEFAULT_PANDAWA_TPL.slice();
+    window.listTemplateBc = listTemplateBc;
     renderKartuTemplateBc();
     isiDropdownTemplateBroadcast();
     pilihTemplateDiBlast();
@@ -10164,8 +10170,12 @@
       google.script.run
         .withSuccessHandler(function (data) {
           if (data && data.length > 0) listTemplateBc = data;
+          window.listTemplateBc = listTemplateBc;
           renderKartuTemplateBc();
           isiDropdownTemplateBroadcast();
+          if (typeof renderTabelBilling === 'function' && document.getElementById('tabel-billing')) {
+            renderTabelBilling();
+          }
           alert('8 Template resmi Pandawa Network Solution berhasil dimuat & disimpan!');
         })
         .resetTemplateDefaultPandawa();
@@ -10252,11 +10262,15 @@
     google.script.run
       .withSuccessHandler(function (updatedList) {
         if (updatedList && updatedList.length > 0) listTemplateBc = updatedList;
+        window.listTemplateBc = listTemplateBc;
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan Template';
         tutupFormTemplateBc();
         renderKartuTemplateBc();
         isiDropdownTemplateBroadcast();
+        if (typeof renderTabelBilling === 'function' && document.getElementById('tabel-billing')) {
+          renderTabelBilling();
+        }
         alert('Template pesan WhatsApp berhasil diperbarui!');
       })
       .withFailureHandler(function (err) {
@@ -10294,6 +10308,7 @@
     google.script.run
       .withSuccessHandler(function (updatedList) {
         listTemplateBc = (updatedList && updatedList.length > 0) ? updatedList : [];
+        window.listTemplateBc = listTemplateBc;
         renderKartuTemplateBc();
         isiDropdownTemplateBroadcast();
       })
@@ -10395,6 +10410,16 @@
     return clean;
   }
 
+  function buatNomorInvoiceBc() {
+    if (typeof generateNomorInvoice === 'function') return generateNomorInvoice();
+    var now = new Date();
+    var y = now.getFullYear();
+    var m = String(now.getMonth() + 1).padStart(2, '0');
+    var d = String(now.getDate()).padStart(2, '0');
+    var rand = Math.floor(1000 + Math.random() * 9000);
+    return 'INV-' + y + m + d + '-' + rand;
+  }
+
   function ekstrakDataKlienUntukWa(plg) {
     var id = String(plg[0] || '-').trim();
     var secret = String(plg[2] || '-').trim();
@@ -10409,16 +10434,22 @@
 
     var hargaNum = 0;
     var jatuhTempo = '-';
+    var tglIsolir = '-';
 
     if (typeof listBilling !== 'undefined' && Array.isArray(listBilling)) {
       for (var b = 0; b < listBilling.length; b++) {
         if (String(listBilling[b][0]).trim() === id) {
           hargaNum = Number(listBilling[b][4]) || 0;
           var tipeBill = String(listBilling[b][1] || '');
+          var tFixed = listBilling[b][2] || '10';
+          var tAnniv = listBilling[b][3] || '-';
           if (tipeBill === 'Fixed Billing') {
-            jatuhTempo = 'Tanggal ' + (listBilling[b][2] || '10') + ' setiap bulan';
-          } else if (listBilling[b][3] && String(listBilling[b][3]) !== '-') {
-            jatuhTempo = formatTanggalIndoBc(listBilling[b][3]);
+            jatuhTempo = 'Tanggal ' + tFixed + ' setiap bulan';
+          } else if (tAnniv && String(tAnniv) !== '-') {
+            jatuhTempo = formatTanggalIndoBc(tAnniv);
+          }
+          if (typeof hitungTanggalAutoIsolir === 'function') {
+            tglIsolir = hitungTanggalAutoIsolir(tipeBill, tFixed, tAnniv);
           }
           break;
         }
@@ -10453,23 +10484,29 @@
       alamat: alamat,
       tglAktivasi: tglAktivasi,
       jatuhTempo: jatuhTempo,
+      tglIsolir: tglIsolir,
+      noInvoice: buatNomorInvoiceBc(),
       status: statusLayanan
     };
   }
 
   function terapkanVariabelPesan(templateText, klienObj) {
-    return String(templateText || '')
+    // Bersihkan karakter tak terlihat (zero-width space) hasil copy-paste dari WhatsApp
+    var bersih = String(templateText || '').replace(/[\u200B-\u200D\uFEFF]/g, '');
+    return bersih
       .replace(/\{\s*nama\s*\}/gi, klienObj.nama)
       .replace(/\{\s*id\s*\}/gi, klienObj.id)
-      .replace(/\{\s*secret\s*\}/gi, klienObj.secret)
+      .replace(/\{\s*(?:secret|id_pelanggan)\s*\}/gi, klienObj.secret)
       .replace(/\{\s*(?:no_hp|hp|no_wa|wa)\s*\}/gi, klienObj.hpRaw)
       .replace(/\{\s*paket\s*\}/gi, klienObj.paket)
-      .replace(/\{\s*(?:harga|nominal|tagihan)\s*\}/gi, klienObj.harga)
+      .replace(/\{\s*(?:harga|nominal|tagihan|total_tagihan)\s*\}/gi, klienObj.harga)
       .replace(/\{\s*odp\s*\}/gi, klienObj.odp)
       .replace(/\{\s*port\s*\}/gi, klienObj.port)
       .replace(/\{\s*alamat\s*\}/gi, klienObj.alamat)
       .replace(/\{\s*(?:tanggal[\s_]*akt[ai]vasi|tgl[\s_]*akt[ai]vasi|tanggal[\s_]*pasang|tgl[\s_]*pasang)\s*\}/gi, klienObj.tglAktivasi)
-      .replace(/\{\s*(?:jatuh[\s_]*tempo|tgl[\s_]*tempo|tempo)\s*\}/gi, klienObj.jatuhTempo)
+      .replace(/\{\s*(?:jatuh[\s_]*tempo|tgl[\s_]*jatuh[\s_]*tempo|tgl[\s_]*tempo|tempo)\s*\}/gi, klienObj.jatuhTempo)
+      .replace(/\{\s*(?:no[\s_]*invoice|nomor[\s_]*invoice|no[\s_]*inv|invoice)\s*\}/gi, klienObj.noInvoice || buatNomorInvoiceBc())
+      .replace(/\{\s*(?:tgl[\s_]*isolir|tanggal[\s_]*isolir)\s*\}/gi, klienObj.tglIsolir || '-')
       .replace(/\{\s*status\s*\}/gi, klienObj.status);
   }
 
