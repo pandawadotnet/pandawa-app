@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261205-013002";
+  var CURRENT_BUILD = "20261205-015709";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -270,8 +270,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-013002">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-013002">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-015709">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-015709">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2492,6 +2492,217 @@
     animation: cablePulseFlow 2.6s linear infinite;
   }
 
+  /* ============================================================ */
+  /* MODUL BILLING & ISOLIR: DESKTOP & MOBILE CARD ELEGAN         */
+  /* ============================================================ */
+  .bill-toolbar-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .bill-komposisi-pill {
+    font-size: 12px;
+    color: #475569;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 4px 10px;
+    border-radius: 99px;
+  }
+
+  .bill-filter-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .bill-row-isolir {
+    background: #fff5f5 !important;
+  }
+
+  .bill-mobile-status,
+  .bill-mobile-lbl {
+    display: none;
+  }
+
+  .bill-box-val {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .bill-nom-text {
+    color: #0f172a;
+    font-size: 13.5px;
+  }
+
+  .bill-sub-note {
+    font-size: 11px;
+    color: #64748b;
+  }
+
+  .bill-telat-line {
+    margin-top: 4px;
+  }
+
+  .bill-action-bar {
+    display: flex;
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+
+  @media (max-width: 768px) {
+    .bill-stat-num {
+      font-size: 16px !important;
+      word-break: break-word;
+    }
+
+    .bill-filter-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .bill-filter-search {
+      grid-column: 1 / -1;
+    }
+
+    /* KARTU TAGIHAN BILLING MOBILE */
+    .bill-table tbody tr.bill-item-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 8px;
+      row-gap: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #f59e0b;
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .bill-table tbody tr.bill-item-row.bill-row-isolir {
+      border-left-color: #dc2626;
+      background: #fffafa !important;
+    }
+
+    .bill-table tbody tr.bill-item-row.bill-row-lunas {
+      border-left-color: #16a34a;
+    }
+
+    .bill-table tbody tr.bill-item-row.bill-row-belum {
+      border-left-color: #f59e0b;
+    }
+
+    .bill-table tbody tr.bill-item-row.bill-row-gratis {
+      border-left-color: #7e22ce;
+    }
+
+    .bill-table tbody td.bill-col-plg {
+      grid-column: 1 / -1;
+      display: block !important;
+      padding: 0 0 8px 0 !important;
+      margin: 0 !important;
+      border-bottom: 1px solid #f1f5f9 !important;
+      text-align: left !important;
+    }
+
+    .bill-table tbody td.bill-col-plg::before {
+      display: none !important;
+    }
+
+    .bill-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .bill-mobile-status {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .bill-table tbody td.bill-col-tipe,
+    .bill-desktop-st {
+      display: none !important;
+    }
+
+    .bill-table tbody td.bill-col-nom,
+    .bill-table tbody td.bill-col-tempo {
+      display: block !important;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 8px;
+      padding: 8px 9px !important;
+      text-align: left !important;
+    }
+
+    .bill-table tbody td.bill-col-nom::before,
+    .bill-table tbody td.bill-col-tempo::before {
+      display: none !important;
+    }
+
+    .bill-mobile-lbl {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+
+    .bill-nom-text {
+      font-size: 13px;
+    }
+
+    .bill-table tbody td.bill-col-status {
+      grid-column: 1 / -1;
+      display: flex !important;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2px 0 !important;
+      text-align: right !important;
+    }
+
+    .bill-table tbody td.bill-col-status::before {
+      content: "Keterangan" !important;
+      display: inline-block !important;
+    }
+
+    .bill-telat-line {
+      margin-top: 0;
+    }
+
+    .bill-table tbody td.bill-col-actions {
+      grid-column: 1 / -1;
+      display: block !important;
+      border-top: 1px solid #f1f5f9 !important;
+      padding: 10px 0 0 0 !important;
+      margin-top: 2px !important;
+    }
+
+    .bill-table tbody td.bill-col-actions::before {
+      display: none !important;
+    }
+
+    .bill-action-bar {
+      display: flex;
+      width: 100%;
+      gap: 6px;
+    }
+
+    .bill-action-bar .btn {
+      flex: 1;
+      min-height: 38px;
+      font-size: 12.5px;
+      border-radius: 8px;
+    }
+  }
+
   /* BROADCASTING & MODAL PILIH PESAN WA */
   .bc-template-grid {
     display: grid;
@@ -2616,7 +2827,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-013002" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-015709" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -2661,7 +2872,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-013002" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-015709" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -4249,199 +4460,735 @@
   </div>
 </div>
     <!-- ============================================================ -->
-<!-- FILE: View_Billing.html (Tampilan Halaman Billing & Isolir)   -->
+<!-- FILE: JS_Billing.html -->
 <!-- ============================================================ -->
-<div id="sec-billing" class="page-section">
-  <div class="header-bar">
-    <div>
-      <h2>Billing & Isolir Otomatis</h2>
-      <span style="color:#64748b; font-size:13px;">Aturan Otomatis: Klien <strong>Belum Bayar &gt; 1 Hari (H+1)</strong>
-        setelah jatuh tempo otomatis berstatus <strong>ISOLIR</strong></span>
-    </div>
-    <div class="header-actions">
-      <button type="button" class="btn btn-outline btn-sm" onclick="refreshSemuaBilling()"><i
-          class="fa-solid fa-arrows-rotate"></i> Refresh</button>
-    </div>
-  </div>
+<script>
+  var listBilling = window.listBilling || [];
+  var isolirSyncRunning = false;
 
-  <!-- STATISTIK BILLING & ISOLIR -->
-  <div class="stats-grid">
-    <div class="stat-card">
-      <span class="stat-label">Estimasi Omzet Bulanan</span>
-      <strong class="stat-value" style="color:#0284c7;" id="stat-bill-omzet">Rp 0</strong>
-    </div>
-    <div class="stat-card">
-      <span class="stat-label">Sudah Lunas</span>
-      <strong class="stat-value" style="color:#15803d;" id="stat-bill-lunas">Rp 0</strong>
-    </div>
-    <div class="stat-card">
-      <span class="stat-label">Belum Bayar (Masa Tenggang)</span>
-      <strong class="stat-value" style="color:#b45309;" id="stat-bill-belum">Rp 0</strong>
-    </div>
-    <div class="stat-card" style="border-left: 4px solid #dc2626; background: #fef2f2;">
-      <span class="stat-label" style="color:#991b1b;">Status Isolir Otomatis (H+1)</span>
-      <strong class="stat-value" style="color:#dc2626;" id="stat-bill-isolir">0 Klien</strong>
-    </div>
-  </div>
+  function getSafeListPsbBilling() {
+    if (typeof listPsb !== 'undefined' && Array.isArray(listPsb)) return listPsb;
+    if (Array.isArray(window.listPsb)) return window.listPsb;
+    return [];
+  }
 
-  <!-- FORM EDIT TIPE & JATUH TEMPO BILLING (RINGKAS) -->
-  <div class="card" id="box-form-billing" style="display:none; border-top: 4px solid #f59e0b;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <strong id="title-form-billing" style="color:#b45309; font-size:15px;">Atur Tipe Tagihan Pelanggan</strong>
-      <button type="button" class="btn btn-outline btn-sm" onclick="tutupFormBilling()"><i
-          class="fa-solid fa-xmark"></i> Tutup</button>
-    </div>
+  function getSafeListPaketBilling() {
+    if (typeof listPaket !== 'undefined' && Array.isArray(listPaket)) return listPaket;
+    if (Array.isArray(window.listPaket)) return window.listPaket;
+    return [];
+  }
 
-    <form id="formBilling" onsubmit="prosesSimpanBilling(event)">
-      <input type="hidden" id="bill-id-psb" value="">
+  function getSafeListTemplateBcBilling() {
+    if (typeof listTemplateBc !== 'undefined' && Array.isArray(listTemplateBc)) return listTemplateBc;
+    if (Array.isArray(window.listTemplateBc)) return window.listTemplateBc;
+    return [];
+  }
 
-      <div class="form-grid">
-        <div class="form-group">
-          <label>Nama Pelanggan & Secret</label>
-          <input type="text" id="bill-nama-info" readonly style="background:#f8fafc; color:#475569; font-weight:600;">
-        </div>
+  function refreshBilling() {
+    google.script.run.withSuccessHandler(function (res) {
+      listBilling = Array.isArray(res) ? res : [];
+      window.listBilling = listBilling;
+      cekDanJalankanIsolirOtomatis();
+      var secBill = document.getElementById('sec-billing');
+      if (secBill && secBill.classList.contains('active')) {
+        muatHalamanBilling();
+      }
+      if (typeof renderDashboard === 'function') {
+        try { renderDashboard(); } catch (e) {}
+      }
+    }).getDataBilling();
+  }
 
-        <div class="form-group">
-          <label>Tipe Tagihan (Billing Type) <span class="req">*</span></label>
-          <select id="bill-tipe" onchange="aturInputTipeBilling()" required>
-            <option value="Fixed Billing">Fixed Billing (Tanggal Tetap Tiap Bulan)</option>
-            <option value="Anniversary Billing">Anniversary Billing (Tanggal, Bulan & Tahun)</option>
-          </select>
-        </div>
+  function refreshSemuaBilling() {
+    if (typeof refreshPsb === 'function') refreshPsb();
+    if (typeof refreshPaket === 'function') refreshPaket();
+    if (typeof refreshBroadcast === 'function') {
+      flagLazyLoaded.broadcast = true;
+      refreshBroadcast();
+    }
+    refreshBilling();
+  }
 
-        <!-- INPUT KHUSUS FIXED BILLING (HANYA TANGGAL) -->
-        <div class="form-group" id="box-bill-fixed">
-          <label style="color:#0284c7;">Tanggal Penagihan Bulanan (Fixed) <span class="req">*</span></label>
-          <select id="bill-tgl-fixed">
-            <option value="1">Setiap Tanggal 1</option>
-            <option value="2">Setiap Tanggal 2</option>
-            <option value="3">Setiap Tanggal 3</option>
-            <option value="4">Setiap Tanggal 4</option>
-            <option value="5">Setiap Tanggal 5</option>
-            <option value="6">Setiap Tanggal 6</option>
-            <option value="7">Setiap Tanggal 7</option>
-            <option value="8">Setiap Tanggal 8</option>
-            <option value="9">Setiap Tanggal 9</option>
-            <option value="10" selected>Setiap Tanggal 10</option>
-            <option value="11">Setiap Tanggal 11</option>
-            <option value="12">Setiap Tanggal 12</option>
-            <option value="13">Setiap Tanggal 13</option>
-            <option value="14">Setiap Tanggal 14</option>
-            <option value="15">Setiap Tanggal 15</option>
-            <option value="16">Setiap Tanggal 16</option>
-            <option value="17">Setiap Tanggal 17</option>
-            <option value="18">Setiap Tanggal 18</option>
-            <option value="19">Setiap Tanggal 19</option>
-            <option value="20">Setiap Tanggal 20</option>
-            <option value="21">Setiap Tanggal 21</option>
-            <option value="22">Setiap Tanggal 22</option>
-            <option value="23">Setiap Tanggal 23</option>
-            <option value="24">Setiap Tanggal 24</option>
-            <option value="25">Setiap Tanggal 25</option>
-            <option value="26">Setiap Tanggal 26</option>
-            <option value="27">Setiap Tanggal 27</option>
-            <option value="28">Setiap Tanggal 28</option>
-          </select>
-        </div>
+  function muatHalamanBilling() {
+    if (getSafeListTemplateBcBilling().length === 0 && typeof refreshBroadcast === 'function' && !flagLazyLoaded.broadcast) {
+      flagLazyLoaded.broadcast = true;
+      refreshBroadcast();
+    }
+    isiDropdownOdpBilling();
+    renderTabelBilling();
+  }
 
-        <!-- INPUT KHUSUS ANNIVERSARY BILLING (TANGGAL, BULAN, TAHUN) -->
-        <div class="form-group" id="box-bill-anniv" style="display:none;">
-          <label style="color:#7e22ce;">Jatuh Tempo (Tanggal, Bulan & Tahun) <span class="req">*</span></label>
-          <input type="date" id="bill-tgl-anniv">
-        </div>
+  function isiDropdownOdpBilling() {
+    var sel = document.getElementById('bill-filter-odp');
+    if (!sel) return;
+    var cur = sel.value;
+    var odpMap = {};
+    var daftarPsb = getSafeListPsbBilling();
+    for (var i = 0; i < daftarPsb.length; i++) {
+      if (daftarPsb[i][11] && daftarPsb[i][11] !== '-') odpMap[daftarPsb[i][11]] = true;
+    }
+    var keys = Object.keys(odpMap).sort();
+    sel.innerHTML = '<option value="ALL">Semua ODP</option>';
+    for (var j = 0; j < keys.length; j++) {
+      sel.innerHTML += '<option value="' + keys[j] + '">' + keys[j] + '</option>';
+    }
+    if (cur && (cur === 'ALL' || odpMap[cur])) sel.value = cur;
+  }
 
-        <div class="form-group">
-          <label>Nominal Tagihan (Rp) <span class="req">*</span></label>
-          <input type="number" id="bill-nominal" placeholder="150000" required>
-        </div>
+  function cariHargaDariPaket(teksPaket) {
+    if (!teksPaket) return 0;
+    var teks = String(teksPaket);
+    var daftarPaket = getSafeListPaketBilling();
+    for (var i = 0; i < daftarPaket.length; i++) {
+      var p = daftarPaket[i];
+      var namaPkt = String(p[1] || '');
+      var tipePkt = String(p[4] || '').trim().toLowerCase();
+      if (namaPkt && teks.indexOf(namaPkt) !== -1) {
+        if (tipePkt === 'profile isolir') return 0;
+        return Number(p[3]) || 0;
+      }
+    }
+    var matchRp = teks.match(/Rp\s*([\d\.]+)/i);
+    if (matchRp) return Number(matchRp[1].replace(/\./g, '')) || 0;
+    return 0;
+  }
 
-        <div class="form-group">
-          <label>Status Pembayaran & Layanan</label>
-          <select id="bill-status-bayar">
-            <option value="Belum Bayar">Belum Bayar (Layanan Aktif)</option>
-            <option value="Lunas">Lunas (Layanan Aktif)</option>
-            <option value="Isolir">Isolir (Putus Sementara)</option>
-          </select>
-        </div>
-      </div>
+  // Helper tambah 1 bulan (kesepakatan manajemen: 30-31 Jan -> 28 Feb -> seterusnya tgl 28)
+  function tambahSatuBulanIso(isoDateStr) {
+    var clean = String(isoDateStr || '').split('T')[0];
+    if (!clean || clean.indexOf('-') === -1) {
+      clean = new Date().toISOString().split('T')[0];
+    }
+    var parts = clean.split('-');
+    var y = parseInt(parts[0], 10);
+    var m = parseInt(parts[1], 10) + 1;
+    var d = parseInt(parts[2], 10);
 
-      <div class="form-actions" style="margin-top:16px; display:flex; gap:10px;">
-        <button type="submit" id="btn-submit-billing" class="btn btn-warning"><i class="fa-solid fa-floppy-disk"></i>
-          Simpan Pengaturan Billing</button>
-        <button type="button" class="btn btn-outline" onclick="tutupFormBilling()">Batal</button>
-      </div>
-    </form>
-  </div>
+    if (m > 12) {
+      m = 1;
+      y += 1;
+    }
+    var maxDay = new Date(y, m, 0).getDate();
+    if (d > maxDay) d = maxDay;
 
-  <!-- TABEL & FILTER BILLING PELANGGAN -->
-  <div class="card">
-    <div
-      style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-      <div>
-        <strong style="font-size:15px;">Daftar Tagihan Seluruh Pelanggan</strong>
-        <span style="color:#64748b; font-size:12px; margin-left:6px;" id="info-jumlah-billing">(Memuat...)</span>
-      </div>
-      <div style="font-size:12px; color:#64748b;">
-        Komposisi: <strong id="stat-bill-komposisi" style="color:#0f172a;">0 Fixed • 0 Anniv</strong>
-      </div>
-    </div>
+    return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+  }
 
-    <div class="form-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom:14px;">
-      <div class="form-group">
-        <label>Filter Tipe Tagihan</label>
-        <select id="bill-filter-tipe" onchange="renderTabelBilling()">
-          <option value="ALL">Semua Tipe Billing</option>
-          <option value="Fixed Billing">Fixed Billing Saja</option>
-          <option value="Anniversary Billing">Anniversary Billing Saja</option>
-        </select>
-      </div>
+  // Helper tambah 1 tahun (default aman untuk klien baru hasil PSB/Import)
+  function tambahTigaTahunIso(isoDateStr) {
+    var clean = String(isoDateStr || '').split('T')[0];
+    if (!clean || clean.indexOf('-') === -1) {
+      clean = new Date().toISOString().split('T')[0];
+    }
+    var parts = clean.split('-');
+    var y = parseInt(parts[0], 10) + 1;
+    var m = parseInt(parts[1], 10);
+    var d = parseInt(parts[2], 10);
 
-      <div class="form-group">
-        <label>Filter Status Tagihan</label>
-        <select id="bill-filter-status" onchange="renderTabelBilling()">
-          <option value="ALL">Semua Status</option>
-          <option value="Akan Jatuh Tempo">Akan Jatuh Tempo</option>
-          <option value="Jatuh Tempo Hari Ini">Jatuh Tempo Hari Ini</option>
-          <option value="Belum Bayar">Belum Bayar</option>
-          <option value="Lunas">Lunas</option>
-          <option value="Isolir">Isolir</option>
-        </select>
-      </div>
+    var maxDay = new Date(y, m, 0).getDate();
+    if (d > maxDay) d = maxDay;
 
-      <div class="form-group">
-        <label>Filter Jalur ODP</label>
-        <select id="bill-filter-odp" onchange="renderTabelBilling()">
-          <option value="ALL">Semua ODP</option>
-        </select>
-      </div>
+    return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+  }
 
-      <div class="form-group">
-        <label>Cari Nama / ID Secret</label>
-        <input type="text" id="bill-search" placeholder="Ketik nama atau secret..." oninput="renderTabelBilling()">
-      </div>
-    </div>
+  function hitungHariTelat(tipeBilling, tglFixed, tglAnniv) {
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var dueDate = null;
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Pelanggan & ODP</th>
-            <th>Paket & Nominal</th>
-            <th>Tipe Tagihan</th>
-            <th>Jadwal Jatuh Tempo</th>
-            <th>Status & Keterlambatan</th>
-            <th>Aksi Billing</th>
-          </tr>
-        </thead>
-        <tbody id="tabel-billing">
-          <tr>
-            <td colspan="6" style="text-align:center; color:#64748b; padding:20px;">Memuat data billing...</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</div>
+    if (tipeBilling === 'Anniversary Billing') {
+      var annivStr = String(tglAnniv || '').split('T')[0];
+      if (!annivStr || annivStr === '-' || annivStr.indexOf('-') === -1) return 0;
+      var parts = annivStr.split('-');
+      dueDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+    } else {
+      var day = parseInt(tglFixed, 10) || 10;
+      dueDate = new Date(now.getFullYear(), now.getMonth(), day);
+    }
+
+    var diffMs = today.getTime() - dueDate.getTime();
+    return Math.round(diffMs / (1000 * 60 * 60 * 24));
+  }
+
+  // Helper timestamp tanggal jatuh tempo untuk pengurutan A-Z / Z-A
+  function hitungTimestampJatuhTempo(tipeBilling, tglFixed, tglAnniv) {
+    if (tipeBilling === 'Anniversary Billing') {
+      var annivStr = String(tglAnniv || '').split('T')[0];
+      if (annivStr && annivStr !== '-' && annivStr.indexOf('-') !== -1) {
+        var parts = annivStr.split('-');
+        return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10)).getTime();
+      }
+      return Number.MAX_SAFE_INTEGER;
+    } else {
+      var now = new Date();
+      var day = parseInt(tglFixed, 10) || 10;
+      return new Date(now.getFullYear(), now.getMonth(), day).getTime();
+    }
+  }
+
+  // Helper membuat Nomor Invoice acak dengan awalan INV-
+  function generateNomorInvoice() {
+    var now = new Date();
+    var y = now.getFullYear();
+    var m = String(now.getMonth() + 1).padStart(2, '0');
+    var d = String(now.getDate()).padStart(2, '0');
+    var rand = Math.floor(1000 + Math.random() * 9000);
+    return 'INV-' + y + m + d + '-' + rand;
+  }
+
+  // Helper menghitung tanggal pasti auto-isolir (H+2 dari jatuh tempo)
+  function hitungTanggalAutoIsolir(tipeBilling, tglFixed, tglAnniv) {
+    var dueDate = null;
+    if (tipeBilling === 'Anniversary Billing') {
+      var annivStr = String(tglAnniv || '').split('T')[0];
+      if (annivStr && annivStr !== '-' && annivStr.indexOf('-') !== -1) {
+        var parts = annivStr.split('-');
+        dueDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+      }
+    } else {
+      var now = new Date();
+      var day = parseInt(tglFixed, 10) || 10;
+      dueDate = new Date(now.getFullYear(), now.getMonth(), day);
+    }
+
+    if (!dueDate) return '-';
+    var isolirDate = new Date(dueDate.getFullYear(), dueDate.getMonth(), dueDate.getDate() + 2);
+    var isoStr = isolirDate.getFullYear() + '-' +
+      String(isolirDate.getMonth() + 1).padStart(2, '0') + '-' +
+      String(isolirDate.getDate()).padStart(2, '0');
+    return formatTanggalBilling(isoStr);
+  }
+
+  // ============================================================
+  // AMBIL & RANGKAI PESAN WA 100% DARI MENU BROADCASTING
+  // ============================================================
+  function ambilPesanDariBroadcastBilling(jenisAksi, r, tempoInfo, noInvoice, tglAutoIsolir) {
+    var sumberTpl = getSafeListTemplateBcBilling();
+    if (sumberTpl.length === 0) return '';
+
+    var targetId = '';
+    var keywords = [];
+    if (jenisAksi === 'LUNAS') {
+      targetId = 'TPL-06';
+      keywords = ['lunas', 'terima kasih', 'pembayaran diterima'];
+    } else if (jenisAksi === 'ISOLIR') {
+      targetId = 'TPL-05';
+      keywords = ['isolir'];
+    } else if (jenisAksi === 'TAGIH') {
+      targetId = 'TPL-04';
+      keywords = ['pengingat', 'tagihan', 'jatuh tempo'];
+    }
+
+    var teksTemplate = '';
+
+    // 1. Cari berdasarkan ID Template resmi (TPL-04 / TPL-05 / TPL-06)
+    for (var i = 0; i < sumberTpl.length; i++) {
+      if (String(sumberTpl[i][0] || '').trim().toUpperCase() === targetId) {
+        teksTemplate = String(sumberTpl[i][3] || '');
+        break;
+      }
+    }
+
+    // 2. Fallback pencarian berdasarkan kategori Tagihan/Billing & kata kunci judul
+    if (!teksTemplate) {
+      for (var j = 0; j < sumberTpl.length; j++) {
+        var kat = String(sumberTpl[j][1] || '').toLowerCase();
+        var judul = String(sumberTpl[j][2] || '').toLowerCase();
+        if (kat.indexOf('tagihan') !== -1 || kat.indexOf('billing') !== -1 || kat.indexOf('isolir') !== -1) {
+          var cocok = keywords.some(function (kw) { return judul.indexOf(kw) !== -1; });
+          if (cocok) {
+            teksTemplate = String(sumberTpl[j][3] || '');
+            break;
+          }
+        }
+      }
+    }
+
+    // 3. Pencarian luas berdasarkan judul/isi jika kategori atau ID template diubah user
+    if (!teksTemplate) {
+      for (var k = 0; k < sumberTpl.length; k++) {
+        var judulAll = String(sumberTpl[k][2] || '').toLowerCase();
+        var isiAll = String(sumberTpl[k][3] || '').toLowerCase();
+        var cocokAll = keywords.some(function (kw) {
+          return judulAll.indexOf(kw) !== -1 || isiAll.indexOf(kw) !== -1;
+        });
+        if (cocokAll) {
+          teksTemplate = String(sumberTpl[k][3] || '');
+          break;
+        }
+      }
+    }
+
+    if (!teksTemplate) return '';
+
+    var hargaStr = 'Rp ' + (Number(r.nominal) || 0).toLocaleString('id-ID');
+    var invStr = String(noInvoice || generateNomorInvoice());
+    var teksBersih = String(teksTemplate || '').replace(/[\u200B-\u200D\uFEFF]/g, '');
+
+    return teksBersih
+      .replace(/\{\s*nama\s*\}/gi, r.nama)
+      .replace(/\{\s*id\s*\}/gi, r.id_psb)
+      .replace(/\{\s*(?:secret|id_pelanggan)\s*\}/gi, r.id_secret)
+      .replace(/\{\s*(?:no_hp|hp|no_wa|wa)\s*\}/gi, r.no_hp || '-')
+      .replace(/\{\s*paket\s*\}/gi, r.paket)
+      .replace(/\{\s*(?:harga|nominal|tagihan|total_tagihan)\s*\}/gi, hargaStr)
+      .replace(/\{\s*odp\s*\}/gi, r.odp)
+      .replace(/\{\s*alamat\s*\}/gi, r.alamat || '-')
+      .replace(/\{\s*(?:tempo|jatuh[\s_]*tempo|tgl[\s_]*jatuh[\s_]*tempo|tgl[\s_]*tempo)\s*\}/gi, tempoInfo || '-')
+      .replace(/\{\s*(?:no[\s_]*invoice|nomor[\s_]*invoice|no[\s_]*inv|invoice)\s*\}/gi, invStr)
+      .replace(/\{\s*(?:tgl[\s_]*isolir|tanggal[\s_]*isolir)\s*\}/gi, tglAutoIsolir || '-');
+  }
+
+  function kirimWaBillingDariBroadcast(jenisAksi, idPsb) {
+    var allData = getMergedBillingData();
+    var r = allData.find(function (x) { return String(x.id_psb) === String(idPsb); });
+    if (!r) return;
+
+    var waNum = (typeof cleanWA === 'function') ? cleanWA(r.no_hp) : String(r.no_hp || '').replace(/\D/g, '');
+    if (!waNum) {
+      alert('Nomor WhatsApp pelanggan ' + r.nama + ' belum diisi.');
+      return;
+    }
+
+    var sumberTpl = getSafeListTemplateBcBilling();
+    if (sumberTpl.length === 0) {
+      if (typeof refreshBroadcast === 'function') {
+        flagLazyLoaded.broadcast = true;
+        refreshBroadcast();
+      }
+      alert('Template pesan dari menu Broadcast sedang dimuat dari server. Silakan tunggu 2 detik lalu klik tombol WA kembali.');
+      return;
+    }
+
+    var isAnniv = r.tipe_billing === 'Anniversary Billing';
+    var tempoInfo = isAnniv ? formatTanggalBilling(r.tgl_anniversary) : ('Tanggal ' + r.tgl_fixed + ' setiap bulan');
+    var noInvoice = generateNomorInvoice();
+    var tglAutoIsolir = (jenisAksi === 'TAGIH')
+      ? hitungTanggalAutoIsolir(r.tipe_billing, r.tgl_fixed, r.tgl_anniversary)
+      : '-';
+
+    var pesanFinal = ambilPesanDariBroadcastBilling(jenisAksi, r, tempoInfo, noInvoice, tglAutoIsolir);
+    if (!pesanFinal) {
+      var kodeWajib = (jenisAksi === 'ISOLIR') ? 'TPL-05 (Isolir)' : (jenisAksi === 'LUNAS' ? 'TPL-06 (Lunas)' : 'TPL-04 (Tagihan)');
+      alert('Template ' + kodeWajib + ' tidak ditemukan di menu Broadcast. Silakan periksa daftar template di menu Broadcast terlebih dahulu.');
+      return;
+    }
+
+    window.open('https://wa.me/' + waNum + '?text=' + encodeURIComponent(pesanFinal), '_blank');
+  }
+
+  function getMergedBillingData() {
+    var billMap = {};
+    var daftarBill = Array.isArray(listBilling) ? listBilling : [];
+    for (var i = 0; i < daftarBill.length; i++) {
+      billMap[String(daftarBill[i][0])] = daftarBill[i];
+    }
+
+    var daftarPsb = getSafeListPsbBilling();
+    return daftarPsb.map(function (plg) {
+      var idPlg = String(plg[0] || '');
+      var kriteria = String(plg[1] || 'Pelanggan');
+      var b = billMap[idPlg];
+      var defaultHarga = cariHargaDariPaket(plg[10]);
+      var tglPasangStr = String(plg[13] || '').split('T')[0];
+      var defaultTgl = (tglPasangStr && tglPasangStr.split('-')[2]) ? String(parseInt(tglPasangStr.split('-')[2], 10)) : '10';
+      if (parseInt(defaultTgl, 10) > 28) defaultTgl = '28';
+
+      // Default klien baru PSB/Import: Anniversary Billing, Tempo +1 Tahun, Status Belum Bayar
+      var defaultAnnivAman = tambahTigaTahunIso(tglPasangStr);
+      var tipe = b ? String(b[1] || 'Anniversary Billing') : 'Anniversary Billing';
+      var tFixed = b ? String(b[2] || defaultTgl) : '-';
+      var tAnnivRaw = b ? b[3] : defaultAnnivAman;
+      var tAnniv = String(tAnnivRaw || '').split('T')[0];
+      if (!tAnniv || tAnniv === '-') tAnniv = defaultAnnivAman;
+
+      var nominal = b ? (Number(b[4]) || 0) : defaultHarga;
+      var isGratis = (kriteria === 'Freedom' || nominal <= 0);
+      var savedStatus = b ? String(b[5] || 'Belum Bayar') : 'Belum Bayar';
+      var statusLayananPsb = String(plg[18] || 'Aktif');
+
+      var hariTelat = hitungHariTelat(tipe, tFixed, tAnniv);
+      var kenaIsolirOtomatis = false;
+      var finalStatus = isGratis ? 'Lunas' : savedStatus;
+
+      if (!isGratis && savedStatus !== 'Lunas' && statusLayananPsb !== 'Nonaktif') {
+        if (hariTelat > 1 || savedStatus === 'Isolir') {
+          finalStatus = 'Isolir';
+          kenaIsolirOtomatis = (hariTelat > 1);
+        }
+      }
+
+      return {
+        id_psb: idPlg,
+        kriteria: kriteria,
+        id_secret: String(plg[2] || '-'),
+        nama: String(plg[3] || '-'),
+        no_hp: String(plg[4] || ''),
+        alamat: String(plg[5] || '-'),
+        paket: String(plg[10] || '-'),
+        odp: String(plg[11] || '-'),
+        port: String(plg[12] || '-'),
+        tgl_pasang: tglPasangStr,
+        status_layanan: statusLayananPsb,
+        tipe_billing: tipe,
+        tgl_fixed: tFixed,
+        tgl_anniversary: tAnniv,
+        due_timestamp: hitungTimestampJatuhTempo(tipe, tFixed, tAnniv),
+        nominal: nominal,
+        is_gratis: isGratis,
+        saved_status: savedStatus,
+        status_bayar: finalStatus,
+        hari_telat: hariTelat,
+        kena_isolir_otomatis: kenaIsolirOtomatis
+      };
+    });
+  }
+
+  function cekDanJalankanIsolirOtomatis() {
+    var daftarPsb = getSafeListPsbBilling();
+    if (isolirSyncRunning || daftarPsb.length === 0) return;
+    var allData = getMergedBillingData();
+    var perluUpdate = allData.filter(function (r) {
+      return !r.is_gratis && r.status_bayar === 'Isolir' && (r.saved_status !== 'Isolir' || r.status_layanan !== 'Isolir');
+    });
+
+    if (perluUpdate.length > 0) {
+      isolirSyncRunning = true;
+      google.script.run
+        .withSuccessHandler(function (res) {
+          isolirSyncRunning = false;
+          if (res && res.billing) {
+            listBilling = res.billing;
+            window.listBilling = listBilling;
+          }
+          if (res && res.psb) {
+            listPsb = res.psb;
+            window.listPsb = listPsb;
+            if (typeof renderTabelPsb === 'function') renderTabelPsb();
+            if (typeof muatHalamanPelanggan === 'function') muatHalamanPelanggan();
+          }
+          var secBill = document.getElementById('sec-billing');
+          if (secBill && secBill.classList.contains('active')) {
+            renderTabelBilling();
+          }
+        })
+        .withFailureHandler(function () {
+          isolirSyncRunning = false;
+        })
+        .terapkanIsolirOtomatisMassal(perluUpdate);
+    }
+  }
+
+  function formatTanggalBilling(isoDate) {
+    var clean = String(isoDate || '').split('T')[0];
+    if (!clean || clean === '-' || clean.indexOf('-') === -1) return clean || '-';
+    var bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    var parts = clean.split('-');
+    if (parts.length !== 3) return clean;
+    var bIdx = parseInt(parts[1], 10) - 1;
+    return parseInt(parts[2], 10) + ' ' + (bulan[bIdx] || parts[1]) + ' ' + parts[0];
+  }
+
+  function renderTabelBilling() {
+    var tb = document.getElementById('tabel-billing');
+    if (!tb) return;
+
+    var allData = getMergedBillingData();
+    var elTipe = document.getElementById('bill-filter-tipe');
+    var elStatus = document.getElementById('bill-filter-status');
+    var elOdp = document.getElementById('bill-filter-odp');
+    var elSort = document.getElementById('bill-sort-jadwal');
+    var elSearch = document.getElementById('bill-search');
+
+    var fTipe = elTipe ? elTipe.value : 'ALL';
+    var fStatus = elStatus ? elStatus.value : 'ALL';
+    var fOdp = elOdp ? elOdp.value : 'ALL';
+    var fSort = elSort ? elSort.value : 'DEFAULT';
+    var key = (elSearch ? elSearch.value : '').toLowerCase().trim();
+
+    var totalOmzet = 0, totalLunas = 0, totalBelum = 0, countIsolir = 0, countFixed = 0, countAnniv = 0;
+    for (var s = 0; s < allData.length; s++) {
+      var item = allData[s];
+      if (item.status_layanan !== 'Nonaktif' && !item.is_gratis) {
+        totalOmzet += item.nominal;
+        if (item.status_bayar === 'Lunas') {
+          totalLunas += item.nominal;
+        } else {
+          totalBelum += item.nominal;
+          if (item.status_bayar === 'Isolir') countIsolir++;
+        }
+      }
+      if (item.tipe_billing === 'Anniversary Billing') countAnniv++;
+      else countFixed++;
+    }
+
+    var elOmzet = document.getElementById('stat-bill-omzet');
+    var elLunas = document.getElementById('stat-bill-lunas');
+    var elBelum = document.getElementById('stat-bill-belum');
+    var elIsolir = document.getElementById('stat-bill-isolir');
+    var elKomp = document.getElementById('stat-bill-komposisi');
+
+    if (elOmzet) elOmzet.innerText = 'Rp ' + totalOmzet.toLocaleString('id-ID');
+    if (elLunas) elLunas.innerText = 'Rp ' + totalLunas.toLocaleString('id-ID');
+    if (elBelum) elBelum.innerText = 'Rp ' + totalBelum.toLocaleString('id-ID');
+    if (elIsolir) elIsolir.innerText = countIsolir + ' Klien';
+    if (elKomp) elKomp.innerText = countFixed + ' Fixed • ' + countAnniv + ' Anniv';
+
+    var rows = allData.filter(function (r) {
+      var mTipe = (fTipe === 'ALL') || (r.tipe_billing === fTipe);
+      var mStatus = false;
+      if (fStatus === 'ALL') {
+        mStatus = true;
+      } else if (fStatus === 'Akan Jatuh Tempo') {
+        mStatus = (!r.is_gratis && r.status_bayar === 'Belum Bayar' && r.hari_telat === -1);
+      } else if (fStatus === 'Jatuh Tempo Hari Ini') {
+        mStatus = (!r.is_gratis && r.status_bayar === 'Belum Bayar' && r.hari_telat === 0);
+      } else {
+        mStatus = (r.status_bayar === fStatus);
+      }
+      var mOdp = (fOdp === 'ALL') || (r.odp === fOdp);
+      var mKey = !key || String(r.nama).toLowerCase().indexOf(key) !== -1 || String(r.id_secret).toLowerCase().indexOf(key) !== -1;
+      return mTipe && mStatus && mOdp && mKey;
+    });
+
+    // Balik urutan default agar input PSB terbaru langsung muncul di Page 1 paling atas
+    rows.reverse();
+
+    // Pengurutan Jadwal Jatuh Tempo (A-Z / Z-A)
+    if (fSort === 'ASC' || fSort === 'DESC') {
+      rows.sort(function (a, b) {
+        if (a.is_gratis && !b.is_gratis) return 1;
+        if (!a.is_gratis && b.is_gratis) return -1;
+        if (a.due_timestamp !== b.due_timestamp) {
+          return fSort === 'ASC'
+            ? (a.due_timestamp - b.due_timestamp)
+            : (b.due_timestamp - a.due_timestamp);
+        }
+        return String(a.nama).localeCompare(String(b.nama), 'id');
+      });
+    }
+
+    var infoBill = document.getElementById('info-jumlah-billing');
+    if (infoBill) infoBill.innerText = '(' + rows.length + ' tagihan)';
+
+    if (rows.length === 0) {
+      tb.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:24px;">Tidak ada data tagihan pelanggan yang cocok.</td></tr>';
+      return;
+    }
+
+    var htmlRows = '';
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var idPsbEsc = String(r.id_psb || '').replace(/'/g, "\\'");
+      var isAnniv = r.tipe_billing === 'Anniversary Billing';
+      var isLunas = r.status_bayar === 'Lunas';
+      var isIsolir = r.status_bayar === 'Isolir';
+
+      var tipeBadge = isAnniv
+        ? '<span class="tag tag-Freedom">Anniversary Billing</span>'
+        : '<span class="tag tag-Pelanggan">Fixed Billing</span>';
+
+      var jadwalText = r.is_gratis
+        ? '<strong style="color:#64748b;">Bebas Tagihan</strong><br><span style="font-size:11px; color:#94a3b8;">Akun Freedom / Fasum</span>'
+        : (isAnniv
+          ? '<strong style="color:#7e22ce;">' + formatTanggalBilling(r.tgl_anniversary) + '</strong><br><span style="font-size:11px; color:#64748b;">Tgl / Bln / Thn</span>'
+          : '<strong style="color:#0284c7;">Setiap Tanggal ' + r.tgl_fixed + '</strong><br><span style="font-size:11px; color:#64748b;">Siklus Bulanan Tetap</span>');
+
+      var stBadge = '';
+      var infoTelat = '';
+      if (r.is_gratis) {
+        stBadge = '<span class="tag tag-Freedom">FREE / FASUM</span>';
+        infoTelat = '<span style="font-size:11px; color:#15803d;">Kebal Isolir Otomatis</span>';
+      } else if (isLunas) {
+        stBadge = '<span class="tag tag-aktif">Lunas</span>';
+        infoTelat = '<span style="font-size:11px; color:#15803d;">Layanan Aktif</span>';
+      } else if (isIsolir) {
+        stBadge = '<span class="tag tag-danger">ISOLIR OTOMATIS</span>';
+        infoTelat = r.hari_telat > 1
+          ? '<span style="font-size:11px; color:#dc2626; font-weight:600;">Lewat ' + r.hari_telat + ' hari dari tempo</span>'
+          : '<span style="font-size:11px; color:#dc2626;">Diisolir Manual</span>';
+      } else {
+        stBadge = '<span class="tag tag-VIP">Belum Bayar</span>';
+        if (r.hari_telat === -1) {
+          infoTelat = '<span style="font-size:11px; color:#ea580c; font-weight:600;">Akan Jatuh Tempo</span>';
+        } else if (r.hari_telat === 0) {
+          infoTelat = '<span style="font-size:11px; color:#0284c7; font-weight:600;">Jatuh Tempo Hari Ini</span>';
+        } else if (r.hari_telat === 1) {
+          infoTelat = '<span style="font-size:11px; color:#d97706; font-weight:600;">Telat 1 hari (Besok Isolir)</span>';
+        } else {
+          infoTelat = '<span style="font-size:11px; color:#64748b;">Menunggu Pembayaran</span>';
+        }
+      }
+
+      var btnWaHtml = '';
+      if (!r.is_gratis && isLunas) {
+        btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'LUNAS\', \'' + idPsbEsc + '\')" class="btn btn-sm btn-wa"><i class="fa-brands fa-whatsapp"></i> Kirim WA</button>';
+      } else if (!r.is_gratis && (isIsolir || r.hari_telat >= 1)) {
+        btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'ISOLIR\', \'' + idPsbEsc + '\')" class="btn btn-sm btn-danger"><i class="fa-brands fa-whatsapp"></i> WA Isolir</button>';
+      } else if (!r.is_gratis && (r.hari_telat === -1 || r.hari_telat === 0)) {
+        btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'TAGIH\', \'' + idPsbEsc + '\')" class="btn btn-sm btn-map"><i class="fa-brands fa-whatsapp"></i> Tagih WA</button>';
+      }
+
+      var btnLunasCepat = (!r.is_gratis && !isLunas)
+        ? '<button type="button" onclick="tandaiLunasCepat(\'' + idPsbEsc + '\')" class="btn btn-sm btn-wa" title="Tandai Lunas & Catat ke Keuangan"><i class="fa-solid fa-check"></i> Lunas</button>'
+        : '';
+
+      var rowHighlight = isIsolir ? ' style="background:#fff5f5;"' : '';
+
+      htmlRows +=
+        '<tr' + rowHighlight + '>' +
+        '<td data-label="Pelanggan" class="cell-plg-header">' +
+        '<div class="plg-name-full">' + r.nama + '</div>' +
+        '<div class="plg-sub-info">' + r.id_secret + ' • ' + r.odp + ' (P' + r.port + ')</div>' +
+        '</td>' +
+        '<td data-label="Tagihan"><div><strong style="color:#0f172a;">Rp ' + r.nominal.toLocaleString('id-ID') + '</strong><br><span style="font-size:11px; color:#64748b;">' + r.paket + '</span></div></td>' +
+        '<td data-label="Tipe Billing">' + tipeBadge + '</td>' +
+        '<td data-label="Jatuh Tempo"><div>' + jadwalText + '</div></td>' +
+        '<td data-label="Status"><div>' + stBadge + '<br>' + infoTelat + '</div></td>' +
+        '<td data-label="Aksi"><div class="action-group">' +
+        btnLunasCepat +
+        btnWaHtml +
+        '<button type="button" onclick="bukaEditBilling(\'' + idPsbEsc + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-sliders"></i> Atur Tagihan</button>' +
+        '</div></td>' +
+        '</tr>';
+    }
+    tb.innerHTML = htmlRows;
+  }
+
+  function aturInputTipeBilling() {
+    var tipe = document.getElementById('bill-tipe').value;
+    if (tipe === 'Fixed Billing') {
+      document.getElementById('box-bill-fixed').style.display = 'flex';
+      document.getElementById('box-bill-anniv').style.display = 'none';
+    } else {
+      document.getElementById('box-bill-fixed').style.display = 'none';
+      document.getElementById('box-bill-anniv').style.display = 'flex';
+    }
+  }
+
+  function bukaEditBilling(idPsb) {
+    var allData = getMergedBillingData();
+    var r = allData.find(function (x) { return String(x.id_psb) === String(idPsb); });
+    if (!r) return;
+
+    document.getElementById('box-form-billing').style.display = 'block';
+    document.getElementById('bill-id-psb').value = r.id_psb;
+    document.getElementById('bill-nama-info').value = r.nama + ' (' + r.id_secret + ')';
+    document.getElementById('bill-tipe').value = r.tipe_billing;
+    aturInputTipeBilling();
+
+    document.getElementById('bill-tgl-fixed').value = (r.tgl_fixed && r.tgl_fixed !== '-') ? r.tgl_fixed : '10';
+    document.getElementById('bill-tgl-anniv').value = (r.tgl_anniversary && r.tgl_anniversary !== '-') ? r.tgl_anniversary : tambahTigaTahunIso(r.tgl_pasang);
+    document.getElementById('bill-nominal').value = r.nominal || 0;
+    document.getElementById('bill-status-bayar').value = r.status_bayar || 'Belum Bayar';
+
+    document.getElementById('title-form-billing').innerText = 'Atur Tagihan: ' + r.nama;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function tutupFormBilling() {
+    document.getElementById('box-form-billing').style.display = 'none';
+    document.getElementById('formBilling').reset();
+  }
+
+  function prosesSimpanBilling(e) {
+    e.preventDefault();
+    var btn = document.getElementById('btn-submit-billing');
+    var asli = btn.innerHTML;
+    btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+
+    var stBaru = document.getElementById('bill-status-bayar').value;
+    var payload = {
+      id_psb: document.getElementById('bill-id-psb').value,
+      tipe_billing: document.getElementById('bill-tipe').value,
+      tgl_fixed: document.getElementById('bill-tgl-fixed').value,
+      tgl_anniversary: document.getElementById('bill-tgl-anniv').value,
+      nominal: document.getElementById('bill-nominal').value,
+      status_bayar: stBaru,
+      no_invoice: stBaru === 'Lunas' ? generateNomorInvoice() : ''
+    };
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        btn.disabled = false; btn.innerHTML = asli;
+        listBilling = Array.isArray(res.billing) ? res.billing : [];
+        window.listBilling = listBilling;
+        if (res.psb) {
+          listPsb = res.psb;
+          window.listPsb = listPsb;
+          if (typeof renderTabelPsb === 'function') renderTabelPsb();
+        }
+        if (res.cashflow && typeof listCashflow !== 'undefined') {
+          listCashflow = res.cashflow;
+          window.listCashflow = listCashflow;
+          if (typeof updateStatistikKeuangan === 'function') updateStatistikKeuangan();
+          if (typeof renderTabelCashflow === 'function') renderTabelCashflow();
+        }
+        tutupFormBilling();
+        renderTabelBilling();
+        if (typeof muatHalamanPelanggan === 'function') muatHalamanPelanggan();
+        if (typeof renderDashboard === 'function') renderDashboard();
+      })
+      .withFailureHandler(function (err) {
+        btn.disabled = false; btn.innerHTML = asli;
+        alert('Gagal menyimpan billing:\n' + err.message);
+      })
+      .simpanAtauUpdateBilling(payload);
+  }
+
+  function tandaiLunasCepat(idPsb) {
+    var allData = getMergedBillingData();
+    var r = allData.find(function (x) { return String(x.id_psb) === String(idPsb); });
+    if (!r) return;
+
+    var nextAnniv = r.tgl_anniversary;
+
+    if (r.tipe_billing === 'Anniversary Billing' && r.tgl_anniversary && r.tgl_anniversary.indexOf('-') !== -1) {
+      if (confirm('Tandai LUNAS untuk ' + r.nama + ' (Rp ' + r.nominal.toLocaleString('id-ID') + ')?\n\n• Pemasukan otomatis dicatat ke menu Keuangan\n• Status Isolir (jika ada) otomatis dibuka\n• Jatuh tempo diperpanjang +1 bulan ke depan')) {
+        nextAnniv = tambahSatuBulanIso(r.tgl_anniversary);
+      } else {
+        return;
+      }
+    } else {
+      if (!confirm('Tandai tagihan ' + r.nama + ' (Rp ' + r.nominal.toLocaleString('id-ID') + ') menjadi LUNAS, catat ke Keuangan, dan aktifkan layanan?')) return;
+    }
+
+    var payload = {
+      id_psb: r.id_psb,
+      tipe_billing: r.tipe_billing,
+      tgl_fixed: r.tgl_fixed,
+      tgl_anniversary: nextAnniv,
+      nominal: r.nominal,
+      status_bayar: 'Lunas',
+      catat_keuangan: true,
+      no_invoice: generateNomorInvoice()
+    };
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        listBilling = Array.isArray(res.billing) ? res.billing : [];
+        window.listBilling = listBilling;
+        if (res.psb) {
+          listPsb = res.psb;
+          window.listPsb = listPsb;
+          if (typeof renderTabelPsb === 'function') renderTabelPsb();
+        }
+        if (res.cashflow && typeof listCashflow !== 'undefined') {
+          listCashflow = res.cashflow;
+          window.listCashflow = listCashflow;
+          if (typeof updateStatistikKeuangan === 'function') updateStatistikKeuangan();
+          if (typeof renderTabelCashflow === 'function') renderTabelCashflow();
+        }
+        renderTabelBilling();
+        if (typeof muatHalamanPelanggan === 'function') muatHalamanPelanggan();
+        if (typeof renderDashboard === 'function') renderDashboard();
+      })
+      .withFailureHandler(function (err) {
+        alert('Gagal memproses pelunasan / buka isolir MikroTik:\n' + err.message);
+      })
+      .simpanAtauUpdateBilling(payload);
+  }
+</script>
     <!-- ============================================================ -->
 <!-- FILE: View_Keuangan.html -->
 <!-- ============================================================ -->
@@ -9211,7 +9958,6 @@
     return 0;
   }
 
-  // Helper tambah 1 bulan (kesepakatan manajemen: 30-31 Jan -> 28 Feb -> seterusnya tgl 28)
   function tambahSatuBulanIso(isoDateStr) {
     var clean = String(isoDateStr || '').split('T')[0];
     if (!clean || clean.indexOf('-') === -1) {
@@ -9232,7 +9978,6 @@
     return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
   }
 
-  // Helper tambah 1 tahun (default aman untuk klien baru hasil PSB/Import)
   function tambahTigaTahunIso(isoDateStr) {
     var clean = String(isoDateStr || '').split('T')[0];
     if (!clean || clean.indexOf('-') === -1) {
@@ -9268,7 +10013,6 @@
     return Math.round(diffMs / (1000 * 60 * 60 * 24));
   }
 
-  // Helper timestamp tanggal jatuh tempo untuk pengurutan A-Z / Z-A
   function hitungTimestampJatuhTempo(tipeBilling, tglFixed, tglAnniv) {
     if (tipeBilling === 'Anniversary Billing') {
       var annivStr = String(tglAnniv || '').split('T')[0];
@@ -9284,7 +10028,6 @@
     }
   }
 
-  // Helper membuat Nomor Invoice acak dengan awalan INV-
   function generateNomorInvoice() {
     var now = new Date();
     var y = now.getFullYear();
@@ -9294,7 +10037,6 @@
     return 'INV-' + y + m + d + '-' + rand;
   }
 
-  // Helper menghitung tanggal pasti auto-isolir (H+2 dari jatuh tempo)
   function hitungTanggalAutoIsolir(tipeBilling, tglFixed, tglAnniv) {
     var dueDate = null;
     if (tipeBilling === 'Anniversary Billing') {
@@ -9317,9 +10059,6 @@
     return formatTanggalBilling(isoStr);
   }
 
-  // ============================================================
-  // AMBIL & RANGKAI PESAN WA 100% DARI MENU BROADCASTING
-  // ============================================================
   function ambilPesanDariBroadcastBilling(jenisAksi, r, tempoInfo, noInvoice, tglAutoIsolir) {
     var sumberTpl = getSafeListTemplateBcBilling();
     if (sumberTpl.length === 0) return '';
@@ -9339,7 +10078,6 @@
 
     var teksTemplate = '';
 
-    // 1. Cari berdasarkan ID Template resmi (TPL-04 / TPL-05 / TPL-06)
     for (var i = 0; i < sumberTpl.length; i++) {
       if (String(sumberTpl[i][0] || '').trim().toUpperCase() === targetId) {
         teksTemplate = String(sumberTpl[i][3] || '');
@@ -9347,7 +10085,6 @@
       }
     }
 
-    // 2. Fallback pencarian berdasarkan kategori Tagihan/Billing & kata kunci judul
     if (!teksTemplate) {
       for (var j = 0; j < sumberTpl.length; j++) {
         var kat = String(sumberTpl[j][1] || '').toLowerCase();
@@ -9362,7 +10099,6 @@
       }
     }
 
-    // 3. Pencarian luas berdasarkan judul/isi jika kategori atau ID template diubah user
     if (!teksTemplate) {
       for (var k = 0; k < sumberTpl.length; k++) {
         var judulAll = String(sumberTpl[k][2] || '').toLowerCase();
@@ -9452,7 +10188,6 @@
       var defaultTgl = (tglPasangStr && tglPasangStr.split('-')[2]) ? String(parseInt(tglPasangStr.split('-')[2], 10)) : '10';
       if (parseInt(defaultTgl, 10) > 28) defaultTgl = '28';
 
-      // Default klien baru PSB/Import: Anniversary Billing, Tempo +1 Tahun, Status Belum Bayar
       var defaultAnnivAman = tambahTigaTahunIso(tglPasangStr);
       var tipe = b ? String(b[1] || 'Anniversary Billing') : 'Anniversary Billing';
       var tFixed = b ? String(b[2] || defaultTgl) : '-';
@@ -9609,10 +10344,8 @@
       return mTipe && mStatus && mOdp && mKey;
     });
 
-    // Balik urutan default agar input PSB terbaru langsung muncul di Page 1 paling atas
     rows.reverse();
 
-    // Pengurutan Jadwal Jatuh Tempo (A-Z / Z-A)
     if (fSort === 'ASC' || fSort === 'DESC') {
       rows.sort(function (a, b) {
         if (a.is_gratis && !b.is_gratis) return 1;
@@ -9643,14 +10376,18 @@
       var isIsolir = r.status_bayar === 'Isolir';
 
       var tipeBadge = isAnniv
-        ? '<span class="tag tag-Freedom">Anniversary Billing</span>'
-        : '<span class="tag tag-Pelanggan">Fixed Billing</span>';
+        ? '<span class="tag tag-Freedom">Anniversary</span>'
+        : '<span class="tag tag-Pelanggan">Fixed</span>';
 
-      var jadwalText = r.is_gratis
-        ? '<strong style="color:#64748b;">Bebas Tagihan</strong><br><span style="font-size:11px; color:#94a3b8;">Akun Freedom / Fasum</span>'
+      var jadwalMain = r.is_gratis
+        ? '<strong style="color:#64748b;">Bebas Tagihan</strong>'
         : (isAnniv
-          ? '<strong style="color:#7e22ce;">' + formatTanggalBilling(r.tgl_anniversary) + '</strong><br><span style="font-size:11px; color:#64748b;">Tgl / Bln / Thn</span>'
-          : '<strong style="color:#0284c7;">Setiap Tanggal ' + r.tgl_fixed + '</strong><br><span style="font-size:11px; color:#64748b;">Siklus Bulanan Tetap</span>');
+          ? '<strong style="color:#7e22ce;">' + formatTanggalBilling(r.tgl_anniversary) + '</strong>'
+          : '<strong style="color:#0284c7;">Tgl ' + r.tgl_fixed + ' / bln</strong>');
+
+      var jadwalSub = r.is_gratis
+        ? 'Akun Freedom / Fasum'
+        : (isAnniv ? 'Tgl / Bln / Thn' : 'Siklus Bulanan Tetap');
 
       var stBadge = '';
       var infoTelat = '';
@@ -9661,7 +10398,7 @@
         stBadge = '<span class="tag tag-aktif">Lunas</span>';
         infoTelat = '<span style="font-size:11px; color:#15803d;">Layanan Aktif</span>';
       } else if (isIsolir) {
-        stBadge = '<span class="tag tag-danger">ISOLIR OTOMATIS</span>';
+        stBadge = '<span class="tag tag-danger">ISOLIR</span>';
         infoTelat = r.hari_telat > 1
           ? '<span style="font-size:11px; color:#dc2626; font-weight:600;">Lewat ' + r.hari_telat + ' hari dari tempo</span>'
           : '<span style="font-size:11px; color:#dc2626;">Diisolir Manual</span>';
@@ -9691,23 +10428,47 @@
         ? '<button type="button" onclick="tandaiLunasCepat(\'' + idPsbEsc + '\')" class="btn btn-sm btn-wa" title="Tandai Lunas & Catat ke Keuangan"><i class="fa-solid fa-check"></i> Lunas</button>'
         : '';
 
-      var rowHighlight = isIsolir ? ' style="background:#fff5f5;"' : '';
+      var rowStateClass = r.is_gratis ? 'bill-row-gratis'
+        : (isIsolir ? 'bill-row-isolir'
+          : (isLunas ? 'bill-row-lunas' : 'bill-row-belum'));
 
       htmlRows +=
-        '<tr' + rowHighlight + '>' +
-        '<td data-label="Pelanggan" class="cell-plg-header">' +
-        '<div class="plg-name-full">' + r.nama + '</div>' +
-        '<div class="plg-sub-info">' + r.id_secret + ' • ' + r.odp + ' (P' + r.port + ')</div>' +
-        '</td>' +
-        '<td data-label="Tagihan"><div><strong style="color:#0f172a;">Rp ' + r.nominal.toLocaleString('id-ID') + '</strong><br><span style="font-size:11px; color:#64748b;">' + r.paket + '</span></div></td>' +
-        '<td data-label="Tipe Billing">' + tipeBadge + '</td>' +
-        '<td data-label="Jatuh Tempo"><div>' + jadwalText + '</div></td>' +
-        '<td data-label="Status"><div>' + stBadge + '<br>' + infoTelat + '</div></td>' +
-        '<td data-label="Aksi"><div class="action-group">' +
-        btnLunasCepat +
-        btnWaHtml +
-        '<button type="button" onclick="bukaEditBilling(\'' + idPsbEsc + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-sliders"></i> Atur Tagihan</button>' +
-        '</div></td>' +
+        '<tr class="bill-item-row ' + rowStateClass + '">' +
+          '<td data-label="Pelanggan" class="bill-col-plg">' +
+            '<div class="bill-card-top">' +
+              '<div class="bill-plg-main">' +
+                '<div class="plg-name-full">' + r.nama + '</div>' +
+                '<div class="plg-sub-info">' + r.id_secret + ' • ' + r.odp + ' (P' + r.port + ')</div>' +
+              '</div>' +
+              '<div class="bill-mobile-status">' + stBadge + '</div>' +
+            '</div>' +
+          '</td>' +
+          '<td data-label="Tagihan" class="bill-col-nom">' +
+            '<div class="bill-box-val">' +
+              '<span class="bill-mobile-lbl">Tagihan & Paket</span>' +
+              '<strong class="bill-nom-text">Rp ' + r.nominal.toLocaleString('id-ID') + '</strong>' +
+              '<span class="bill-sub-note">' + r.paket + '</span>' +
+            '</div>' +
+          '</td>' +
+          '<td data-label="Tipe Billing" class="bill-col-tipe">' + tipeBadge + '</td>' +
+          '<td data-label="Jatuh Tempo" class="bill-col-tempo">' +
+            '<div class="bill-box-val">' +
+              '<span class="bill-mobile-lbl">Jatuh Tempo (' + (isAnniv ? 'Anniv' : 'Fixed') + ')</span>' +
+              jadwalMain +
+              '<span class="bill-sub-note">' + jadwalSub + '</span>' +
+            '</div>' +
+          '</td>' +
+          '<td data-label="Status" class="bill-col-status">' +
+            '<div class="bill-desktop-st">' + stBadge + '</div>' +
+            '<div class="bill-telat-line">' + infoTelat + '</div>' +
+          '</td>' +
+          '<td data-label="Aksi" class="bill-col-actions">' +
+            '<div class="bill-action-bar">' +
+              btnLunasCepat +
+              btnWaHtml +
+              '<button type="button" onclick="bukaEditBilling(\'' + idPsbEsc + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-sliders"></i> Atur</button>' +
+            '</div>' +
+          '</td>' +
         '</tr>';
     }
     tb.innerHTML = htmlRows;
