@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261204-095321";
+  var CURRENT_BUILD = "20261205-010321";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -270,8 +270,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-095321">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-095321">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-010321">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-010321">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -962,7 +962,9 @@
     }
   }
 
-  /* STATISTIK DATABASE PELANGGAN */
+  /* ============================================================ */
+  /* DATABASE PELANGGAN: DESKTOP & MOBILE CARD ELEGAN             */
+  /* ============================================================ */
   .stats-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -997,13 +999,66 @@
     color: #dc2626;
   }
 
-  @media (max-width: 768px) {
-    .stats-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
+  .plg-toolbar-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
   }
 
-  /* PERBAIKAN TAMPILAN NAMA PELANGGAN & FILTER DI MOBILE */
+  .plg-toolbar-btns {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .plg-filter-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .plg-search-input-wrap {
+    position: relative;
+  }
+
+  .plg-search-input-wrap i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 13px;
+    pointer-events: none;
+  }
+
+  .plg-search-input-wrap input {
+    padding-left: 34px;
+  }
+
+  .plg-col-check {
+    width: 36px;
+    text-align: center;
+  }
+
+  .chk-plg-item {
+    width: 17px;
+    height: 17px;
+    min-height: auto;
+    cursor: pointer;
+    accent-color: #0284c7;
+  }
+
+  .plg-name-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
   .plg-name-full {
     font-weight: 700;
     font-size: 14px;
@@ -1016,33 +1071,271 @@
   .plg-sub-info {
     font-size: 12px;
     color: #64748b;
-    margin-top: 2px;
+    margin-top: 3px;
     word-break: break-word;
     white-space: normal;
   }
 
+  .plg-mobile-status {
+    display: none;
+  }
+
+  .plg-odp-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .plg-port-pill {
+    font-size: 11.5px;
+    color: #475569;
+  }
+
+  .plg-secret-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .plg-secret-code {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #0369a1;
+    background: #f0f9ff;
+    padding: 2px 6px;
+    border-radius: 4px;
+    display: inline-block;
+    width: fit-content;
+  }
+
+  .plg-paket-text {
+    font-size: 12px;
+    color: #15803d;
+    font-weight: 600;
+  }
+
+  .plg-alamat-text {
+    font-size: 12px;
+    color: #334155;
+    line-height: 1.4;
+  }
+
+  .plg-col-status {
+    white-space: nowrap;
+  }
+
+  .plg-opm-text {
+    display: block;
+    font-size: 11.5px;
+    color: #64748b;
+    margin-top: 4px;
+  }
+
+  .plg-action-bar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .plg-row-selected {
+    background: #f0f9ff !important;
+  }
+
   @media (max-width: 768px) {
-    .form-grid {
-      grid-template-columns: 1fr !important;
+    .stats-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
     }
 
-    .form-group[style*="grid-column"] {
-      grid-column: span 1 !important;
+    .stat-card {
+      padding: 12px 14px;
     }
 
-    .cell-plg-header {
+    .stat-value {
+      font-size: 18px;
+    }
+
+    .plg-toolbar-top {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .plg-toolbar-btns {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .plg-toolbar-btns .btn {
+      width: 100%;
+      padding: 7px 6px;
+      font-size: 12px;
+    }
+
+    .plg-filter-grid {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    /* KARTU PELANGGAN MOBILE */
+    .plg-table tbody tr.plg-item-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      column-gap: 10px;
+      row-gap: 6px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #0284c7;
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .plg-table tbody tr.plg-item-row.plg-status-aktif {
+      border-left-color: #16a34a;
+    }
+
+    .plg-table tbody tr.plg-item-row.plg-status-isolir {
+      border-left-color: #dc2626;
+    }
+
+    .plg-table tbody tr.plg-item-row.plg-status-nonaktif {
+      border-left-color: #94a3b8;
+    }
+
+    .plg-table tbody tr.plg-item-row.plg-row-selected {
+      border-color: #0284c7;
+      background: #f0f9ff !important;
+    }
+
+    /* Kolom 1: Checkbox di kiri atas */
+    .plg-table tbody td.plg-col-check {
+      grid-column: 1;
+      grid-row: 1;
+      padding: 2px 0 0 0 !important;
+      margin: 0 !important;
+      border: none !important;
+      display: flex !important;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .plg-table tbody td.plg-col-check::before {
+      display: none !important;
+    }
+
+    .chk-plg-item {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Kolom 2: Header Nama, Kontak & Badge Status */
+    .plg-table tbody td.plg-col-main {
+      grid-column: 2;
+      grid-row: 1;
+      padding: 0 0 8px 0 !important;
+      margin: 0 !important;
+      border-bottom: 1px solid #f1f5f9 !important;
       display: block !important;
-      width: 100% !important;
       text-align: left !important;
+    }
+
+    .plg-table tbody td.plg-col-main::before {
+      display: none !important;
+    }
+
+    .plg-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
     }
 
     .plg-name-full {
       font-size: 15px;
+      color: #0f172a;
     }
 
-    tbody td .tag {
-      white-space: nowrap;
+    .plg-mobile-status {
+      display: inline-block;
       flex-shrink: 0;
+    }
+
+    .plg-desktop-status {
+      display: none !important;
+    }
+
+    /* Kolom 3, 4, 5, 6: Baris detail sejajar kolom konten (grid-column: 2) */
+    .plg-table tbody td.plg-col-odp,
+    .plg-table tbody td.plg-col-secret,
+    .plg-table tbody td.plg-col-alamat,
+    .plg-table tbody td.plg-col-status {
+      grid-column: 2;
+      padding: 3px 0 !important;
+      display: flex !important;
+      justify-content: space-between;
+      align-items: center;
+      text-align: right;
+      gap: 8px;
+      border: none !important;
+    }
+
+    .plg-odp-wrap,
+    .plg-secret-wrap {
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .plg-port-pill {
+      background: #f1f5f9;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+
+    .plg-alamat-text {
+      text-align: right;
+      max-width: 72%;
+    }
+
+    .plg-opm-text {
+      margin-top: 0;
+      font-size: 12px;
+      color: #334155;
+    }
+
+    /* Kolom 7: Tombol Aksi Lebar Penuh di Bawah Kartu */
+    .plg-table tbody td.plg-col-actions {
+      grid-column: 1 / -1;
+      border-top: 1px solid #f1f5f9 !important;
+      padding: 10px 0 0 0 !important;
+      margin-top: 4px !important;
+      display: block !important;
+    }
+
+    .plg-table tbody td.plg-col-actions::before {
+      display: none !important;
+    }
+
+    .plg-action-bar {
+      display: flex;
+      width: 100%;
+      gap: 8px;
+    }
+
+    .plg-action-bar .btn {
+      flex: 1;
+      min-height: 38px;
+      font-size: 13px;
+      border-radius: 8px;
     }
   }
 
@@ -1649,7 +1942,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-095321" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-010321" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -1694,7 +1987,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-095321" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-010321" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -3172,8 +3465,12 @@
       <span style="color:#64748b; font-size:13px;">Data Klien Terpasang & Pemetaan Jalur ODP untuk Broadcasting</span>
     </div>
     <div class="header-actions">
-      <button type="button" class="btn btn-outline" onclick="salinNomorTerpilih()"><i class="fa-regular fa-copy"></i> Salin No. HP Terpilih</button>
-      <button type="button" class="btn btn-primary" onclick="siapkanBroadcast()"><i class="fa-solid fa-bullhorn"></i> Lanjut ke Broadcasting (<span id="count-selected-bc">0</span>)</button>
+      <button type="button" class="btn btn-outline" onclick="salinNomorTerpilih()">
+        <i class="fa-regular fa-copy"></i> Salin No. HP
+      </button>
+      <button type="button" class="btn btn-primary" onclick="siapkanBroadcast()">
+        <i class="fa-solid fa-bullhorn"></i> Broadcast (<span id="count-selected-bc">0</span>)
+      </button>
     </div>
   </div>
 
@@ -3188,7 +3485,7 @@
       <strong class="stat-value" style="color:#15803d;" id="stat-plg-aktif">0</strong>
     </div>
     <div class="stat-card">
-      <span class="stat-label">Status Isolir / Nonaktif</span>
+      <span class="stat-label">Isolir / Nonaktif</span>
       <strong class="stat-value" style="color:#dc2626;" id="stat-plg-isolir">0</strong>
     </div>
     <div class="stat-card">
@@ -3198,20 +3495,34 @@
   </div>
 
   <!-- FILTER & SORTIR ODP -->
-  <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+  <div class="card plg-filter-card">
+    <div class="plg-toolbar-top">
       <div>
-        <strong style="font-size:15px;">Filter & Sortir Berdasarkan ODP</strong>
-        <span style="color:#64748b; font-size:12px; margin-left:6px;" id="info-jumlah-pelanggan">(0 ditampilkan)</span>
+        <strong style="font-size:15px; color:#0f172a;">Filter & Sortir Pelanggan</strong>
+        <span style="color:#0284c7; font-size:12px; font-weight:600; margin-left:6px;" id="info-jumlah-pelanggan">(0 ditampilkan)</span>
       </div>
-      <div style="display:flex; gap:8px;">
-        <button type="button" class="btn btn-outline btn-sm" onclick="pilihSemuaPelanggan(true)"><i class="fa-solid fa-check-double"></i> Pilih Semua Hasil Filter</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="pilihSemuaPelanggan(false)"><i class="fa-regular fa-square"></i> Batal Pilih</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="refreshPsb()"><i class="fa-solid fa-arrows-rotate"></i> Sync Data</button>
+      <div class="plg-toolbar-btns">
+        <button type="button" class="btn btn-outline btn-sm" onclick="pilihSemuaPelanggan(true)">
+          <i class="fa-solid fa-check-double"></i> Pilih Semua
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="pilihSemuaPelanggan(false)">
+          <i class="fa-regular fa-square"></i> Batal
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="refreshPsb()">
+          <i class="fa-solid fa-arrows-rotate"></i> Sync
+        </button>
       </div>
     </div>
 
-    <div class="form-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom:14px;">
+    <div class="plg-filter-grid">
+      <div class="form-group plg-search-box">
+        <label>Cari Nama / Secret / Alamat</label>
+        <div class="plg-search-input-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="plg-search" placeholder="Ketik nama, ID secret, HP, atau desa..." oninput="renderTabelPelanggan()">
+        </div>
+      </div>
+
       <div class="form-group">
         <label>Filter Jalur ODP</label>
         <select id="plg-filter-odp" onchange="renderTabelPelanggan()">
@@ -3232,21 +3543,17 @@
       <div class="form-group">
         <label>Urutkan Data (Sortir)</label>
         <select id="plg-sort" onchange="renderTabelPelanggan()">
+          <option value="TERBARU">Urutan: Terbaru (Input Terakhir)</option>
           <option value="ODP_PORT">Jalur ODP & Nomor Port (1-16)</option>
           <option value="NAMA_ASC">Nama Pelanggan (A - Z)</option>
           <option value="SECRET_ASC">ID Secret (A - Z)</option>
           <option value="TGL_DESC">Pemasangan Terbaru</option>
         </select>
       </div>
-
-      <div class="form-group">
-        <label>Cari Nama / Secret / Alamat</label>
-        <input type="text" id="plg-search" placeholder="Ketik kata kunci..." oninput="renderTabelPelanggan()">
-      </div>
     </div>
 
     <div class="table-wrap">
-      <table>
+      <table class="plg-table">
         <thead>
           <tr>
             <th style="width:36px; text-align:center;">
@@ -3261,7 +3568,7 @@
           </tr>
         </thead>
         <tbody id="tabel-pelanggan">
-          <tr><td colspan="7" style="text-align:center; color:#64748b; padding:20px;">Memuat database pelanggan...</td></tr>
+          <tr><td colspan="7" style="text-align:center; color:#64748b; padding:24px;">Memuat database pelanggan...</td></tr>
         </tbody>
       </table>
     </div>
@@ -7837,7 +8144,6 @@
       return mOdp && mSt && mKey;
     });
 
-    // Balik urutan default agar baris paling bawah di Sheet (input terbaru) berada di Page 1 paling atas
     filtered.reverse();
 
     if (sortBy === 'NAMA_ASC') {
@@ -7864,12 +8170,12 @@
     if (infoEl) infoEl.innerText = '(' + filtered.length + ' ditampilkan)';
 
     if (filtered.length === 0) {
-      tb.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:24px;">Tidak ada data pelanggan yang sesuai filter.</td></tr>';
+      tb.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:28px;">Tidak ada data pelanggan yang sesuai filter.</td></tr>';
       updateCounterPilihanPlg();
       return;
     }
 
-    // 3. Render Baris Tabel
+    // 3. Render Baris Tabel & Kartu Mobile Elegan
     var rowsHtml = '';
     for (var i = 0; i < filtered.length; i++) {
       var r = filtered[i];
@@ -7888,31 +8194,67 @@
       var stAktual = statusMap[idPlg] || String(r[18] || 'Aktif').trim();
 
       var checkedAttr = selectedPlgIds[idPlg] ? 'checked' : '';
+      var isSelectedClass = selectedPlgIds[idPlg] ? ' plg-row-selected' : '';
+      var statusBorderClass = stAktual === 'Aktif' ? 'plg-status-aktif'
+        : (stAktual === 'Isolir' ? 'plg-status-isolir' : 'plg-status-nonaktif');
       var badgeSt = stAktual === 'Aktif' ? 'tag-aktif'
         : (stAktual === 'Isolir' ? 'tag-danger' : 'tag-nonaktif');
-      var badgeKriteria = kriteria === 'Member VIP' ? '<span class="tag tag-VIP" style="margin-left:4px;">VIP</span>' : '';
+      var badgeKriteria = kriteria === 'Member VIP' ? '<span class="tag tag-VIP">VIP</span>' : '';
 
       var mapUrl = koordinat && koordinat !== '-'
         ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(koordinat)
         : '';
       var btnMaps = mapUrl
-        ? '<a href="' + mapUrl + '" target="_blank" class="btn btn-sm btn-map" style="text-decoration:none;"><i class="fa-solid fa-location-dot"></i> Maps</a>'
+        ? '<a href="' + mapUrl + '" target="_blank" class="btn btn-sm btn-map"><i class="fa-solid fa-location-dot"></i> Maps</a>'
         : '';
 
       var alamatLengkap = desa && desa !== '-' ? alamat + ' (Desa ' + desa + ')' : alamat;
+      var hargaLabel = pktInfo.harga ? ' • Rp ' + pktInfo.harga.toLocaleString('id-ID') : '';
 
       rowsHtml +=
-        '<tr>' +
-          '<td data-label="Pilih" style="text-align:center;"><input type="checkbox" class="chk-plg-item" value="' + idPlg + '" ' + checkedAttr + ' onchange="togglePilihSatuPlg(\'' + idPlg + '\', this.checked)" style="width:16px; height:16px; min-height:auto; cursor:pointer;"></td>' +
-          '<td data-label="Pelanggan & Kontak"><strong>' + nama + '</strong>' + badgeKriteria + '<br><small style="color:#64748b;">' + idPlg + ' • ' + hp + '</small></td>' +
-          '<td data-label="Jalur ODP & Port"><span class="tag tag-ODP">' + odp + '</span><br><small style="color:#475569;">Port: <b>' + port + '</b></small></td>' +
-          '<td data-label="ID Secret & Paket"><code>' + secret + '</code><br><small style="color:#15803d; font-weight:600;">' + pktInfo.nama + (pktInfo.harga ? ' (Rp ' + pktInfo.harga.toLocaleString('id-ID') + ')' : '') + '</small></td>' +
-          '<td data-label="Alamat & Desa"><span style="font-size:12px; color:#334155;">' + alamatLengkap + '</span></td>' +
-          '<td data-label="Status & OPM"><span class="tag ' + badgeSt + '">' + stAktual + '</span><br><small style="color:#64748b;">OPM: ' + opm + '</small></td>' +
-          '<td data-label="Aksi Cepat"><div style="display:flex; gap:6px; flex-wrap:wrap;">' +
-            '<button type="button" class="btn btn-sm btn-wa" onclick="bukaModalWaPelanggan(\'' + idPlg + '\')"><i class="fa-brands fa-whatsapp"></i> WA</button>' +
-            btnMaps +
-          '</div></td>' +
+        '<tr id="row-plg-' + idPlg + '" class="plg-item-row ' + statusBorderClass + isSelectedClass + '">' +
+          '<td class="plg-col-check">' +
+            '<input type="checkbox" class="chk-plg-item" value="' + idPlg + '" ' + checkedAttr + ' onchange="togglePilihSatuPlg(\'' + idPlg + '\', this.checked)">' +
+          '</td>' +
+          '<td class="plg-col-main">' +
+            '<div class="plg-card-top">' +
+              '<div class="plg-card-identity">' +
+                '<div class="plg-name-row">' +
+                  '<span class="plg-name-full">' + nama + '</span>' +
+                  badgeKriteria +
+                '</div>' +
+                '<div class="plg-sub-info">' +
+                  '<span>' + idPlg + '</span> &bull; <span><i class="fa-solid fa-phone" style="font-size:10px; opacity:0.7;"></i> ' + hp + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<span class="tag ' + badgeSt + ' plg-mobile-status">' + stAktual + '</span>' +
+            '</div>' +
+          '</td>' +
+          '<td data-label="Jalur ODP" class="plg-col-odp">' +
+            '<div class="plg-odp-wrap">' +
+              '<span class="tag tag-ODP">' + odp + '</span>' +
+              '<span class="plg-port-pill">Port <b>' + port + '</b></span>' +
+            '</div>' +
+          '</td>' +
+          '<td data-label="Secret & Paket" class="plg-col-secret">' +
+            '<div class="plg-secret-wrap">' +
+              '<code class="plg-secret-code">' + secret + '</code>' +
+              '<span class="plg-paket-text">' + pktInfo.nama + hargaLabel + '</span>' +
+            '</div>' +
+          '</td>' +
+          '<td data-label="Alamat" class="plg-col-alamat">' +
+            '<span class="plg-alamat-text">' + alamatLengkap + '</span>' +
+          '</td>' +
+          '<td data-label="Status & OPM" class="plg-col-status">' +
+            '<span class="tag ' + badgeSt + ' plg-desktop-status">' + stAktual + '</span>' +
+            '<span class="plg-opm-text">OPM: <strong>' + opm + '</strong></span>' +
+          '</td>' +
+          '<td class="plg-col-actions">' +
+            '<div class="plg-action-bar">' +
+              '<button type="button" class="btn btn-sm btn-wa" onclick="bukaModalWaPelanggan(\'' + idPlg + '\')"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>' +
+              btnMaps +
+            '</div>' +
+          '</td>' +
         '</tr>';
     }
 
@@ -7923,16 +8265,28 @@
   function togglePilihSatuPlg(idPlg, isChecked) {
     if (isChecked) selectedPlgIds[idPlg] = true;
     else delete selectedPlgIds[idPlg];
+
+    var rowEl = document.getElementById('row-plg-' + idPlg);
+    if (rowEl) {
+      if (isChecked) rowEl.classList.add('plg-row-selected');
+      else rowEl.classList.remove('plg-row-selected');
+    }
     updateCounterPilihanPlg();
   }
 
-  // Sesuai dengan View_Pelanggan.html: onclick="pilihSemuaPelanggan(true/false/this.checked)"
   function pilihSemuaPelanggan(selectAll) {
     var boxes = document.getElementsByClassName('chk-plg-item');
     for (var i = 0; i < boxes.length; i++) {
       boxes[i].checked = selectAll;
-      if (selectAll) selectedPlgIds[boxes[i].value] = true;
-      else delete selectedPlgIds[boxes[i].value];
+      var idVal = boxes[i].value;
+      if (selectAll) selectedPlgIds[idVal] = true;
+      else delete selectedPlgIds[idVal];
+
+      var rowEl = document.getElementById('row-plg-' + idVal);
+      if (rowEl) {
+        if (selectAll) rowEl.classList.add('plg-row-selected');
+        else rowEl.classList.remove('plg-row-selected');
+      }
     }
     var master = document.getElementById('chk-all-plg') || document.getElementById('chk-plg-all');
     if (master) master.checked = selectAll;
@@ -7949,7 +8303,7 @@
   }
 
   // ==========================================
-  // 1. TOMBOL SALIN NO. HP TERPILIH (onclick="salinNomorTerpilih()")
+  // 1. TOMBOL SALIN NO. HP TERPILIH
   // ==========================================
   function salinNomorTerpilih() {
     var ids = Object.keys(selectedPlgIds);
@@ -8012,7 +8366,7 @@
   }
 
   // ==========================================
-  // 2. TOMBOL LANJUT KE BROADCASTING (onclick="siapkanBroadcast()")
+  // 2. TOMBOL LANJUT KE BROADCASTING
   // ==========================================
   function siapkanBroadcast() {
     var ids = Object.keys(selectedPlgIds);
