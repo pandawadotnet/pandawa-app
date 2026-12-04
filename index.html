@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261205-011952";
+  var CURRENT_BUILD = "20261205-013002";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -270,8 +270,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-011952">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-011952">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-013002">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-013002">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2037,15 +2037,30 @@
     }
   }
 
-  /* MAPPING TOPOLOGI NOC STYLE */
+  /* ============================================================ */
+  /* MAPPING TOPOLOGI NOC STYLE (DESKTOP & MOBILE ELEGAN)         */
+  /* ============================================================ */
+  .map-canvas-card {
+    padding: 0 !important;
+    overflow: hidden;
+    margin-bottom: 14px;
+    border: 1px solid #cbd5e1;
+  }
+
+  .map-canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 520px;
+  }
+
   .map-floating-switcher {
     position: absolute;
     top: 12px;
     left: 12px;
     z-index: 500;
     background: #ffffff;
-    border-radius: 6px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
     display: flex;
     overflow: hidden;
   }
@@ -2070,10 +2085,11 @@
     bottom: 12px;
     left: 12px;
     z-index: 500;
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(4px);
     padding: 7px 12px;
     border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
@@ -2094,10 +2110,15 @@
     border-radius: 2px;
   }
 
+  .noc-panel-card {
+    padding: 14px 18px;
+    margin-bottom: 14px;
+  }
+
   .noc-legend-wrap {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
     gap: 16px;
     flex-wrap: wrap;
   }
@@ -2114,11 +2135,24 @@
     gap: 8px;
   }
 
+  .noc-legend-divider {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #f1f5f9;
+  }
+
   .noc-row-title {
     font-size: 12px;
     font-weight: 700;
     color: #334155;
-    min-width: 75px;
+    min-width: 115px;
+  }
+
+  .noc-chip-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
   }
 
   .noc-chip {
@@ -2171,13 +2205,20 @@
     border: 1px solid #e2e8f0;
     border-radius: 10px;
     padding: 10px 14px;
-    min-width: 190px;
-    text-align: right;
+    min-width: 240px;
+  }
+
+  .noc-live-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
   }
 
   .noc-live-counts {
     display: flex;
-    justify-content: flex-end;
+    flex-wrap: wrap;
     gap: 10px;
     font-size: 12px;
   }
@@ -2195,14 +2236,236 @@
     display: inline-block;
   }
 
+  /* DIREKTORI PETA */
+  .map-dir-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .map-dir-filters {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .map-dir-filters select,
+  .map-dir-filters input {
+    min-height: 38px;
+    padding: 6px 11px;
+    font-size: 13px;
+  }
+
+  .map-dir-search input {
+    padding-left: 34px;
+    width: 230px;
+  }
+
+  .map-dir-mobile-tipe,
+  .map-dir-mobile-st {
+    display: none;
+  }
+
+  .map-dir-detail-text {
+    font-size: 12px;
+    color: #475569;
+  }
+
+  .map-no-gps-pill {
+    font-size: 11px;
+    color: #94a3b8;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
   @media (max-width: 768px) {
+    .map-canvas-wrap {
+      height: 390px;
+    }
+
+    .map-floating-cable {
+      right: 12px;
+      bottom: 22px;
+      justify-content: space-between;
+      gap: 6px 10px;
+      padding: 6px 10px;
+      font-size: 10.5px;
+    }
+
+    .noc-legend-left {
+      min-width: 100%;
+    }
+
+    .noc-legend-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .noc-row-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #64748b;
+    }
+
+    .noc-chip-group {
+      gap: 6px;
+    }
+
+    .noc-chip {
+      padding: 5px 9px;
+      font-size: 11.5px;
+    }
+
     .noc-live-box {
       width: 100%;
-      text-align: left;
     }
 
     .noc-live-counts {
-      justify-content: flex-start;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .noc-live-counts span {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 11.5px;
+    }
+
+    .map-dir-header {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .map-dir-filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .map-dir-search {
+      grid-column: 1 / -1;
+    }
+
+    .map-dir-search input {
+      width: 100%;
+      font-size: 16px;
+    }
+
+    .map-dir-filters select {
+      font-size: 14px;
+    }
+
+    /* KARTU DIREKTORI PETA MOBILE */
+    .map-dir-table tbody tr.map-dir-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #0284c7;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04);
+    }
+
+    .map-dir-table tbody tr.map-dir-row.map-dir-green {
+      border-left-color: #16a34a;
+    }
+
+    .map-dir-table tbody tr.map-dir-row.map-dir-warn {
+      border-left-color: #f97316;
+    }
+
+    .map-dir-table tbody tr.map-dir-row.map-dir-red {
+      border-left-color: #dc2626;
+    }
+
+    .map-dir-table tbody tr.map-dir-row.map-dir-gray {
+      border-left-color: #94a3b8;
+    }
+
+    .map-dir-table tbody td.map-dir-col-no,
+    .map-dir-table tbody td.map-dir-col-tipe,
+    .map-dir-table tbody td.map-dir-col-status {
+      display: none !important;
+    }
+
+    .map-dir-table tbody td.map-dir-col-nama {
+      display: block !important;
+      padding: 0 0 7px 0 !important;
+      margin: 0 !important;
+      border-bottom: 1px solid #f1f5f9 !important;
+      text-align: left !important;
+    }
+
+    .map-dir-table tbody td.map-dir-col-nama::before {
+      display: none !important;
+    }
+
+    .map-dir-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .map-dir-title-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .map-dir-mobile-tipe,
+    .map-dir-mobile-st {
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .map-dir-name {
+      font-size: 14px;
+      color: #0f172a;
+      word-break: break-word;
+    }
+
+    .map-dir-table tbody td.map-dir-col-detail {
+      display: block !important;
+      padding: 2px 0 !important;
+      text-align: left !important;
+    }
+
+    .map-dir-table tbody td.map-dir-col-detail::before {
+      display: none !important;
+    }
+
+    .map-dir-table tbody td.map-dir-col-nav {
+      display: block !important;
+      border-top: 1px solid #f1f5f9 !important;
+      padding: 8px 0 0 0 !important;
+      margin-top: 2px !important;
+    }
+
+    .map-dir-table tbody td.map-dir-col-nav::before {
+      display: none !important;
+    }
+
+    .map-dir-col-nav .btn {
+      width: 100%;
+      min-height: 36px;
+      font-size: 12.5px;
+      border-radius: 8px;
     }
   }
 
@@ -2353,7 +2616,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-011952" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-013002" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -2398,7 +2661,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-011952" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-013002" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -4475,14 +4738,18 @@
       <span style="color:#64748b; font-size:13px;">Peta Infrastruktur FTTH (Server, ODC, ODP) & Sebaran Pelanggan Real-Time</span>
     </div>
     <div class="header-actions">
-      <button type="button" class="btn btn-primary" onclick="fokusSemuaTitikMap()"><i class="fa-solid fa-expand"></i> Fokus Semua Titik</button>
-      <button type="button" class="btn btn-outline" onclick="refreshMappingData()"><i class="fa-solid fa-arrows-rotate"></i> Refresh Peta</button>
+      <button type="button" class="btn btn-primary" onclick="fokusSemuaTitikMap()">
+        <i class="fa-solid fa-expand"></i> Fokus Semua Titik
+      </button>
+      <button type="button" class="btn btn-outline" onclick="refreshMappingData()">
+        <i class="fa-solid fa-arrows-rotate"></i> Refresh Peta
+      </button>
     </div>
   </div>
 
   <!-- 1. KANVAS PETA UTAMA -->
-  <div class="card" style="padding:0; overflow:hidden; margin-bottom:14px; border:1px solid #cbd5e1;">
-    <div style="position:relative; width:100%; height:520px;">
+  <div class="card map-canvas-card">
+    <div class="map-canvas-wrap">
       <!-- Floating Switch Map / Satellite -->
       <div class="map-floating-switcher">
         <button type="button" id="btn-mode-street" class="map-mode-btn active" onclick="setBasemapMode('street')">Map</button>
@@ -4501,63 +4768,70 @@
   </div>
 
   <!-- 2. BAR LEGENDA PERANGKAT, STATUS & LIVE COUNTER -->
-  <div class="card" style="padding:14px 18px; margin-bottom:14px;">
+  <div class="card noc-panel-card">
     <div class="noc-legend-wrap">
       <div class="noc-legend-left">
         <!-- BARIS PERANGKAT -->
         <div class="noc-legend-row">
-          <span class="noc-row-title">Perangkat:</span>
-          <label class="noc-chip active" id="chip-srv">
-            <input type="checkbox" id="chk-map-server" checked onchange="toggleChipMap(this, 'chip-srv')">
-            <span class="dot-icon" style="background:#0ea5e9; color:#ffffff;"><i class="fa-solid fa-server"></i></span> Server / Router
-          </label>
-          <label class="noc-chip active" id="chip-odc">
-            <input type="checkbox" id="chk-map-odc" checked onchange="toggleChipMap(this, 'chip-odc')">
-            <span class="dot-icon" style="background:#7e22ce; color:#ffffff;"><i class="fa-solid fa-box-archive"></i></span> ODC
-          </label>
-          <label class="noc-chip active" id="chip-odp">
-            <input type="checkbox" id="chk-map-odp" checked onchange="toggleChipMap(this, 'chip-odp')">
-            <span class="dot-icon" style="background:#2563eb; color:#ffffff;"><i class="fa-solid fa-tower-broadcast"></i></span> ODP
-          </label>
-          <label class="noc-chip active" id="chip-plg">
-            <input type="checkbox" id="chk-map-plg" checked onchange="toggleChipMap(this, 'chip-plg')">
-            <span class="dot-icon" style="background:#16a34a; color:#ffffff;"><i class="fa-solid fa-house"></i></span> Pelanggan
-          </label>
-          <label class="noc-chip active" id="chip-drop">
-            <input type="checkbox" id="chk-map-dropcore" checked onchange="toggleChipMap(this, 'chip-drop')">
-            <span class="dot-icon" style="background:#64748b; color:#ffffff;"><i class="fa-solid fa-route"></i></span> Garis Dropcore
-          </label>
+          <span class="noc-row-title">Perangkat & Jalur</span>
+          <div class="noc-chip-group">
+            <label class="noc-chip active" id="chip-srv">
+              <input type="checkbox" id="chk-map-server" checked onchange="toggleChipMap(this, 'chip-srv')">
+              <span class="dot-icon" style="background:#0ea5e9; color:#ffffff;"><i class="fa-solid fa-server"></i></span> Server / Router
+            </label>
+            <label class="noc-chip active" id="chip-odc">
+              <input type="checkbox" id="chk-map-odc" checked onchange="toggleChipMap(this, 'chip-odc')">
+              <span class="dot-icon" style="background:#7e22ce; color:#ffffff;"><i class="fa-solid fa-box-archive"></i></span> ODC
+            </label>
+            <label class="noc-chip active" id="chip-odp">
+              <input type="checkbox" id="chk-map-odp" checked onchange="toggleChipMap(this, 'chip-odp')">
+              <span class="dot-icon" style="background:#2563eb; color:#ffffff;"><i class="fa-solid fa-tower-broadcast"></i></span> ODP
+            </label>
+            <label class="noc-chip active" id="chip-plg">
+              <input type="checkbox" id="chk-map-plg" checked onchange="toggleChipMap(this, 'chip-plg')">
+              <span class="dot-icon" style="background:#16a34a; color:#ffffff;"><i class="fa-solid fa-house"></i></span> Pelanggan
+            </label>
+            <label class="noc-chip active" id="chip-drop">
+              <input type="checkbox" id="chk-map-dropcore" checked onchange="toggleChipMap(this, 'chip-drop')">
+              <span class="dot-icon" style="background:#64748b; color:#ffffff;"><i class="fa-solid fa-route"></i></span> Garis Dropcore
+            </label>
+          </div>
         </div>
 
         <!-- BARIS STATUS KONEKSI & BILLING PELANGGAN -->
-        <div class="noc-legend-row" style="margin-top:10px; padding-top:10px; border-top:1px solid #f1f5f9;">
-          <span class="noc-row-title">Status Klien:</span>
-          <label class="noc-chip active" id="chip-st-online">
-            <input type="checkbox" id="chk-st-online" checked onchange="toggleChipMap(this, 'chip-st-online')">
-            <span class="status-dot" style="background:#16a34a;"></span> Online
-          </label>
-          <label class="noc-chip active" id="chip-st-offline">
-            <input type="checkbox" id="chk-st-offline" checked onchange="toggleChipMap(this, 'chip-st-offline')">
-            <span class="status-dot" style="background:#f97316;"></span> Offline
-          </label>
-          <label class="noc-chip active" id="chip-st-isolir">
-            <input type="checkbox" id="chk-st-isolir" checked onchange="toggleChipMap(this, 'chip-st-isolir')">
-            <span class="status-dot" style="background:#dc2626;"></span> Isolir (H+1)
-          </label>
-          <label class="noc-chip active" id="chip-st-vip">
-            <input type="checkbox" id="chk-st-vip" checked onchange="toggleChipMap(this, 'chip-st-vip')">
-            <span class="status-dot" style="background:#eab308;"></span> Member VIP
-          </label>
-          <label class="noc-chip active" id="chip-st-nonaktif">
-            <input type="checkbox" id="chk-st-nonaktif" checked onchange="toggleChipMap(this, 'chip-st-nonaktif')">
-            <span class="status-dot" style="background:#64748b;"></span> Nonaktif
-          </label>
+        <div class="noc-legend-row noc-legend-divider">
+          <span class="noc-row-title">Filter Status Klien</span>
+          <div class="noc-chip-group">
+            <label class="noc-chip active" id="chip-st-online">
+              <input type="checkbox" id="chk-st-online" checked onchange="toggleChipMap(this, 'chip-st-online')">
+              <span class="status-dot" style="background:#16a34a;"></span> Online
+            </label>
+            <label class="noc-chip active" id="chip-st-offline">
+              <input type="checkbox" id="chk-st-offline" checked onchange="toggleChipMap(this, 'chip-st-offline')">
+              <span class="status-dot" style="background:#f97316;"></span> Offline
+            </label>
+            <label class="noc-chip active" id="chip-st-isolir">
+              <input type="checkbox" id="chk-st-isolir" checked onchange="toggleChipMap(this, 'chip-st-isolir')">
+              <span class="status-dot" style="background:#dc2626;"></span> Isolir (H+1)
+            </label>
+            <label class="noc-chip active" id="chip-st-vip">
+              <input type="checkbox" id="chk-st-vip" checked onchange="toggleChipMap(this, 'chip-st-vip')">
+              <span class="status-dot" style="background:#eab308;"></span> Member VIP
+            </label>
+            <label class="noc-chip active" id="chip-st-nonaktif">
+              <input type="checkbox" id="chk-st-nonaktif" checked onchange="toggleChipMap(this, 'chip-st-nonaktif')">
+              <span class="status-dot" style="background:#64748b;"></span> Nonaktif
+            </label>
+          </div>
         </div>
       </div>
 
       <!-- LIVE STATUS COUNTER DI KANAN -->
       <div class="noc-live-box">
-        <div style="font-weight:700; font-size:12px; color:#0f172a; margin-bottom:6px;">Live Status Pelanggan</div>
+        <div class="noc-live-header">
+          <span style="font-weight:700; font-size:12px; color:#0f172a;">Live Status Pelanggan</span>
+          <span style="font-size:11px; color:#64748b;" id="live-last-update">Update: Baru saja</span>
+        </div>
         <div class="noc-live-counts">
           <span title="Online (PPPoE Aktif)"><i style="background:#16a34a;"></i> Online: <b id="live-cnt-online">0</b></span>
           <span title="Offline (Terputus)"><i style="background:#f97316;"></i> Offline: <b id="live-cnt-offline">0</b></span>
@@ -4565,51 +4839,54 @@
           <span title="Member VIP"><i style="background:#eab308;"></i> VIP: <b id="live-cnt-vip">0</b></span>
           <span title="Nonaktif"><i style="background:#64748b;"></i> Nonaktif: <b id="live-cnt-nonaktif">0</b></span>
         </div>
-        <div style="font-size:11px; color:#64748b; margin-top:4px;" id="live-last-update">Terakhir update: Baru saja</div>
       </div>
     </div>
   </div>
 
   <!-- 3. TABEL DIREKTORI PERANGKAT & PELANGGAN TERPETAKAN -->
   <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+    <div class="map-dir-header">
       <div>
-        <strong style="font-size:15px;">Direktori Perangkat & Pelanggan Terpetakan</strong>
+        <strong style="font-size:15px; color:#0f172a;">Direktori Perangkat & Pelanggan</strong>
+        <span style="color:#0284c7; font-size:12px; font-weight:600; margin-left:6px;" id="info-jumlah-dir-map"></span>
       </div>
 
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <select id="map-table-tipe" onchange="renderTabelDirektoriMap()" style="min-height:36px; padding:6px 10px; font-size:13px;">
-          <option value="ALL">Semua Tipe (Infrastruktur & Klien)</option>
+      <div class="map-dir-filters">
+        <div class="plg-search-input-wrap map-dir-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="map-table-search" placeholder="Cari nama, ID, ODP, alamat..." oninput="renderTabelDirektoriMap()">
+        </div>
+        <select id="map-table-tipe" onchange="renderTabelDirektoriMap()">
+          <option value="ALL">Semua Tipe</option>
           <option value="Server">Server / Router</option>
           <option value="ODC">ODC</option>
           <option value="ODP">ODP</option>
           <option value="Pelanggan">Pelanggan</option>
         </select>
-        <select id="map-table-status" onchange="renderTabelDirektoriMap()" style="min-height:36px; padding:6px 10px; font-size:13px;">
+        <select id="map-table-status" onchange="renderTabelDirektoriMap()">
           <option value="ALL">Semua Status</option>
           <option value="ONLINE">Klien Online</option>
           <option value="OFFLINE">Klien Offline</option>
           <option value="ISOLIR">Klien Isolir</option>
           <option value="NONAKTIF">Klien Nonaktif</option>
         </select>
-        <input type="text" id="map-table-search" placeholder="Cari nama, ID, ODP, alamat..." oninput="renderTabelDirektoriMap()" style="min-height:36px; padding:6px 12px; font-size:13px; width:230px;">
       </div>
     </div>
 
     <div class="table-wrap">
-      <table>
+      <table class="map-dir-table">
         <thead>
           <tr>
-            <th style="width:50px;">No</th>
+            <th style="width:46px;">No</th>
             <th>Tipe</th>
             <th>Nama / ID</th>
             <th>Detail Tambahan & Jalur</th>
             <th>Status</th>
-            <th style="width:120px;">Navigasi Peta</th>
+            <th style="width:130px;">Navigasi Peta</th>
           </tr>
         </thead>
         <tbody id="tabel-direktori-map">
-          <tr><td colspan="6" style="text-align:center; color:#64748b; padding:20px;">Memuat direktori mapping...</td></tr>
+          <tr><td colspan="6" style="text-align:center; color:#64748b; padding:24px;">Memuat direktori mapping...</td></tr>
         </tbody>
       </table>
     </div>
@@ -10411,7 +10688,7 @@
         div.style.color = '#0f172a';
         div.innerHTML =
           '<label style="display:flex; align-items:center; gap:6px; cursor:pointer; margin:0; user-select:none;">' +
-          '<input type="checkbox" id="chk-sat-labels" checked onchange="toggleSatelliteLabels(this.checked)" style="cursor:pointer;">' +
+          '<input type="checkbox" id="chk-sat-labels" checked onchange="toggleSatelliteLabels(this.checked)" style="width:14px; height:14px; min-height:auto; cursor:pointer;">' +
           '<span>Label</span>' +
           '</label>';
         L.DomEvent.disableClickPropagation(div);
@@ -10790,7 +11067,7 @@
       var now = new Date();
       var elUpd = document.getElementById('live-last-update');
       if (elUpd) {
-        elUpd.innerText = 'Terakhir update: ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        elUpd.innerText = 'Update: ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
       }
 
       renderTabelDirektoriMap();
@@ -10828,8 +11105,11 @@
       return mTipe && mStatus && mKey;
     });
 
+    var infoDirEl = document.getElementById('info-jumlah-dir-map');
+    if (infoDirEl) infoDirEl.innerText = '(' + filtered.length + ' titik)';
+
     if (filtered.length === 0) {
-      tb.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:20px;">Tidak ada data perangkat atau pelanggan yang cocok.</td></tr>';
+      tb.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:24px;">Tidak ada data perangkat atau pelanggan yang cocok.</td></tr>';
       return;
     }
 
@@ -10849,18 +11129,30 @@
         : (isWarnStatus ? 'tag-VIP'
           : (isGreenStatus ? 'tag-aktif' : 'tag-nonaktif'));
 
+      var borderStatusClass = isRedStatus ? 'map-dir-red'
+        : (isWarnStatus ? 'map-dir-warn'
+          : (isGreenStatus ? 'map-dir-green' : 'map-dir-gray'));
+
       var btnFokus = item.hasCoord
         ? '<button type="button" class="btn btn-sm btn-map" onclick="terbangKeTitikMap(\'' + item.id + '\')"><i class="fa-solid fa-location-crosshairs"></i> Fokus Peta</button>'
-        : '<span style="font-size:11px; color:#94a3b8;">Belum ada GPS</span>';
+        : '<span class="map-no-gps-pill"><i class="fa-solid fa-location-dot" style="opacity:0.5;"></i> Belum ada GPS</span>';
 
       rowsHtml +=
-        '<tr>' +
-        '<td data-label="No">' + (i + 1) + '</td>' +
-        '<td data-label="Tipe"><span class="tag ' + tipeTag + '">' + item.tipe + '</span></td>' +
-        '<td data-label="Nama / ID"><strong>' + item.nama + '</strong></td>' +
-        '<td data-label="Detail"><span style="font-size:12px; color:#475569;">' + item.detail + '</span></td>' +
-        '<td data-label="Status"><span class="tag ' + stTag + '">' + item.status + '</span></td>' +
-        '<td data-label="Navigasi">' + btnFokus + '</td>' +
+        '<tr class="map-dir-row ' + borderStatusClass + '">' +
+          '<td data-label="No" class="map-dir-col-no">' + (i + 1) + '</td>' +
+          '<td data-label="Tipe" class="map-dir-col-tipe"><span class="tag ' + tipeTag + '">' + item.tipe + '</span></td>' +
+          '<td data-label="Nama / ID" class="map-dir-col-nama">' +
+            '<div class="map-dir-card-top">' +
+              '<div class="map-dir-title-wrap">' +
+                '<span class="tag ' + tipeTag + ' map-dir-mobile-tipe">' + item.tipe + '</span>' +
+                '<strong class="map-dir-name">' + item.nama + '</strong>' +
+              '</div>' +
+              '<span class="tag ' + stTag + ' map-dir-mobile-st">' + item.status + '</span>' +
+            '</div>' +
+          '</td>' +
+          '<td data-label="Detail" class="map-dir-col-detail"><span class="map-dir-detail-text">' + item.detail + '</span></td>' +
+          '<td data-label="Status" class="map-dir-col-status"><span class="tag ' + stTag + '">' + item.status + '</span></td>' +
+          '<td data-label="Navigasi" class="map-dir-col-nav">' + btnFokus + '</td>' +
         '</tr>';
     }
     tb.innerHTML = rowsHtml;
