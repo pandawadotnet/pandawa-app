@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261204-082318";
+  var CURRENT_BUILD = "20261204-090039";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -270,8 +270,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-082318">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-082318">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-090039">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-090039">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1649,7 +1649,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-082318" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-090039" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -1694,7 +1694,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-082318" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-090039" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -4387,6 +4387,7 @@
   window.listBilling = window.listBilling || [];
   window.listCashflow = window.listCashflow || [];
   window.listPiutang = window.listPiutang || [];
+  window.listTemplateBc = window.listTemplateBc || [];
 
   // ==========================================
   // CORE NAVIGATION, SIDEBAR & HELPER GLOBAL
@@ -4460,7 +4461,7 @@
       }
     } else if (sectionId === 'sec-psb') {
       if (typeof isiDropdownPsb === 'function') isiDropdownPsb();
-      if (typeof listPsb !== 'undefined' && Array.isArray(listPsb) && listPsb.length > 0) {
+      if (Array.isArray(window.listPsb) && window.listPsb.length > 0) {
         if (typeof renderTabelPsb === 'function') renderTabelPsb();
       } else if (typeof refreshPsb === 'function') {
         refreshPsb();
@@ -4596,7 +4597,13 @@
       function () { if (typeof refreshPaket === 'function') refreshPaket(); },
       function () { if (typeof refreshInfra === 'function') refreshInfra(); },
       function () { if (typeof refreshBilling === 'function') refreshBilling(); },
-      function () { if (typeof refreshSemuaKeuangan === 'function') refreshSemuaKeuangan(); }
+      function () { if (typeof refreshSemuaKeuangan === 'function') refreshSemuaKeuangan(); },
+      function () {
+        if (typeof refreshBroadcast === 'function') {
+          flagLazyLoaded.broadcast = true;
+          refreshBroadcast();
+        }
+      }
     ];
 
     antreanModul.forEach(function (tugas, urutan) {
@@ -8045,26 +8052,57 @@
 <!-- FILE: JS_Billing.html -->
 <!-- ============================================================ -->
 <script>
-  var listBilling = [];
+  var listBilling = window.listBilling || [];
   var isolirSyncRunning = false;
+
+  function getSafeListPsbBilling() {
+    if (typeof listPsb !== 'undefined' && Array.isArray(listPsb)) return listPsb;
+    if (Array.isArray(window.listPsb)) return window.listPsb;
+    return [];
+  }
+
+  function getSafeListPaketBilling() {
+    if (typeof listPaket !== 'undefined' && Array.isArray(listPaket)) return listPaket;
+    if (Array.isArray(window.listPaket)) return window.listPaket;
+    return [];
+  }
+
+  function getSafeListTemplateBcBilling() {
+    if (typeof listTemplateBc !== 'undefined' && Array.isArray(listTemplateBc)) return listTemplateBc;
+    if (Array.isArray(window.listTemplateBc)) return window.listTemplateBc;
+    return [];
+  }
 
   function refreshBilling() {
     google.script.run.withSuccessHandler(function (res) {
-      listBilling = res || [];
+      listBilling = Array.isArray(res) ? res : [];
+      window.listBilling = listBilling;
       cekDanJalankanIsolirOtomatis();
-      if (document.getElementById('sec-billing').classList.contains('active')) {
+      var secBill = document.getElementById('sec-billing');
+      if (secBill && secBill.classList.contains('active')) {
         muatHalamanBilling();
+      }
+      if (typeof renderDashboard === 'function') {
+        try { renderDashboard(); } catch (e) {}
       }
     }).getDataBilling();
   }
 
   function refreshSemuaBilling() {
-    refreshPsb();
-    refreshPaket();
+    if (typeof refreshPsb === 'function') refreshPsb();
+    if (typeof refreshPaket === 'function') refreshPaket();
+    if (typeof refreshBroadcast === 'function') {
+      flagLazyLoaded.broadcast = true;
+      refreshBroadcast();
+    }
     refreshBilling();
   }
 
   function muatHalamanBilling() {
+    if (getSafeListTemplateBcBilling().length === 0 && typeof refreshBroadcast === 'function' && !flagLazyLoaded.broadcast) {
+      flagLazyLoaded.broadcast = true;
+      refreshBroadcast();
+    }
     isiDropdownOdpBilling();
     renderTabelBilling();
   }
@@ -8074,8 +8112,9 @@
     if (!sel) return;
     var cur = sel.value;
     var odpMap = {};
-    for (var i = 0; i < listPsb.length; i++) {
-      if (listPsb[i][11] && listPsb[i][11] !== '-') odpMap[listPsb[i][11]] = true;
+    var daftarPsb = getSafeListPsbBilling();
+    for (var i = 0; i < daftarPsb.length; i++) {
+      if (daftarPsb[i][11] && daftarPsb[i][11] !== '-') odpMap[daftarPsb[i][11]] = true;
     }
     var keys = Object.keys(odpMap).sort();
     sel.innerHTML = '<option value="ALL">Semua ODP</option>';
@@ -8088,8 +8127,9 @@
   function cariHargaDariPaket(teksPaket) {
     if (!teksPaket) return 0;
     var teks = String(teksPaket);
-    for (var i = 0; i < listPaket.length; i++) {
-      var p = listPaket[i];
+    var daftarPaket = getSafeListPaketBilling();
+    for (var i = 0; i < daftarPaket.length; i++) {
+      var p = daftarPaket[i];
       var namaPkt = String(p[1] || '');
       var tipePkt = String(p[4] || '').trim().toLowerCase();
       if (namaPkt && teks.indexOf(namaPkt) !== -1) {
@@ -8209,15 +8249,11 @@
   }
 
   // ============================================================
-  // AMBIL & RANGKAI PESAN WA DARI TEMPLATE MENU BROADCASTING
+  // AMBIL & RANGKAI PESAN WA 100% DARI MENU BROADCASTING
   // ============================================================
   function ambilPesanDariBroadcastBilling(jenisAksi, r, tempoInfo, noInvoice, tglAutoIsolir) {
-    var sumberTpl = [];
-    if (typeof listTemplateBc !== 'undefined' && Array.isArray(listTemplateBc) && listTemplateBc.length > 0) {
-      sumberTpl = listTemplateBc;
-    } else if (typeof DEFAULT_PANDAWA_TPL !== 'undefined' && Array.isArray(DEFAULT_PANDAWA_TPL)) {
-      sumberTpl = DEFAULT_PANDAWA_TPL;
-    }
+    var sumberTpl = getSafeListTemplateBcBilling();
+    if (sumberTpl.length === 0) return '';
 
     var targetId = '';
     var keywords = [];
@@ -8233,7 +8269,8 @@
     }
 
     var teksTemplate = '';
-    // 1. Cari kecocokan persis berdasarkan ID Template resmi (TPL-04 / TPL-05 / TPL-06)
+
+    // 1. Cari berdasarkan ID Template resmi (TPL-04 / TPL-05 / TPL-06)
     for (var i = 0; i < sumberTpl.length; i++) {
       if (String(sumberTpl[i][0] || '').trim().toUpperCase() === targetId) {
         teksTemplate = String(sumberTpl[i][3] || '');
@@ -8241,17 +8278,32 @@
       }
     }
 
-    // 2. Fallback pencarian berdasarkan kategori Tagihan & kata kunci judul jika ID diganti
+    // 2. Fallback pencarian berdasarkan kategori Tagihan/Billing & kata kunci judul
     if (!teksTemplate) {
       for (var j = 0; j < sumberTpl.length; j++) {
         var kat = String(sumberTpl[j][1] || '').toLowerCase();
         var judul = String(sumberTpl[j][2] || '').toLowerCase();
-        if (kat === 'tagihan') {
+        if (kat.indexOf('tagihan') !== -1 || kat.indexOf('billing') !== -1 || kat.indexOf('isolir') !== -1) {
           var cocok = keywords.some(function (kw) { return judul.indexOf(kw) !== -1; });
           if (cocok) {
             teksTemplate = String(sumberTpl[j][3] || '');
             break;
           }
+        }
+      }
+    }
+
+    // 3. Pencarian luas berdasarkan judul/isi jika kategori atau ID template diubah user
+    if (!teksTemplate) {
+      for (var k = 0; k < sumberTpl.length; k++) {
+        var judulAll = String(sumberTpl[k][2] || '').toLowerCase();
+        var isiAll = String(sumberTpl[k][3] || '').toLowerCase();
+        var cocokAll = keywords.some(function (kw) {
+          return judulAll.indexOf(kw) !== -1 || isiAll.indexOf(kw) !== -1;
+        });
+        if (cocokAll) {
+          teksTemplate = String(sumberTpl[k][3] || '');
+          break;
         }
       }
     }
@@ -8263,24 +8315,70 @@
       .replace(/\{nama\}/gi, r.nama)
       .replace(/\{id\}/gi, r.id_psb)
       .replace(/\{secret\}/gi, r.id_secret)
+      .replace(/\{id_pelanggan\}/gi, r.id_secret)
       .replace(/\{no_hp\}/gi, r.no_hp || '-')
       .replace(/\{paket\}/gi, r.paket)
       .replace(/\{harga\}/gi, hargaStr)
       .replace(/\{nominal\}/gi, hargaStr)
+      .replace(/\{tagihan\}/gi, hargaStr)
+      .replace(/\{total_tagihan\}/gi, hargaStr)
       .replace(/\{odp\}/gi, r.odp)
       .replace(/\{alamat\}/gi, r.alamat || '-')
       .replace(/\{tempo\}/gi, tempoInfo || '-')
+      .replace(/\{jatuh_tempo\}/gi, tempoInfo || '-')
+      .replace(/\{tgl_jatuh_tempo\}/gi, tempoInfo || '-')
       .replace(/\{no_invoice\}/gi, noInvoice || '-')
+      .replace(/\{invoice\}/gi, noInvoice || '-')
       .replace(/\{tgl_isolir\}/gi, tglAutoIsolir || '-');
+  }
+
+  function kirimWaBillingDariBroadcast(jenisAksi, idPsb) {
+    var allData = getMergedBillingData();
+    var r = allData.find(function (x) { return String(x.id_psb) === String(idPsb); });
+    if (!r) return;
+
+    var waNum = (typeof cleanWA === 'function') ? cleanWA(r.no_hp) : String(r.no_hp || '').replace(/\D/g, '');
+    if (!waNum) {
+      alert('Nomor WhatsApp pelanggan ' + r.nama + ' belum diisi.');
+      return;
+    }
+
+    var sumberTpl = getSafeListTemplateBcBilling();
+    if (sumberTpl.length === 0) {
+      if (typeof refreshBroadcast === 'function') {
+        flagLazyLoaded.broadcast = true;
+        refreshBroadcast();
+      }
+      alert('Template pesan dari menu Broadcast sedang dimuat dari server. Silakan tunggu 2 detik lalu klik tombol WA kembali.');
+      return;
+    }
+
+    var isAnniv = r.tipe_billing === 'Anniversary Billing';
+    var tempoInfo = isAnniv ? formatTanggalBilling(r.tgl_anniversary) : ('Tanggal ' + r.tgl_fixed + ' setiap bulan');
+    var noInvoice = generateNomorInvoice();
+    var tglAutoIsolir = (jenisAksi === 'TAGIH')
+      ? hitungTanggalAutoIsolir(r.tipe_billing, r.tgl_fixed, r.tgl_anniversary)
+      : '-';
+
+    var pesanFinal = ambilPesanDariBroadcastBilling(jenisAksi, r, tempoInfo, noInvoice, tglAutoIsolir);
+    if (!pesanFinal) {
+      var kodeWajib = (jenisAksi === 'ISOLIR') ? 'TPL-05 (Isolir)' : (jenisAksi === 'LUNAS' ? 'TPL-06 (Lunas)' : 'TPL-04 (Tagihan)');
+      alert('Template ' + kodeWajib + ' tidak ditemukan di menu Broadcast. Silakan periksa daftar template di menu Broadcast terlebih dahulu.');
+      return;
+    }
+
+    window.open('https://wa.me/' + waNum + '?text=' + encodeURIComponent(pesanFinal), '_blank');
   }
 
   function getMergedBillingData() {
     var billMap = {};
-    for (var i = 0; i < listBilling.length; i++) {
-      billMap[String(listBilling[i][0])] = listBilling[i];
+    var daftarBill = Array.isArray(listBilling) ? listBilling : [];
+    for (var i = 0; i < daftarBill.length; i++) {
+      billMap[String(daftarBill[i][0])] = daftarBill[i];
     }
 
-    return listPsb.map(function (plg) {
+    var daftarPsb = getSafeListPsbBilling();
+    return daftarPsb.map(function (plg) {
       var idPlg = String(plg[0] || '');
       var kriteria = String(plg[1] || 'Pelanggan');
       var b = billMap[idPlg];
@@ -8340,7 +8438,8 @@
   }
 
   function cekDanJalankanIsolirOtomatis() {
-    if (isolirSyncRunning || listPsb.length === 0) return;
+    var daftarPsb = getSafeListPsbBilling();
+    if (isolirSyncRunning || daftarPsb.length === 0) return;
     var allData = getMergedBillingData();
     var perluUpdate = allData.filter(function (r) {
       return !r.is_gratis && r.status_bayar === 'Isolir' && (r.saved_status !== 'Isolir' || r.status_layanan !== 'Isolir');
@@ -8351,13 +8450,18 @@
       google.script.run
         .withSuccessHandler(function (res) {
           isolirSyncRunning = false;
-          if (res && res.billing) listBilling = res.billing;
+          if (res && res.billing) {
+            listBilling = res.billing;
+            window.listBilling = listBilling;
+          }
           if (res && res.psb) {
             listPsb = res.psb;
+            window.listPsb = listPsb;
             if (typeof renderTabelPsb === 'function') renderTabelPsb();
             if (typeof muatHalamanPelanggan === 'function') muatHalamanPelanggan();
           }
-          if (document.getElementById('sec-billing').classList.contains('active')) {
+          var secBill = document.getElementById('sec-billing');
+          if (secBill && secBill.classList.contains('active')) {
             renderTabelBilling();
           }
         })
@@ -8383,11 +8487,17 @@
     if (!tb) return;
 
     var allData = getMergedBillingData();
-    var fTipe = document.getElementById('bill-filter-tipe').value;
-    var fStatus = document.getElementById('bill-filter-status').value;
-    var fOdp = document.getElementById('bill-filter-odp').value;
-    var fSort = document.getElementById('bill-sort-jadwal') ? document.getElementById('bill-sort-jadwal').value : 'DEFAULT';
-    var key = (document.getElementById('bill-search').value || '').toLowerCase().trim();
+    var elTipe = document.getElementById('bill-filter-tipe');
+    var elStatus = document.getElementById('bill-filter-status');
+    var elOdp = document.getElementById('bill-filter-odp');
+    var elSort = document.getElementById('bill-sort-jadwal');
+    var elSearch = document.getElementById('bill-search');
+
+    var fTipe = elTipe ? elTipe.value : 'ALL';
+    var fStatus = elStatus ? elStatus.value : 'ALL';
+    var fOdp = elOdp ? elOdp.value : 'ALL';
+    var fSort = elSort ? elSort.value : 'DEFAULT';
+    var key = (elSearch ? elSearch.value : '').toLowerCase().trim();
 
     var totalOmzet = 0, totalLunas = 0, totalBelum = 0, countIsolir = 0, countFixed = 0, countAnniv = 0;
     for (var s = 0; s < allData.length; s++) {
@@ -8405,11 +8515,17 @@
       else countFixed++;
     }
 
-    document.getElementById('stat-bill-omzet').innerText = 'Rp ' + totalOmzet.toLocaleString('id-ID');
-    document.getElementById('stat-bill-lunas').innerText = 'Rp ' + totalLunas.toLocaleString('id-ID');
-    document.getElementById('stat-bill-belum').innerText = 'Rp ' + totalBelum.toLocaleString('id-ID');
-    document.getElementById('stat-bill-isolir').innerText = countIsolir + ' Klien';
-    document.getElementById('stat-bill-komposisi').innerText = countFixed + ' Fixed • ' + countAnniv + ' Anniv';
+    var elOmzet = document.getElementById('stat-bill-omzet');
+    var elLunas = document.getElementById('stat-bill-lunas');
+    var elBelum = document.getElementById('stat-bill-belum');
+    var elIsolir = document.getElementById('stat-bill-isolir');
+    var elKomp = document.getElementById('stat-bill-komposisi');
+
+    if (elOmzet) elOmzet.innerText = 'Rp ' + totalOmzet.toLocaleString('id-ID');
+    if (elLunas) elLunas.innerText = 'Rp ' + totalLunas.toLocaleString('id-ID');
+    if (elBelum) elBelum.innerText = 'Rp ' + totalBelum.toLocaleString('id-ID');
+    if (elIsolir) elIsolir.innerText = countIsolir + ' Klien';
+    if (elKomp) elKomp.innerText = countFixed + ' Fixed • ' + countAnniv + ' Anniv';
 
     var rows = allData.filter(function (r) {
       var mTipe = (fTipe === 'ALL') || (r.tipe_billing === fTipe);
@@ -8445,16 +8561,18 @@
       });
     }
 
-    document.getElementById('info-jumlah-billing').innerText = '(' + rows.length + ' tagihan)';
-    tb.innerHTML = '';
+    var infoBill = document.getElementById('info-jumlah-billing');
+    if (infoBill) infoBill.innerText = '(' + rows.length + ' tagihan)';
 
     if (rows.length === 0) {
       tb.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:24px;">Tidak ada data tagihan pelanggan yang cocok.</td></tr>';
       return;
     }
 
+    var htmlRows = '';
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i];
+      var idPsbEsc = String(r.id_psb || '').replace(/'/g, "\\'");
       var isAnniv = r.tipe_billing === 'Anniversary Billing';
       var isLunas = r.status_bayar === 'Lunas';
       var isIsolir = r.status_bayar === 'Isolir';
@@ -8495,43 +8613,22 @@
         }
       }
 
-      var waNum = (typeof cleanWA === 'function') ? cleanWA(r.no_hp) : String(r.no_hp || '').replace(/\D/g, '');
-      var tempoInfo = isAnniv ? formatTanggalBilling(r.tgl_anniversary) : ('Tanggal ' + r.tgl_fixed + ' setiap bulan');
-      var noInvoice = generateNomorInvoice();
-      var rawMsg = '';
       var btnWaHtml = '';
-
       if (!r.is_gratis && isLunas) {
-        // Ambil pesan Terima Kasih / Konfirmasi Pembayaran Lunas (TPL-06) dari Broadcasting
-        rawMsg = ambilPesanDariBroadcastBilling('LUNAS', r, tempoInfo, noInvoice, '-');
-        if (!rawMsg) {
-          rawMsg = 'Halo Bapak/Ibu *' + r.nama + '*,\n\nPembayaran tagihan internet Anda sebesar *Rp ' + r.nominal.toLocaleString('id-ID') + '* telah kami terima (Status: *LUNAS*). Terima kasih!';
-        }
-        btnWaHtml = '<a href="https://wa.me/' + waNum + '?text=' + encodeURIComponent(rawMsg) + '" target="_blank" class="btn btn-sm btn-wa"><i class="fa-brands fa-whatsapp"></i> Kirim WA</a>';
+        btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'LUNAS\', \'' + idPsbEsc + '\')" class="btn btn-sm btn-wa"><i class="fa-brands fa-whatsapp"></i> Kirim WA</button>';
       } else if (!r.is_gratis && (isIsolir || r.hari_telat >= 1)) {
-        // Ambil pesan Pemberitahuan Isolir Sementara (TPL-05) dari Broadcasting
-        rawMsg = ambilPesanDariBroadcastBilling('ISOLIR', r, tempoInfo, noInvoice, '-');
-        if (!rawMsg) {
-          rawMsg = 'Yth. Bapak/Ibu *' + r.nama + '*,\n\nLayanan internet Anda (*' + r.id_secret + '*) saat ini berstatus *ISOLIR SEMENTARA* karena tagihan sebesar *Rp ' + r.nominal.toLocaleString('id-ID') + '* telah melewati jatuh tempo.';
-        }
-        btnWaHtml = '<a href="https://wa.me/' + waNum + '?text=' + encodeURIComponent(rawMsg) + '" target="_blank" class="btn btn-sm btn-danger"><i class="fa-brands fa-whatsapp"></i> WA Isolir</a>';
+        btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'ISOLIR\', \'' + idPsbEsc + '\')" class="btn btn-sm btn-danger"><i class="fa-brands fa-whatsapp"></i> WA Isolir</button>';
       } else if (!r.is_gratis && (r.hari_telat === -1 || r.hari_telat === 0)) {
-        // Ambil pesan Pengingat Tagihan Layanan Bulanan (TPL-04) dari Broadcasting
-        var tglAutoIsolir = hitungTanggalAutoIsolir(r.tipe_billing, r.tgl_fixed, r.tgl_anniversary);
-        rawMsg = ambilPesanDariBroadcastBilling('TAGIH', r, tempoInfo, noInvoice, tglAutoIsolir);
-        if (!rawMsg) {
-          rawMsg = 'Halo Bapak/Ibu *' + r.nama + '*,\n\nPengingat tagihan layanan internet Anda sebesar *Rp ' + r.nominal.toLocaleString('id-ID') + '* jatuh tempo pada *' + tempoInfo + '*.';
-        }
-        btnWaHtml = '<a href="https://wa.me/' + waNum + '?text=' + encodeURIComponent(rawMsg) + '" target="_blank" class="btn btn-sm btn-map"><i class="fa-brands fa-whatsapp"></i> Tagih WA</a>';
+        btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'TAGIH\', \'' + idPsbEsc + '\')" class="btn btn-sm btn-map"><i class="fa-brands fa-whatsapp"></i> Tagih WA</button>';
       }
 
       var btnLunasCepat = (!r.is_gratis && !isLunas)
-        ? '<button type="button" onclick="tandaiLunasCepat(\'' + r.id_psb + '\')" class="btn btn-sm btn-wa" title="Tandai Lunas & Catat ke Keuangan"><i class="fa-solid fa-check"></i> Lunas</button>'
+        ? '<button type="button" onclick="tandaiLunasCepat(\'' + idPsbEsc + '\')" class="btn btn-sm btn-wa" title="Tandai Lunas & Catat ke Keuangan"><i class="fa-solid fa-check"></i> Lunas</button>'
         : '';
 
       var rowHighlight = isIsolir ? ' style="background:#fff5f5;"' : '';
 
-      tb.innerHTML +=
+      htmlRows +=
         '<tr' + rowHighlight + '>' +
         '<td data-label="Pelanggan" class="cell-plg-header">' +
         '<div class="plg-name-full">' + r.nama + '</div>' +
@@ -8544,10 +8641,11 @@
         '<td data-label="Aksi"><div class="action-group">' +
         btnLunasCepat +
         btnWaHtml +
-        '<button type="button" onclick="bukaEditBilling(\'' + r.id_psb + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-sliders"></i> Atur Tagihan</button>' +
+        '<button type="button" onclick="bukaEditBilling(\'' + idPsbEsc + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-sliders"></i> Atur Tagihan</button>' +
         '</div></td>' +
         '</tr>';
     }
+    tb.innerHTML = htmlRows;
   }
 
   function aturInputTipeBilling() {
@@ -8606,19 +8704,23 @@
     google.script.run
       .withSuccessHandler(function (res) {
         btn.disabled = false; btn.innerHTML = asli;
-        listBilling = res.billing || [];
+        listBilling = Array.isArray(res.billing) ? res.billing : [];
+        window.listBilling = listBilling;
         if (res.psb) {
           listPsb = res.psb;
+          window.listPsb = listPsb;
           if (typeof renderTabelPsb === 'function') renderTabelPsb();
         }
         if (res.cashflow && typeof listCashflow !== 'undefined') {
           listCashflow = res.cashflow;
+          window.listCashflow = listCashflow;
           if (typeof updateStatistikKeuangan === 'function') updateStatistikKeuangan();
           if (typeof renderTabelCashflow === 'function') renderTabelCashflow();
         }
         tutupFormBilling();
         renderTabelBilling();
         if (typeof muatHalamanPelanggan === 'function') muatHalamanPelanggan();
+        if (typeof renderDashboard === 'function') renderDashboard();
       })
       .withFailureHandler(function (err) {
         btn.disabled = false; btn.innerHTML = asli;
@@ -8657,18 +8759,22 @@
 
     google.script.run
       .withSuccessHandler(function (res) {
-        listBilling = res.billing || [];
+        listBilling = Array.isArray(res.billing) ? res.billing : [];
+        window.listBilling = listBilling;
         if (res.psb) {
           listPsb = res.psb;
+          window.listPsb = listPsb;
           if (typeof renderTabelPsb === 'function') renderTabelPsb();
         }
         if (res.cashflow && typeof listCashflow !== 'undefined') {
           listCashflow = res.cashflow;
+          window.listCashflow = listCashflow;
           if (typeof updateStatistikKeuangan === 'function') updateStatistikKeuangan();
           if (typeof renderTabelCashflow === 'function') renderTabelCashflow();
         }
         renderTabelBilling();
         if (typeof muatHalamanPelanggan === 'function') muatHalamanPelanggan();
+        if (typeof renderDashboard === 'function') renderDashboard();
       })
       .withFailureHandler(function (err) {
         alert('Gagal memproses pelunasan / buka isolir MikroTik:\n' + err.message);
