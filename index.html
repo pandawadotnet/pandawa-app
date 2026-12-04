@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261204-073649";
+  var CURRENT_BUILD = "20261204-075624";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -57,7 +57,6 @@
   var dashRefreshTimer = null;
   var toastTimer = null;
 
-  // Notifikasi Toast Melayang
   window.pwToast = function(pesan, tipe) {
     if (!document.body) return;
     var box = document.getElementById("pw-toast-box");
@@ -81,7 +80,6 @@
     }, 3000);
   };
 
-  // Bersihkan seluruh cache lokal saat ada perubahan data
   function bersihkanCacheLokal() {
     try {
       var keysToRemove = [];
@@ -97,7 +95,6 @@
     } catch (e) {}
   }
 
-  // Perbarui tampilan angka & grafik Dashboard otomatis
   function jadwalkanRefreshDashboard() {
     clearTimeout(dashRefreshTimer);
     dashRefreshTimer = setTimeout(function() {
@@ -109,7 +106,6 @@
     }, 60);
   }
 
-  // Mesin indikator garis loading (hanya untuk proses aktif, bukan background cache)
   function setGlobalLoading(delta) {
     activeReqCount = Math.max(0, activeReqCount + delta);
     var bar = document.getElementById("pw-top-loader");
@@ -126,7 +122,6 @@
       bar.style.opacity = "1";
       bar.style.width = activeReqCount === 1 ? "70%" : "88%";
 
-      // Failsafe: otomatis sembunyikan setelah 5 detik agar tidak pernah terasa macet
       failsafeTimer = setTimeout(function() {
         activeReqCount = 0;
         bar.style.width = "100%";
@@ -134,7 +129,7 @@
           bar.style.opacity = "0";
           bar.style.width = "0%";
         }, 200);
-      }, 5000);
+      }, 26000);
     } else {
       clearTimeout(failsafeTimer);
       bar.style.width = "100%";
@@ -147,20 +142,25 @@
     }
   }
 
-  // Kirim request ke GAS dengan fitur Auto-Retry otomatis
   function fetchDenganRetry(fnName, args, sisaPercobaan) {
+    var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timeoutId = controller ? setTimeout(function() { controller.abort(); }, 25000) : null;
+
     return fetch(GAS_ENDPOINT, {
       method: "POST",
       credentials: "omit",
       cache: "no-store",
+      signal: controller ? controller.signal : undefined,
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ fn: fnName, args: args })
     })
     .then(function(r) {
+      if (timeoutId) clearTimeout(timeoutId);
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     })
     .catch(function(err) {
+      if (timeoutId) clearTimeout(timeoutId);
       if (sisaPercobaan > 0) {
         if (!/^get/i.test(fnName)) {
           window.pwToast("Sinyal tidak stabil, mencoba kirim ulang...", "warn");
@@ -175,7 +175,6 @@
     });
   }
 
-  // Cek otomatis ke version.json tanpa cache browser
   fetch("./version.json?t=" + Date.now(), { cache: "no-store" })
     .then(function(r) { return r.ok ? r.json() : null; })
     .then(function(data) {
@@ -204,7 +203,6 @@
           var cacheKey = CACHE_PREFIX + fnName;
           var servedFromCache = false;
 
-          // 1. Tampilkan cache lokal seketika jika tersedia
           if (isCacheableRead && typeof state.onSuccess === "function") {
             try {
               var rawCached = localStorage.getItem(cacheKey);
@@ -221,7 +219,6 @@
             } catch (e) {}
           }
 
-          // 2. Hanya nyalakan garis biru jika belum ada cache atau sedang melakukan aksi simpan/ubah/hapus
           var tampilkanBar = !servedFromCache;
           if (tampilkanBar) setGlobalLoading(1);
 
@@ -273,8 +270,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-073649">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-073649">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-075624">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-075624">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1652,7 +1649,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-073649" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-075624" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -1697,7 +1694,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-073649" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261204-075624" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -5062,8 +5059,6 @@
 
     muatHalamanDashboard();
 
-    // Pantau setiap 1,2 detik selama 25 detik pertama: begitu listPsb, listBilling,
-    // listCashflow, listPiutang, atau listInfra terisi, langsung render ulang Dashboard!
     var cekKe = 0;
     var timerSync = setInterval(function () {
       cekKe++;
