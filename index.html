@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261205-104915";
+  var CURRENT_BUILD = "20261205-211842";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -270,8 +270,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-104915">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-104915">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-211842">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-211842">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2925,6 +2925,200 @@
       display: none !important;
     }
   }
+
+  /* ============================================================ */
+  /* MODUL DATA PSB: DESKTOP & MOBILE CARD ELEGAN (TANPA TOMBOL WA)*/
+  /* ============================================================ */
+  .psb-toolbar-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .psb-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 1;
+    justify-content: flex-end;
+    min-width: 280px;
+  }
+
+  .psb-search-wrap {
+    flex: 1;
+    min-width: 210px;
+    max-width: 310px;
+  }
+
+  .psb-filter-bar select {
+    width: auto;
+    min-width: 145px;
+    min-height: 38px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  .psb-name-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .psb-name-title {
+    font-size: 13.5px;
+    color: #0f172a;
+    line-height: 1.35;
+  }
+
+  .psb-sub-meta {
+    font-size: 11.5px;
+    color: #64748b;
+    margin-top: 3px;
+  }
+
+  .psb-mobile-status {
+    display: none;
+  }
+
+  .psb-secret-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .psb-alamat-box {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+    color: #334155;
+    line-height: 1.4;
+  }
+
+  .psb-patokan {
+    color: #0284c7;
+    font-style: italic;
+  }
+
+  .psb-wilayah {
+    color: #475569;
+  }
+
+  .psb-teknis-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    color: #334155;
+  }
+
+  .psb-opm-row {
+    color: #475569;
+  }
+
+  .psb-action-bar {
+    display: flex;
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+
+  @media (max-width: 768px) {
+    .psb-toolbar-top {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .psb-filter-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .psb-search-wrap {
+      grid-column: 1 / -1;
+      max-width: 100%;
+      width: 100%;
+    }
+
+    .psb-filter-bar select {
+      width: 100%;
+      font-size: 14px;
+    }
+
+    .psb-table tbody tr.psb-item-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #16a34a;
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .psb-table tbody tr.psb-item-row.psb-row-isolir {
+      border-left-color: #dc2626;
+    }
+
+    .psb-table tbody tr.psb-item-row.psb-row-nonaktif {
+      border-left-color: #94a3b8;
+    }
+
+    .psb-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .psb-mobile-status {
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .psb-desktop-status {
+      display: none !important;
+    }
+
+    .psb-secret-box {
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .psb-alamat-box {
+      text-align: right;
+      max-width: 72%;
+    }
+
+    .psb-teknis-box {
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    .psb-action-bar {
+      display: flex;
+      width: 100%;
+      gap: 6px;
+    }
+
+    .psb-action-bar .btn {
+      flex: 1;
+      min-height: 36px;
+      font-size: 12.5px;
+      border-radius: 8px;
+    }
+  }
 </style>
 </head>
 
@@ -2936,7 +3130,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-104915" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-211842" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -2981,7 +3175,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-104915" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-211842" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -4202,7 +4396,8 @@
   <div class="header-bar">
     <div>
       <h2>Data PSB & Pelanggan</h2>
-      <span style="color:#64748b; font-size:13px;">Kriteria: Pelanggan, Member VIP, & Freedom</span>
+      <span style="color:#64748b; font-size:13px;">Manajemen Pemasangan Baru (Kriteria: Pelanggan, Member VIP, &
+        Freedom)</span>
     </div>
     <div class="header-actions">
       <div class="excel-dropdown">
@@ -4422,17 +4617,17 @@
 
   <!-- TABEL DATA PSB -->
   <div class="card">
-    <div
-      style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+    <div class="psb-toolbar-top">
       <div>
         <strong style="font-size:15px;">Database Klien Terpasang</strong>
-        <span style="color:#64748b; font-size:12px; margin-left:6px;" id="info-jumlah-psb">(Memuat...)</span>
+        <span class="bill-komposisi-pill" style="margin-left:8px;" id="info-jumlah-psb">Memuat...</span>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; width:100%; max-width:560px;">
-        <input type="text" id="psb-search" oninput="renderTabelPsb()" placeholder="Cari Nama atau ID Secret..."
-          style="flex:2; min-width:180px; min-height:36px; padding:6px 10px; font-size:13px;">
-        <select id="filter-kriteria" onchange="renderTabelPsb()"
-          style="flex:1; min-width:135px; min-height:36px; padding:6px 10px; font-size:13px;">
+      <div class="psb-filter-bar">
+        <div class="plg-search-input-wrap psb-search-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="psb-search" oninput="renderTabelPsb()" placeholder="Cari Nama atau ID Secret...">
+        </div>
+        <select id="filter-kriteria" onchange="renderTabelPsb()">
           <option value="ALL">Semua Kriteria</option>
           <option value="Pelanggan">Pelanggan</option>
           <option value="Member VIP">Member VIP</option>
@@ -4444,7 +4639,7 @@
     </div>
 
     <div class="table-wrap">
-      <table>
+      <table class="psb-table">
         <thead>
           <tr>
             <th>Klien & Kriteria</th>
@@ -8867,12 +9062,14 @@
       var matchKriteria = (f === 'ALL' || kriteriaRow === f || String(r[1]) === f);
       var namaStr = String(r[3] || '').toLowerCase();
       var secretStr = String(r[2] || '').toLowerCase();
-      var matchKey = !key || namaStr.indexOf(key) !== -1 || secretStr.indexOf(key) !== -1;
+      var desaStr = String(r[7] || '').toLowerCase();
+      var odpStr = String(r[11] || '').toLowerCase();
+      var matchKey = !key || namaStr.indexOf(key) !== -1 || secretStr.indexOf(key) !== -1 || desaStr.indexOf(key) !== -1 || odpStr.indexOf(key) !== -1;
       return matchKriteria && matchKey;
     });
 
     var infoEl = document.getElementById('info-jumlah-psb');
-    if (infoEl) infoEl.innerText = '(' + rows.length + ' klien)';
+    if (infoEl) infoEl.innerText = rows.length + ' klien';
 
     if (rows.length === 0) {
       tb.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:24px;">Tidak ada data klien yang cocok dengan pencarian/filter.</td></tr>';
@@ -8886,15 +9083,13 @@
       var namaUpper = String(r[3] || '').toUpperCase();
       var kriteria = (r[1] === 'Rumahan / Personal' || !r[1]) ? 'Pelanggan' : String(r[1]);
       var badgeCls = kriteria === 'Member VIP' ? 'tag-VIP' : (kriteria === 'Freedom' ? 'tag-Freedom' : 'tag-Pelanggan');
+
+      var statusLay = String(r[18] || 'Aktif').trim();
+      var stBadgeCls = statusLay === 'Isolir' ? 'tag-danger' : (statusLay === 'Nonaktif' ? 'tag-nonaktif' : 'tag-aktif');
+      var rowStatusCls = statusLay === 'Isolir' ? 'psb-row-isolir' : (statusLay === 'Nonaktif' ? 'psb-row-nonaktif' : 'psb-row-aktif');
+
       var mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(String(r[9] || ''));
-      var waNum = (typeof cleanWA === 'function') ? cleanWA(r[4]) : String(r[4] || '').replace(/\D/g, '');
       var tglPasangStr = String(r[13] || '').split('T')[0];
-      var waMsg = encodeURIComponent(
-        'Halo Bapak/Ibu ' + namaUpper + ',\n' +
-        'Layanan internet *Pandawa Network Solution* Anda (*' + r[10] + '*) telah terpasang pada tanggal ' + tglPasangStr + '.\n' +
-        'ID Secret: *' + r[2] + '*\n\n' +
-        'Terima kasih telah mempercayakan koneksi Anda kepada kami!'
-      );
 
       var fotoUrl = String(r[14] || '');
       var btnFoto = (fotoUrl && fotoUrl !== '-' && fotoUrl.indexOf('http') === 0)
@@ -8902,16 +9097,45 @@
         : '';
 
       htmlRows +=
-        '<tr>' +
-        '<td data-label="Klien"><div style="display:flex; justify-content:space-between; align-items:center; gap:6px;"><strong>' + namaUpper + '</strong><span class="tag ' + badgeCls + '">' + kriteria + '</span></div><span style="color:#64748b; font-size:12px;">' + r[4] + ' • ' + r[0] + '</span></td>' +
-        '<td data-label="Secret & Paket"><code style="color:#0284c7; font-weight:600;">' + r[2] + '</code><br><span style="font-size:12px;">' + r[10] + '</span></td>' +
-        '<td data-label="Alamat"><span style="font-size:12px;">' + r[5] + '<br><i style="color:#0284c7;">Patokan: ' + r[6] + '</i><br>Desa/Kel: <b>' + r[7] + '</b>, Kec: <b>' + r[8] + '</b></span></td>' +
-        '<td data-label="ODP & Port"><span style="font-size:12px;"><strong>' + r[11] + '</strong><br>Port: <span class="tag tag-ODP">Port ' + r[12] + '</span></span></td>' +
-        '<td data-label="Tgl & Teknis"><span style="font-size:12px;">Pasang: <strong>' + tglPasangStr + '</strong><br>OPM: ' + r[15] + ' | Status: <b>' + r[18] + '</b></span></td>' +
-        '<td data-label="Aksi"><div class="action-group">' +
+        '<tr class="psb-item-row ' + rowStatusCls + '">' +
+        '<td class="psb-col-klien" data-label="Klien">' +
+        '<div class="psb-card-top">' +
+        '<div class="psb-name-group">' +
+        '<strong class="psb-name-title">' + namaUpper + '</strong>' +
+        '<span class="tag ' + badgeCls + '">' + kriteria + '</span>' +
+        '</div>' +
+        '<span class="tag ' + stBadgeCls + ' psb-mobile-status">' + statusLay + '</span>' +
+        '</div>' +
+        '<div class="psb-sub-meta"><i class="fa-solid fa-phone" style="font-size:10px;"></i> ' + (r[4] || '-') + ' &bull; <span style="font-family:monospace;">' + r[0] + '</span></div>' +
+        '</td>' +
+        '<td class="psb-col-secret" data-label="Secret & Paket">' +
+        '<div class="psb-secret-box">' +
+        '<code class="plg-secret-code">' + r[2] + '</code>' +
+        '<span class="plg-paket-text">' + r[10] + '</span>' +
+        '</div>' +
+        '</td>' +
+        '<td class="psb-col-alamat" data-label="Alamat">' +
+        '<div class="psb-alamat-box">' +
+        '<span>' + r[5] + '</span>' +
+        '<span class="psb-patokan"><i class="fa-solid fa-map-pin"></i> Patokan: ' + r[6] + '</span>' +
+        '<span class="psb-wilayah">Desa/Kel: <b>' + r[7] + '</b>, Kec: <b>' + r[8] + '</b></span>' +
+        '</div>' +
+        '</td>' +
+        '<td class="psb-col-odp" data-label="ODP & Port">' +
+        '<div class="plg-odp-wrap">' +
+        '<strong>' + r[11] + '</strong>' +
+        '<span class="tag tag-ODP">Port ' + r[12] + '</span>' +
+        '</div>' +
+        '</td>' +
+        '<td class="psb-col-teknis" data-label="Tgl & Teknis">' +
+        '<div class="psb-teknis-box">' +
+        '<span>Pasang: <strong>' + tglPasangStr + '</strong></span>' +
+        '<span class="psb-opm-row">OPM: <b>' + (r[15] || '-') + '</b> <span class="psb-desktop-status">&bull; <span class="tag ' + stBadgeCls + '">' + statusLay + '</span></span></span>' +
+        '</div>' +
+        '</td>' +
+        '<td class="psb-col-actions" data-label="Aksi"><div class="action-group psb-action-bar">' +
         '<a href="' + mapUrl + '" target="_blank" class="btn btn-sm btn-map"><i class="fa-solid fa-location-dot"></i> Maps</a>' +
         btnFoto +
-        '<a href="https://wa.me/' + waNum + '?text=' + waMsg + '" target="_blank" class="btn btn-sm btn-wa"><i class="fa-brands fa-whatsapp"></i> WA</a>' +
         '<button type="button" onclick="mulaiEditPsb(\'' + idPsbEsc + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
         '<button type="button" onclick="hapusPsb(\'' + idPsbEsc + '\')" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Hapus</button>' +
         '</div></td>' +
@@ -9194,10 +9418,6 @@
       elNama.addEventListener('input', function () {
         this.value = this.value.toUpperCase();
       });
-    }
-    var elSearch = document.getElementById('psb-search');
-    if (elSearch) {
-      elSearch.addEventListener('input', renderTabelPsb);
     }
   });
 </script>
