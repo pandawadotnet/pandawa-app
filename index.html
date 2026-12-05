@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261205-020332";
+  var CURRENT_BUILD = "20261205-104915";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -270,8 +270,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-020332">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-020332">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-104915">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-104915">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2816,6 +2816,115 @@
     padding: 0 6px;
     color: #64748b;
   }
+
+  /* ============================================================ */
+  /* MODUL HOTSPOT & VOUCHER: MOBILE CARD & SUB-TAB ELEGAN        */
+  /* ============================================================ */
+  .hs-tabs-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .hs-filter-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .hs-filter-inputs {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 10px;
+    flex: 1;
+    min-width: 280px;
+  }
+
+  .hs-filter-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .hs-mobile-st {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .hs-top-actions {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .hs-top-actions .btn-primary {
+      grid-column: 1 / -1;
+    }
+
+    .hs-tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .hs-tabs-bar .hs-tab-btn {
+      width: 100%;
+      min-height: 38px;
+      font-size: 12.5px;
+    }
+
+    .hs-filter-inputs {
+      grid-template-columns: 1fr;
+      width: 100%;
+    }
+
+    .hs-filter-actions {
+      width: 100%;
+    }
+
+    .hs-filter-actions .btn {
+      flex: 1;
+    }
+
+    .hs-table tbody tr.hs-item-row {
+      border-left: 4px solid #0284c7;
+      border-radius: 12px;
+      padding: 13px 14px;
+    }
+
+    .hs-table tbody tr.hs-item-row.hs-row-online {
+      border-left-color: #16a34a;
+    }
+
+    .hs-table tbody tr.hs-item-row.hs-row-expired {
+      border-left-color: #dc2626;
+    }
+
+    .hs-table tbody tr.hs-item-row.hs-row-used {
+      border-left-color: #f59e0b;
+    }
+
+    .hs-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hs-mobile-st {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .hs-desktop-st {
+      display: none !important;
+    }
+  }
 </style>
 </head>
 
@@ -2827,7 +2936,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-020332" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-104915" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -2872,7 +2981,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-020332" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-104915" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -3374,10 +3483,10 @@
     <div class="header-bar">
         <div>
             <h2>Manajemen Hotspot & Voucher</h2>
-            <span style="color:#64748b; font-size:13px;">Generator Voucher, User Profile & Monitoring Live
+            <span style="color:#64748b; font-size:13px;">Generator Voucher, User Profile Mikhmon-Style & Monitoring Live
                 RB1100AHX4</span>
         </div>
-        <div class="header-actions" style="display:flex; gap:8px; flex-wrap:wrap;">
+        <div class="header-actions hs-top-actions">
             <button type="button" class="btn btn-outline" onclick="refreshHotspot()"><i
                     class="fa-solid fa-arrows-rotate"></i> Sync MikroTik</button>
             <button type="button" class="btn btn-warning" onclick="bukaModalCetakBatch()"><i
@@ -3388,23 +3497,22 @@
     </div>
 
     <!-- KARTU STATISTIK LIVE HOTSPOT -->
-    <div
-        style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:16px;">
-        <div class="card" style="padding:14px; border-left:4px solid #16a34a; margin:0;">
-            <div style="font-size:12px; color:#64748b;">User Active (Online)</div>
-            <div style="font-size:22px; font-weight:700; color:#16a34a;" id="stat-hs-active">0</div>
+    <div class="stats-grid hs-stats-grid">
+        <div class="stat-card" style="border-left:4px solid #16a34a;">
+            <span class="stat-label">User Active (Online)</span>
+            <div class="stat-value" style="color:#16a34a;" id="stat-hs-active">0</div>
         </div>
-        <div class="card" style="padding:14px; border-left:4px solid #0284c7; margin:0;">
-            <div style="font-size:12px; color:#64748b;">Total Voucher Tercatat</div>
-            <div style="font-size:22px; font-weight:700; color:#0284c7;" id="stat-hs-voucher">0</div>
+        <div class="stat-card" style="border-left:4px solid #0284c7;">
+            <span class="stat-label">Total Voucher Tercatat</span>
+            <div class="stat-value" style="color:#0284c7;" id="stat-hs-voucher">0</div>
         </div>
-        <div class="card" style="padding:14px; border-left:4px solid #f59e0b; margin:0;">
-            <div style="font-size:12px; color:#64748b;">Perangkat di Hosts</div>
-            <div style="font-size:22px; font-weight:700; color:#f59e0b;" id="stat-hs-hosts">0</div>
+        <div class="stat-card" style="border-left:4px solid #f59e0b;">
+            <span class="stat-label">Perangkat di Hosts</span>
+            <div class="stat-value" style="color:#f59e0b;" id="stat-hs-hosts">0</div>
         </div>
-        <div class="card" style="padding:14px; border-left:4px solid #6366f1; margin:0;">
-            <div style="font-size:12px; color:#64748b;">User Profile Hotspot</div>
-            <div style="font-size:22px; font-weight:700; color:#6366f1;" id="stat-hs-profiles">0</div>
+        <div class="stat-card" style="border-left:4px solid #6366f1;">
+            <span class="stat-label">User Profile Hotspot</span>
+            <div class="stat-value" style="color:#6366f1;" id="stat-hs-profiles">0</div>
         </div>
     </div>
 
@@ -3440,7 +3548,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label>User Profile (Paket Bandwidth)</label>
+                    <label>User Profile (Paket Bandwidth & Masa Aktif)</label>
                     <select id="hs-gen-profile" required>
                         <option value="">-- Memuat Profile MikroTik --</option>
                     </select>
@@ -3472,8 +3580,8 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Batas Waktu Pakai (Time Limit - Opsional)</label>
-                    <input type="text" id="hs-gen-timelimit" placeholder="Contoh: 3h, 1d, 7d (Kosong = Unlimited)">
+                    <label>Batas Durasi Online (Time Limit - Opsional)</label>
+                    <input type="text" id="hs-gen-timelimit" placeholder="Contoh: 3h, 6h, 1d (Kosong = Ikut Validity)">
                 </div>
 
                 <div class="form-group">
@@ -3501,7 +3609,7 @@
         </form>
     </div>
 
-    <!-- FORM TAMBAH / EDIT USER PROFILE HOTSPOT -->
+    <!-- FORM TAMBAH / EDIT USER PROFILE HOTSPOT (MIKHMON STYLE ROS 7) -->
     <div class="card" id="box-form-profile-hs" style="display:none; border-top:4px solid #6366f1;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
             <strong id="title-form-prof-hs" style="color:#6366f1; font-size:15px;">Tambah User Profile Hotspot
@@ -3514,7 +3622,7 @@
             <input type="hidden" id="hs-prof-id" value="">
             <div class="form-grid">
                 <div class="form-group">
-                    <label>Nama Profile</label>
+                    <label>Nama Profile <span class="req">*</span></label>
                     <input type="text" id="hs-prof-name" placeholder="Contoh: VOUCHER-3JAM-3M" required>
                 </div>
                 <div class="form-group">
@@ -3522,18 +3630,35 @@
                     <input type="number" id="hs-prof-shared" value="1" min="1" max="50" required>
                 </div>
                 <div class="form-group">
-                    <label>Rate Limit (Upload/Download)</label>
+                    <label>Rate Limit (Upload/Download) <span class="req">*</span></label>
                     <input type="text" id="hs-prof-ratelimit"
                         placeholder="Contoh: 2M/3M atau 1M/2M 2M/4M 768k/1536k 10/10" required>
                 </div>
                 <div class="form-group">
-                    <label>Masa Aktif / Validity (Opsional)</label>
-                    <input type="text" id="hs-prof-validity"
-                        placeholder="Contoh: 1d, 3d, 7d, 30d (Kosong = Tanpa Masa Aktif)">
+                    <label>Expired Mode (Mikhmon Style)</label>
+                    <select id="hs-prof-expmode" onchange="toggleValidityInputHotspot()">
+                        <option value="0">None (Tanpa Masa Aktif Otomatis)</option>
+                        <option value="rem" selected>Remove (Hapus Otomatis Saat Expired)</option>
+                        <option value="ntc">Notice (Putus & Tandai Expired Tanpa Hapus)</option>
+                        <option value="remc">Remove & Record (Hapus & Catat Log Router)</option>
+                        <option value="ntfc">Notice & Record (Notice & Catat Log Router)</option>
+                    </select>
                 </div>
                 <div class="form-group">
-                    <label>Session Timeout (Opsional)</label>
-                    <input type="text" id="hs-prof-session" placeholder="Contoh: 03:00:00 atau 1d">
+                    <label>Masa Aktif / Validity (Sejak Login Pertama)</label>
+                    <input type="text" id="hs-prof-validity"
+                        placeholder="Contoh: 3h, 6h, 1d, 7d, 30d">
+                </div>
+                <div class="form-group">
+                    <label>Lock User (Kunci MAC Address Pertama)</label>
+                    <select id="hs-prof-lockuser">
+                        <option value="Disable">Disable (Bisa Pindah Perangkat)</option>
+                        <option value="Enable" selected>Enable (Kunci ke 1 HP Saat Login)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Session Timeout (Opsional - Biasanya Kosong)</label>
+                    <input type="text" id="hs-prof-session" placeholder="Kosongkan jika pakai Validity / Time Limit">
                 </div>
                 <div class="form-group">
                     <label>Keepalive Timeout</label>
@@ -3557,31 +3682,31 @@
     </div>
 
     <!-- NAVIGASI SUB-TAB MODUL HOTSPOT -->
-    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+    <div class="hs-tabs-bar">
         <button type="button" class="btn btn-primary btn-sm hs-tab-btn" id="tab-btn-voucher"
             onclick="gantiTabHotspot('voucher')"><i class="fa-solid fa-ticket"></i> Daftar Voucher</button>
         <button type="button" class="btn btn-outline btn-sm hs-tab-btn" id="tab-btn-active"
             onclick="gantiTabHotspot('active')"><i class="fa-solid fa-wifi"></i> User Active (Live)</button>
         <button type="button" class="btn btn-outline btn-sm hs-tab-btn" id="tab-btn-hosts"
-            onclick="gantiTabHotspot('hosts')"><i class="fa-solid fa-laptop-code"></i> Hosts & IP Binding</button>
+            onclick="gantiTabHotspot('hosts')"><i class="fa-solid fa-laptop-code"></i> Hosts & Binding</button>
         <button type="button" class="btn btn-outline btn-sm hs-tab-btn" id="tab-btn-profiles"
             onclick="gantiTabHotspot('profiles')"><i class="fa-solid fa-sliders"></i> User Profiles</button>
     </div>
 
     <!-- TAB 1: DAFTAR VOUCHER -->
     <div class="card hs-tab-panel" id="hs-panel-voucher">
-        <div
-            style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                <input type="text" id="filter-hs-cari" placeholder="Cari kode voucher / keterangan..."
-                    onkeyup="renderTabelVoucherHotspot()"
-                    style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
-                <select id="filter-hs-batch" onchange="renderTabelVoucherHotspot()"
-                    style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+        <div class="hs-filter-bar">
+            <div class="hs-filter-inputs">
+                <div class="plg-search-input-wrap">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="filter-hs-cari" placeholder="Cari kode voucher / keterangan..."
+                        onkeyup="renderTabelVoucherHotspot()">
+                </div>
+                <select id="filter-hs-batch" onchange="renderTabelVoucherHotspot()">
                     <option value="">Semua Batch Generate</option>
                 </select>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <div class="hs-filter-actions">
                 <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626; border-color:#fca5a5;"
                     onclick="eksekusiBersihkanKadaluarsa()"><i class="fa-solid fa-broom"></i> Bersihkan
                     Kadaluarsa</button>
@@ -3592,14 +3717,14 @@
         </div>
 
         <div class="table-wrap">
-            <table>
+            <table class="hs-table">
                 <thead>
                     <tr>
                         <th>Batch & Waktu</th>
                         <th>Kode User / Pass</th>
                         <th>Profile & Server</th>
                         <th>Limit Waktu / Kuota</th>
-                        <th>Harga & Ket</th>
+                        <th>Harga & Status</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
@@ -3621,7 +3746,7 @@
                     class="fa-solid fa-arrows-rotate"></i> Refresh Live</button>
         </div>
         <div class="table-wrap">
-            <table>
+            <table class="hs-table">
                 <thead>
                     <tr>
                         <th>Server & User</th>
@@ -3650,7 +3775,7 @@
                     class="fa-solid fa-arrows-rotate"></i> Refresh Hosts</button>
         </div>
         <div class="table-wrap">
-            <table>
+            <table class="hs-table">
                 <thead>
                     <tr>
                         <th>MAC Address</th>
@@ -3679,20 +3804,20 @@
                     class="fa-solid fa-plus"></i> Tambah Profile</button>
         </div>
         <div class="table-wrap">
-            <table>
+            <table class="hs-table">
                 <thead>
                     <tr>
                         <th>Nama Profile</th>
                         <th>Shared Users</th>
                         <th>Rate Limit (Up/Down)</th>
-                        <th>Masa Aktif (Validity)</th>
-                        <th>Session Timeout</th>
+                        <th>Masa Aktif & Mode</th>
+                        <th>Lock MAC / Session</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="tabel-hs-profiles">
                     <tr>
-                        <td colspan="6" style="text-align:center; color:#64748b; padding:20px;">Memuat profile
+                        <td colspan="6" style="text-align:center; color:#94a3b8; padding:20px;">Memuat profile
                             hotspot...</td>
                     </tr>
                 </tbody>
@@ -6968,10 +7093,40 @@
             .getDataLiveHotspotMikrotik();
     }
 
+    // Ekstrak metadata Mikhmon (expired_mode, validity, lock_user) dari script on-login
+    function ekstrakInfoProfileMikhmon(profileObj) {
+        var hasil = {
+            expired_mode: '0',
+            validity: '',
+            lock_user: 'Disable'
+        };
+        if (!profileObj || !profileObj['on-login']) return hasil;
+
+        var scriptStr = String(profileObj['on-login']);
+
+        // 1. Cek metadata header standar Mikhmon: :put (",rem,1d,Enable,");
+        var metaMatch = scriptStr.match(/:put\s*\(\s*"?,([^,"]+),([^,"]*),([^,"]*),/);
+        if (metaMatch) {
+            hasil.expired_mode = metaMatch[1] || '0';
+            hasil.validity = metaMatch[2] || '';
+            hasil.lock_user = metaMatch[3] || 'Disable';
+            return hasil;
+        }
+
+        // 2. Fallback pembacaan interval scheduler & lock mac jika dibuat manual
+        var intMatch = scriptStr.match(/interval=([^\s;"]+)/);
+        if (intMatch) {
+            hasil.validity = intMatch[1];
+            hasil.expired_mode = scriptStr.indexOf('exp-') !== -1 ? 'ntc' : 'rem';
+        }
+        if (scriptStr.indexOf('mac-address=$') !== -1) {
+            hasil.lock_user = 'Enable';
+        }
+        return hasil;
+    }
+
     function ekstrakValidityProfile(profileObj) {
-        if (!profileObj || !profileObj['on-login']) return '';
-        var match = String(profileObj['on-login']).match(/interval=([^\s]+)/);
-        return match ? match[1] : '';
+        return ekstrakInfoProfileMikhmon(profileObj).validity;
     }
 
     function renderSemuaDataHotspot() {
@@ -7012,10 +7167,11 @@
             var htmlPrf = '';
             for (var j = 0; j < stateHotspot.profiles.length; j++) {
                 var p = stateHotspot.profiles[j];
-                var val = ekstrakValidityProfile(p);
+                var infoM = ekstrakInfoProfileMikhmon(p);
                 var infoParts = [];
                 if (p['rate-limit']) infoParts.push(p['rate-limit']);
-                if (val) infoParts.push('Aktif: ' + val);
+                if (infoM.validity) infoParts.push('Aktif: ' + infoM.validity);
+                if (infoM.lock_user === 'Enable') infoParts.push('Lock MAC');
                 var suffix = infoParts.length > 0 ? ' (' + infoParts.join(' | ') + ')' : '';
                 htmlPrf += '<option value="' + p.name + '">' + p.name + suffix + '</option>';
             }
@@ -7134,7 +7290,7 @@
         var filtered = stateHotspot.vouchers.filter(function (v) {
             if (batchFilter && v[0] !== batchFilter) return false;
             if (q) {
-                var gab = (v[0] + ' ' + v[1] + ' ' + v[3] + ' ' + v[8]).toLowerCase();
+                var gab = (v[0] + ' ' + v[1] + ' ' + v[3] + ' ' + v[8] + ' ' + (v[10] || '')).toLowerCase();
                 if (gab.indexOf(q) === -1) return false;
             }
             return true;
@@ -7148,18 +7304,40 @@
         var html = '';
         for (var i = 0; i < filtered.length; i++) {
             var v = filtered[i];
+            var stRaw = String(v[10] || 'Ready');
+            var stBadgeClass = 'tag-Pelanggan';
+            var rowAccentClass = '';
+
+            if (stRaw.indexOf('Online') === 0) {
+                stBadgeClass = 'tag-aktif';
+                rowAccentClass = 'hs-row-online';
+            } else if (stRaw.indexOf('Expired') === 0) {
+                stBadgeClass = 'tag-danger';
+                rowAccentClass = 'hs-row-expired';
+            } else if (stRaw.indexOf('Dipakai') === 0) {
+                stBadgeClass = 'tag-VIP';
+                rowAccentClass = 'hs-row-used';
+            }
+
+            var stBadge = '<span class="tag ' + stBadgeClass + '">' + stRaw + '</span>';
+
             var passInfo = (v[1] === v[2])
                 ? '<span style="font-size:11px; color:#64748b;">(Kode Voucher)</span>'
                 : '<div style="font-size:12px; color:#475569;">Pass: <code>' + v[2] + '</code></div>';
 
             html +=
-                '<tr>' +
-                '<td data-label="Batch & Waktu"><strong>' + v[0] + '</strong><br><span style="font-size:11px; color:#64748b;">' + v[9] + '</span></td>' +
-                '<td data-label="Kode User"><code style="font-size:14px; font-weight:700; color:#0284c7; background:#e0f2fe; padding:2px 6px; border-radius:4px;">' + v[1] + '</code><br>' + passInfo + '</td>' +
-                '<td data-label="Profile"><span class="tag tag-VIP">' + v[3] + '</span><br><span style="font-size:11px; color:#64748b;">Server: ' + v[7] + '</span></td>' +
-                '<td data-label="Limit">Waktu: <strong>' + v[4] + '</strong><br>Kuota: <strong>' + v[5] + '</strong></td>' +
-                '<td data-label="Harga & Ket"><strong>' + formatRupiah(v[6]) + '</strong><br><span style="font-size:11px; color:#64748b;">' + v[8] + '</span></td>' +
-                '<td data-label="Aksi"><div class="action-group">' +
+                '<tr class="hs-item-row ' + rowAccentClass + '">' +
+                '<td class="hs-col-kode" data-label="Kode User">' +
+                '<div class="hs-card-top">' +
+                '<div><code style="font-size:15px; font-weight:800; color:#0284c7; background:#e0f2fe; padding:3px 8px; border-radius:6px;">' + v[1] + '</code> ' + passInfo + '</div>' +
+                '<div class="hs-mobile-st">' + stBadge + '</div>' +
+                '</div>' +
+                '</td>' +
+                '<td class="hs-col-batch" data-label="Batch & Waktu"><strong>' + v[0] + '</strong><br><span style="font-size:11px; color:#64748b;">' + (v[9] || '-') + '</span></td>' +
+                '<td class="hs-col-prof" data-label="Profile"><span class="tag tag-VIP">' + v[3] + '</span><br><span style="font-size:11px; color:#64748b;">Server: ' + v[7] + '</span></td>' +
+                '<td class="hs-col-limit" data-label="Limit">Waktu: <strong>' + v[4] + '</strong><br>Kuota: <strong>' + v[5] + '</strong></td>' +
+                '<td class="hs-col-harga" data-label="Harga & Status"><strong>' + formatRupiah(v[6]) + '</strong><div class="hs-desktop-st" style="margin-top:3px;">' + stBadge + '</div><div style="font-size:11px; color:#64748b; margin-top:2px;">' + v[8] + '</div></td>' +
+                '<td class="hs-col-actions" data-label="Aksi"><div class="action-group">' +
                 '<button type="button" class="btn btn-sm btn-danger" onclick="hapusSatuVoucher(\'' + v[1] + '\')"><i class="fa-solid fa-trash"></i> Hapus</button>' +
                 '</div></td>' +
                 '</tr>';
@@ -7290,11 +7468,27 @@
     }
 
     // ==========================================
-    // MANAJEMEN USER PROFILE HOTSPOT
+    // MANAJEMEN USER PROFILE HOTSPOT (MIKHMON STYLE)
     // ==========================================
+    function toggleValidityInputHotspot() {
+        var mode = document.getElementById('hs-prof-expmode').value;
+        var valInput = document.getElementById('hs-prof-validity');
+        if (!valInput) return;
+        if (mode === '0') {
+            valInput.disabled = true;
+            valInput.placeholder = 'Nonaktif (Pilih Expired Mode dulu)';
+        } else {
+            valInput.disabled = false;
+            valInput.placeholder = 'Wajib diisi, contoh: 3h, 6h, 1d, 7d, 30d';
+        }
+    }
+
     function bukaFormProfileHotspot() {
         document.getElementById('formProfileHotspot').reset();
         document.getElementById('hs-prof-id').value = '';
+        document.getElementById('hs-prof-expmode').value = 'rem';
+        document.getElementById('hs-prof-lockuser').value = 'Enable';
+        toggleValidityInputHotspot();
         document.getElementById('title-form-prof-hs').innerText = 'Tambah User Profile Hotspot MikroTik';
         document.getElementById('box-form-generate-hs').style.display = 'none';
         document.getElementById('box-form-profile-hs').style.display = 'block';
@@ -7308,16 +7502,22 @@
     function editProfileHotspot(profId) {
         var p = stateHotspot.profiles.find(function (x) { return x['.id'] === profId; });
         if (!p) return;
+        var infoM = ekstrakInfoProfileMikhmon(p);
+
+        document.getElementById('box-form-generate-hs').style.display = 'none';
         document.getElementById('box-form-profile-hs').style.display = 'block';
         document.getElementById('title-form-prof-hs').innerText = 'Edit User Profile: ' + p.name;
         document.getElementById('hs-prof-id').value = p['.id'];
         document.getElementById('hs-prof-name').value = p.name || '';
         document.getElementById('hs-prof-shared').value = p['shared-users'] || 1;
         document.getElementById('hs-prof-ratelimit').value = p['rate-limit'] || '';
-        document.getElementById('hs-prof-validity').value = ekstrakValidityProfile(p);
-        document.getElementById('hs-prof-session').value = p['session-timeout'] || '';
+        document.getElementById('hs-prof-expmode').value = infoM.expired_mode || '0';
+        document.getElementById('hs-prof-validity').value = infoM.validity || '';
+        document.getElementById('hs-prof-lockuser').value = infoM.lock_user || 'Disable';
+        document.getElementById('hs-prof-session').value = (p['session-timeout'] && p['session-timeout'] !== 'none') ? p['session-timeout'] : '';
         document.getElementById('hs-prof-keepalive').value = p['keepalive-timeout'] || '00:02:00';
         document.getElementById('hs-prof-proxy').value = p['transparent-proxy'] === 'true' ? 'yes' : 'no';
+        toggleValidityInputHotspot();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -7333,7 +7533,9 @@
             name: document.getElementById('hs-prof-name').value,
             shared_users: document.getElementById('hs-prof-shared').value,
             rate_limit: document.getElementById('hs-prof-ratelimit').value,
+            expired_mode: document.getElementById('hs-prof-expmode').value,
             validity: document.getElementById('hs-prof-validity').value,
+            lock_user: document.getElementById('hs-prof-lockuser').value,
             session_timeout: document.getElementById('hs-prof-session').value,
             keepalive_timeout: document.getElementById('hs-prof-keepalive').value,
             transparent_proxy: document.getElementById('hs-prof-proxy').value
@@ -7346,6 +7548,7 @@
                 stateHotspot.profiles = res.profiles || [];
                 renderSemuaDataHotspot();
                 tutupFormProfileHotspot();
+                alert('User Profile "' + payload.name + '" berhasil disimpan ke MikroTik!');
             })
             .withFailureHandler(function (err) {
                 btn.disabled = false;
@@ -7353,6 +7556,19 @@
                 alert('Gagal menyimpan profile:\n' + err.message);
             })
             .simpanProfileHotspot(payload);
+    }
+
+    function hapusProfileHotspotUi(profId, profName) {
+        if (!confirm('Hapus User Profile "' + profName + '" dari MikroTik?')) return;
+        google.script.run
+            .withSuccessHandler(function (res) {
+                stateHotspot.profiles = res.profiles || [];
+                renderSemuaDataHotspot();
+            })
+            .withFailureHandler(function (err) {
+                alert('Gagal menghapus profile:\n' + err.message);
+            })
+            .hapusProfileHotspot(profId);
     }
 
     function renderTabelProfilesHotspot() {
@@ -7364,13 +7580,32 @@
             return;
         }
 
+        var labelModeMap = {
+            '0': 'None',
+            'rem': 'Remove',
+            'ntc': 'Notice',
+            'remc': 'Remove & Record',
+            'ntfc': 'Notice & Record'
+        };
+
         var html = '';
         for (var i = 0; i < stateHotspot.profiles.length; i++) {
             var p = stateHotspot.profiles[i];
-            var val = ekstrakValidityProfile(p);
-            var valBadge = val
-                ? '<span class="tag tag-aktif">' + val + '</span>'
-                : '<span style="color:#94a3b8; font-size:12px;">Tidak diatur</span>';
+            var infoM = ekstrakInfoProfileMikhmon(p);
+            var modeText = labelModeMap[infoM.expired_mode] || infoM.expired_mode;
+
+            var valBadge = infoM.validity
+                ? '<span class="tag tag-aktif">' + infoM.validity + ' (' + modeText + ')</span>'
+                : '<span style="color:#94a3b8; font-size:12px;">Tanpa Validity</span>';
+
+            var lockBadge = infoM.lock_user === 'Enable'
+                ? '<span class="tag tag-Pelanggan"><i class="fa-solid fa-lock"></i> Lock MAC</span>'
+                : '<span style="color:#64748b; font-size:12px;">Unlock MAC</span>';
+
+            var isDefaultProf = String(p.name || '').toLowerCase() === 'default';
+            var btnDeleteHtml = isDefaultProf
+                ? ''
+                : ' <button type="button" class="btn btn-sm btn-danger" onclick="hapusProfileHotspotUi(\'' + p['.id'] + '\', \'' + p.name + '\')"><i class="fa-solid fa-trash"></i></button>';
 
             html +=
                 '<tr>' +
@@ -7378,9 +7613,10 @@
                 '<td data-label="Shared Users">' + (p['shared-users'] || '1') + ' device</td>' +
                 '<td data-label="Rate Limit"><code style="color:#0284c7;">' + (p['rate-limit'] || 'Unlimited') + '</code></td>' +
                 '<td data-label="Masa Aktif">' + valBadge + '</td>' +
-                '<td data-label="Session Timeout">' + (p['session-timeout'] || '-') + '</td>' +
+                '<td data-label="Lock & Session">' + lockBadge + (p['session-timeout'] && p['session-timeout'] !== 'none' ? '<br><span style="font-size:11px; color:#64748b;">Session: ' + p['session-timeout'] + '</span>' : '') + '</td>' +
                 '<td data-label="Aksi"><div class="action-group">' +
                 '<button type="button" class="btn btn-sm btn-edit" onclick="editProfileHotspot(\'' + p['.id'] + '\')"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
+                btnDeleteHtml +
                 '</div></td>' +
                 '</tr>';
         }
