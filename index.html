@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261205-211842";
+  var CURRENT_BUILD = "20261206-190738";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -270,8 +270,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-211842">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-211842">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261206-190738">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261206-190738">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3130,7 +3130,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-211842" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261206-190738" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3175,7 +3175,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261205-211842" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261206-190738" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -4713,7 +4713,7 @@
         <button type="button" class="btn btn-outline btn-sm" onclick="pilihSemuaPelanggan(false)">
           <i class="fa-regular fa-square"></i> Batal
         </button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="refreshPsb()">
+        <button type="button" class="btn btn-outline btn-sm" onclick="syncPelangganDenganMikrotik()">
           <i class="fa-solid fa-arrows-rotate"></i> Sync
         </button>
       </div>
@@ -4737,9 +4737,11 @@
 
       <div class="form-group">
         <label>Status Layanan</label>
-        <select id="plg-filter-status" onchange="renderTabelPelanggan()">
+        <select id="plg-filter-status" onchange="handleFilterStatusPelangganChange()">
           <option value="ALL">Semua Status</option>
           <option value="Aktif">Aktif Saja</option>
+          <option value="Online">Online Saja (PPPoE Aktif)</option>
+          <option value="Offline">Offline Saja (PPPoE Putus)</option>
           <option value="Isolir">Isolir Saja</option>
           <option value="Nonaktif">Nonaktif Saja</option>
         </select>
@@ -9421,14 +9423,74 @@
     }
   });
 </script>
-  <script>
+  <!-- ============================================================ -->
+<!-- FILE: JS_Pelanggan.html -->
+<!-- ============================================================ -->
+<script>
   var selectedPlgIds = {};
   var broadcastSelectedIds = null;
+  var isFetchingPppPlg = false;
+
+  function getLivePppMapSafe() {
+    if (typeof window !== 'undefined' && window.pppActiveLiveMap && typeof window.pppActiveLiveMap === 'object') {
+      return window.pppActiveLiveMap;
+    }
+    if (typeof pppActiveLiveMap !== 'undefined' && pppActiveLiveMap && typeof pppActiveLiveMap === 'object') {
+      return pppActiveLiveMap;
+    }
+    return null;
+  }
+
+  function muatStatusPppPelanggan(forceRefresh) {
+    var existingMap = getLivePppMapSafe();
+    if (!forceRefresh && existingMap !== null) {
+      return;
+    }
+    if (isFetchingPppPlg) return;
+    if (typeof google === 'undefined' || !google.script || !google.script.run) return;
+
+    isFetchingPppPlg = true;
+    try {
+      google.script.run
+        .withSuccessHandler(function (res) {
+          isFetchingPppPlg = false;
+          if (res && res.ok) {
+            var dataMap = res.data || {};
+            window.pppActiveLiveMap = dataMap;
+            if (typeof pppActiveLiveMap !== 'undefined') {
+              pppActiveLiveMap = dataMap;
+            }
+          }
+          renderTabelPelanggan();
+        })
+        .withFailureHandler(function () {
+          isFetchingPppPlg = false;
+          renderTabelPelanggan();
+        })
+        .getPppActiveMap();
+    } catch (e) {
+      isFetchingPppPlg = false;
+    }
+  }
+
+  function syncPelangganDenganMikrotik() {
+    if (typeof refreshPsb === 'function') refreshPsb();
+    muatStatusPppPelanggan(true);
+  }
+
+  function handleFilterStatusPelangganChange() {
+    var fStatus = document.getElementById('plg-filter-status') ? document.getElementById('plg-filter-status').value : 'ALL';
+    if ((fStatus === 'Offline' || fStatus === 'Online') && getLivePppMapSafe() === null) {
+      muatStatusPppPelanggan(true);
+    }
+    renderTabelPelanggan();
+  }
 
   function muatHalamanPelanggan() {
     pastikanOpsiSortirTerbaru();
     isiDropdownOdpPelanggan();
     renderTabelPelanggan();
+    muatStatusPppPelanggan(false);
   }
 
   function pastikanOpsiSortirTerbaru() {
@@ -9455,7 +9517,7 @@
     }
 
     var html = '<option value="ALL">-- Semua ODP (' + listPsb.length + ' Klien) --</option>';
-    Object.keys(counts).sort().forEach(function(odpKey) {
+    Object.keys(counts).sort().forEach(function (odpKey) {
       html += '<option value="' + odpKey + '">' + odpKey + ' (' + counts[odpKey] + ' Klien)</option>';
     });
     sel.innerHTML = html;
@@ -9489,6 +9551,7 @@
 
     pastikanOpsiSortirTerbaru();
     var statusMap = (typeof getMapStatusBillingPelanggan === 'function') ? getMapStatusBillingPelanggan() : {};
+    var livePppMap = getLivePppMapSafe();
 
     // 1. Hitung Statistik Atas
     var totalPlg = listPsb.length;
@@ -9520,11 +9583,34 @@
     var sortBy = document.getElementById('plg-sort') ? document.getElementById('plg-sort').value : 'TERBARU';
     var key = document.getElementById('plg-search') ? document.getElementById('plg-search').value.toLowerCase().trim() : '';
 
-    var filtered = listPsb.filter(function(r) {
+    if ((fStatus === 'Offline' || fStatus === 'Online') && livePppMap === null) {
+      var infoLoading = document.getElementById('info-jumlah-pelanggan') || document.getElementById('info-jumlah-plg');
+      if (infoLoading) infoLoading.innerText = '(Memeriksa MikroTik...)';
+      tb.innerHTML = isFetchingPppPlg
+        ? '<tr><td colspan="7" style="text-align:center; color:#0284c7; padding:28px;"><i class="fa-solid fa-spinner fa-spin"></i> Sedang memeriksa sesi koneksi PPPoE dari MikroTik...</td></tr>'
+        : '<tr><td colspan="7" style="text-align:center; color:#64748b; padding:28px;">Status koneksi MikroTik belum termuat.<br><button type="button" class="btn btn-outline btn-sm" style="margin-top:10px;" onclick="muatStatusPppPelanggan(true)"><i class="fa-solid fa-arrows-rotate"></i> Cek Koneksi MikroTik</button></td></tr>';
+      updateCounterPilihanPlg();
+      return;
+    }
+
+    var filtered = listPsb.filter(function (r) {
       var stNow = statusMap[r[0]] || String(r[18] || 'Aktif').trim();
       var odpNow = String(r[11] || '-').trim();
+      var secretKey = String(r[2] || '').trim().toLowerCase();
+      var sesiLive = (livePppMap && secretKey && secretKey !== '-') ? livePppMap[secretKey] : null;
+      var isOnlinePpp = (livePppMap !== null && stNow === 'Aktif' && !!sesiLive);
+      var isOfflinePpp = (livePppMap !== null && stNow === 'Aktif' && !sesiLive);
+
       var mOdp = (fOdp === 'ALL') || (odpNow === fOdp);
-      var mSt = (fStatus === 'ALL') || (stNow === fStatus);
+      var mSt = true;
+      if (fStatus === 'Offline') {
+        mSt = isOfflinePpp;
+      } else if (fStatus === 'Online') {
+        mSt = isOnlinePpp;
+      } else if (fStatus !== 'ALL') {
+        mSt = (stNow === fStatus);
+      }
+
       var mKey = !key ||
         String(r[0] || '').toLowerCase().indexOf(key) !== -1 ||
         String(r[2] || '').toLowerCase().indexOf(key) !== -1 ||
@@ -9540,19 +9626,19 @@
     filtered.reverse();
 
     if (sortBy === 'NAMA_ASC') {
-      filtered.sort(function(a, b) {
+      filtered.sort(function (a, b) {
         return String(a[3] || '').localeCompare(String(b[3] || ''));
       });
     } else if (sortBy === 'SECRET_ASC') {
-      filtered.sort(function(a, b) {
+      filtered.sort(function (a, b) {
         return String(a[2] || '').localeCompare(String(b[2] || ''));
       });
     } else if (sortBy === 'TGL_DESC') {
-      filtered.sort(function(a, b) {
+      filtered.sort(function (a, b) {
         return String(b[13] || '').localeCompare(String(a[13] || ''));
       });
     } else if (sortBy === 'ODP_PORT') {
-      filtered.sort(function(a, b) {
+      filtered.sort(function (a, b) {
         var odpCmp = String(a[11] || '').localeCompare(String(b[11] || ''));
         if (odpCmp !== 0) return odpCmp;
         return (parseInt(a[12], 10) || 0) - (parseInt(b[12], 10) || 0);
@@ -9575,6 +9661,7 @@
       var idPlg = String(r[0] || '');
       var kriteria = String(r[1] || 'Pelanggan');
       var secret = String(r[2] || '-');
+      var secretKeyRow = secret.trim().toLowerCase();
       var nama = String(r[3] || '-');
       var hp = String(r[4] || '-');
       var alamat = String(r[5] || '-');
@@ -9585,6 +9672,16 @@
       var port = String(r[12] || '-');
       var opm = String(r[15] || '-');
       var stAktual = statusMap[idPlg] || String(r[18] || 'Aktif').trim();
+
+      var sesiLiveRow = (livePppMap && secretKeyRow && secretKeyRow !== '-') ? livePppMap[secretKeyRow] : null;
+      var isOfflineRow = (livePppMap !== null && stAktual === 'Aktif' && !sesiLiveRow);
+
+      var liveBadgeHtml = '';
+      if (livePppMap !== null && stAktual === 'Aktif') {
+        liveBadgeHtml = sesiLiveRow
+          ? '<span class="tag tag-aktif" style="margin-left:4px;" title="IP: ' + (sesiLiveRow.ip || '-') + ' | Up: ' + (sesiLiveRow.uptime || '-') + '">● Online</span>'
+          : '<span class="tag tag-VIP" style="margin-left:4px;">● Offline</span>';
+      }
 
       var checkedAttr = selectedPlgIds[idPlg] ? 'checked' : '';
       var isSelectedClass = selectedPlgIds[idPlg] ? ' plg-row-selected' : '';
@@ -9620,7 +9717,10 @@
                   '<span>' + idPlg + '</span> &bull; <span><i class="fa-solid fa-phone" style="font-size:10px; opacity:0.7;"></i> ' + hp + '</span>' +
                 '</div>' +
               '</div>' +
-              '<span class="tag ' + badgeSt + ' plg-mobile-status">' + stAktual + '</span>' +
+              '<div class="plg-mobile-status">' +
+                '<span class="tag ' + badgeSt + '">' + stAktual + '</span>' +
+                liveBadgeHtml +
+              '</div>' +
             '</div>' +
           '</td>' +
           '<td data-label="Jalur ODP" class="plg-col-odp">' +
@@ -9640,6 +9740,7 @@
           '</td>' +
           '<td data-label="Status & OPM" class="plg-col-status">' +
             '<span class="tag ' + badgeSt + ' plg-desktop-status">' + stAktual + '</span>' +
+            '<span class="plg-desktop-status">' + liveBadgeHtml + '</span>' +
             '<span class="plg-opm-text">OPM: <strong>' + opm + '</strong></span>' +
           '</td>' +
           '<td class="plg-col-actions">' +
@@ -9726,9 +9827,9 @@
 
   function salinTeksDenganFallback(teks, pesanSukses) {
     if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(teks).then(function() {
+      navigator.clipboard.writeText(teks).then(function () {
         alert(pesanSukses);
-      }).catch(function() {
+      }).catch(function () {
         eksekusiCopyTextarea(teks, pesanSukses);
       });
     } else {
