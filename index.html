@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261206-212523";
+  var CURRENT_BUILD = "20261206-232357";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -270,8 +270,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261206-212523">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261206-212523">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261206-232357">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261206-232357">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3130,7 +3130,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261206-212523" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261206-232357" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3175,7 +3175,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261206-212523" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261206-232357" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -4602,8 +4602,8 @@
           <select id="psb-status">
             <option value="Aktif">Aktif (Enable)</option>
             <option value="Nonaktif">Nonaktif (Disable)</option>
-            <option value="Isolir">Isolir</option>
           </select>
+          <small id="hint-status-isolir-psb" style="color:#dc2626; font-size:11px; display:none;">Klien sedang berstatus Isolir. Buka/atur isolir hanya melalui menu Billing.</small>
         </div>
       </div>
 
@@ -8714,6 +8714,32 @@
     return el;
   }
 
+  function resetDropdownStatusPsb(statusSaatIni) {
+    var selStatus = document.getElementById('psb-status');
+    var hintIsolir = document.getElementById('hint-status-isolir-psb');
+    if (!selStatus) return;
+
+    var optIsolirLama = selStatus.querySelector('option[value="Isolir"]');
+    if (optIsolirLama) {
+      selStatus.removeChild(optIsolirLama);
+    }
+
+    var stClean = String(statusSaatIni || 'Aktif').trim();
+    if (stClean === 'Isolir') {
+      var optIso = document.createElement('option');
+      optIso.value = 'Isolir';
+      optIso.text = 'Isolir (Terkunci - Kelola via Billing)';
+      selStatus.appendChild(optIso);
+      selStatus.value = 'Isolir';
+      selStatus.disabled = true;
+      if (hintIsolir) hintIsolir.style.display = 'block';
+    } else {
+      selStatus.disabled = false;
+      selStatus.value = (stClean === 'Nonaktif') ? 'Nonaktif' : 'Aktif';
+      if (hintIsolir) hintIsolir.style.display = 'none';
+    }
+  }
+
   function inisialisasiPetaPsb(latDefault, lngDefault) {
     var lat = parseFloat(latDefault);
     var lng = parseFloat(lngDefault);
@@ -8991,6 +9017,7 @@
     var form = document.getElementById('formPsb');
     if (form) form.reset();
     setValPsbSafe('edit-id-psb', '');
+    resetDropdownStatusPsb('Aktif');
 
     var boxPreview = document.getElementById('box-preview-foto');
     if (boxPreview) boxPreview.style.display = 'none';
@@ -9045,6 +9072,7 @@
     if (form) form.reset();
     setValPsbSafe('edit-id-psb', '');
     setValPsbSafe('psb-password', DEFAULT_PASSWORD_PSB);
+    resetDropdownStatusPsb('Aktif');
     var boxPreview = document.getElementById('box-preview-foto');
     if (boxPreview) boxPreview.style.display = 'none';
     if (isCoordEditablePsb) toggleEditKoordinatPsb();
@@ -9157,7 +9185,6 @@
 
     var namaUpper = String(r[3] || '').trim().toUpperCase();
 
-    // Kunci Mode Edit & ID Baris di paling awal agar tidak pernah tertukar dengan form Tambah PSB
     var boxForm = document.getElementById('box-form-psb');
     if (boxForm) {
       boxForm.style.display = 'block';
@@ -9263,7 +9290,10 @@
       setValPsbSafe('psb-opm', (r[15] === '-') ? '' : (r[15] || ''));
       setValPsbSafe('psb-sn', (r[16] === '-') ? '' : (r[16] || ''));
       setValPsbSafe('psb-biaya', (r[17] === '0' || r[17] === '-') ? '' : (r[17] || ''));
-      setValPsbSafe('psb-status', r[18] || 'Aktif');
+
+      var statusMap = (typeof getMapStatusBillingPelanggan === 'function') ? getMapStatusBillingPelanggan() : {};
+      var statusAktual = statusMap[r[0]] || r[18] || 'Aktif';
+      resetDropdownStatusPsb(statusAktual);
     } catch (errEdit) {
       console.error('Error saat mengisi field Edit PSB:', errEdit);
     }
@@ -9301,6 +9331,10 @@
     }
 
     var namaUpper = ((document.getElementById('psb-nama') || {}).value || '').trim().toUpperCase();
+    var statusDipilih = (document.getElementById('psb-status') || {}).value || 'Aktif';
+    if (!editId && statusDipilih === 'Isolir') {
+      statusDipilih = 'Aktif';
+    }
 
     var payload = {
       id_psb: editId,
@@ -9322,7 +9356,7 @@
       opm: (document.getElementById('psb-opm') || {}).value || '',
       sn_ont: (document.getElementById('psb-sn') || {}).value || '',
       biaya_psb: (document.getElementById('psb-biaya') || {}).value || '',
-      status_layanan: (document.getElementById('psb-status') || {}).value || 'Aktif'
+      status_layanan: statusDipilih
     };
 
     var fn = payload.id_psb ? 'updateDataPsb' : 'simpanDataPsb';
