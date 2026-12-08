@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261208-162023";
+  var CURRENT_BUILD = "20261208-170939";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -270,8 +270,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-162023">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-162023">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-170939">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-170939">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3130,7 +3130,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-162023" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-170939" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3175,7 +3175,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-162023" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-170939" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -9965,6 +9965,24 @@
     return y + '-' + m + '-' + d;
   }
 
+  function pastikanOpsiNonaktifBilling() {
+    var selFilter = document.getElementById('bill-filter-status');
+    if (selFilter && !selFilter.querySelector('option[value="Nonaktif"]')) {
+      var optFilter = document.createElement('option');
+      optFilter.value = 'Nonaktif';
+      optFilter.text = 'Nonaktif (Putus Langganan)';
+      selFilter.appendChild(optFilter);
+    }
+
+    var selForm = document.getElementById('bill-status-bayar');
+    if (selForm && !selForm.querySelector('option[value="Nonaktif"]')) {
+      var optForm = document.createElement('option');
+      optForm.value = 'Nonaktif';
+      optForm.text = 'Nonaktif (Putus Langganan / Disable PPPoE)';
+      selForm.appendChild(optForm);
+    }
+  }
+
   function refreshBilling(skipAutoIsolir) {
     lastBillingFetchTime = Date.now();
     google.script.run.withSuccessHandler(function (res) {
@@ -9994,6 +10012,7 @@
   }
 
   function muatHalamanBilling() {
+    pastikanOpsiNonaktifBilling();
     if (getSafeListTemplateBcBilling().length === 0 && typeof refreshBroadcast === 'function' && !flagLazyLoaded.broadcast) {
       flagLazyLoaded.broadcast = true;
       refreshBroadcast();
@@ -10279,12 +10298,13 @@
       var savedStatus = b ? String(b[5] || 'Belum Bayar') : 'Belum Bayar';
       var updatedAt = b ? String(b[6] || '') : '';
       var statusLayananPsb = String(plg[18] || 'Aktif');
+      var isNonaktif = (statusLayananPsb === 'Nonaktif' || savedStatus === 'Nonaktif');
 
       var hariTelat = hitungHariTelat(tipe, tFixed, tAnniv);
       var kenaIsolirOtomatis = false;
-      var finalStatus = isGratis ? 'Lunas' : savedStatus;
+      var finalStatus = isNonaktif ? 'Nonaktif' : (isGratis ? 'Lunas' : savedStatus);
 
-      if (!isGratis && savedStatus !== 'Lunas' && statusLayananPsb !== 'Nonaktif') {
+      if (!isNonaktif && !isGratis && savedStatus !== 'Lunas') {
         if (hariTelat > 1 || savedStatus === 'Isolir') {
           finalStatus = 'Isolir';
           kenaIsolirOtomatis = (hariTelat > 1);
@@ -10303,6 +10323,7 @@
         port: String(plg[12] || '-'),
         tgl_pasang: tglPasangStr,
         status_layanan: statusLayananPsb,
+        is_nonaktif: isNonaktif,
         tipe_billing: tipe,
         tgl_fixed: tFixed,
         tgl_anniversary: tAnniv,
@@ -10323,7 +10344,7 @@
     if (isolirSyncRunning || daftarPsb.length === 0) return;
     var allData = getMergedBillingData();
     var perluUpdate = allData.filter(function (r) {
-      return !r.is_gratis && r.status_bayar === 'Isolir' && (r.saved_status !== 'Isolir' || r.status_layanan !== 'Isolir');
+      return !r.is_nonaktif && !r.is_gratis && r.status_bayar === 'Isolir' && (r.saved_status !== 'Isolir' || r.status_layanan !== 'Isolir');
     });
 
     if (perluUpdate.length > 0) {
@@ -10367,6 +10388,7 @@
     var tb = document.getElementById('tabel-billing');
     if (!tb) return;
 
+    pastikanOpsiNonaktifBilling();
     var allData = getMergedBillingData();
     var elTipe = document.getElementById('bill-filter-tipe');
     var elStatus = document.getElementById('bill-filter-status');
@@ -10383,7 +10405,7 @@
     var totalOmzet = 0, totalLunas = 0, totalBelum = 0, countIsolir = 0, countFixed = 0, countAnniv = 0;
     for (var s = 0; s < allData.length; s++) {
       var item = allData[s];
-      if (item.status_layanan !== 'Nonaktif' && !item.is_gratis) {
+      if (!item.is_nonaktif && !item.is_gratis) {
         totalOmzet += item.nominal;
         if (item.status_bayar === 'Lunas') {
           totalLunas += item.nominal;
@@ -10392,8 +10414,10 @@
           if (item.status_bayar === 'Isolir') countIsolir++;
         }
       }
-      if (item.tipe_billing === 'Anniversary Billing') countAnniv++;
-      else countFixed++;
+      if (!item.is_nonaktif) {
+        if (item.tipe_billing === 'Anniversary Billing') countAnniv++;
+        else countFixed++;
+      }
     }
 
     var elOmzet = document.getElementById('stat-bill-omzet');
@@ -10414,9 +10438,9 @@
       if (fStatus === 'ALL') {
         mStatus = true;
       } else if (fStatus === 'Akan Jatuh Tempo') {
-        mStatus = (!r.is_gratis && r.status_bayar === 'Belum Bayar' && r.hari_telat === -1);
+        mStatus = (!r.is_nonaktif && !r.is_gratis && r.status_bayar === 'Belum Bayar' && r.hari_telat === -1);
       } else if (fStatus === 'Jatuh Tempo Hari Ini') {
-        mStatus = (!r.is_gratis && r.status_bayar === 'Belum Bayar' && r.hari_telat === 0);
+        mStatus = (!r.is_nonaktif && !r.is_gratis && r.status_bayar === 'Belum Bayar' && r.hari_telat === 0);
       } else {
         mStatus = (r.status_bayar === fStatus);
       }
@@ -10429,6 +10453,8 @@
 
     if (fSort === 'ASC' || fSort === 'DESC') {
       rows.sort(function (a, b) {
+        if (a.is_nonaktif && !b.is_nonaktif) return 1;
+        if (!a.is_nonaktif && b.is_nonaktif) return -1;
         if (a.is_gratis && !b.is_gratis) return 1;
         if (!a.is_gratis && b.is_gratis) return -1;
         if (a.due_timestamp !== b.due_timestamp) {
@@ -10455,24 +10481,32 @@
       var isAnniv = r.tipe_billing === 'Anniversary Billing';
       var isLunas = r.status_bayar === 'Lunas';
       var isIsolir = r.status_bayar === 'Isolir';
+      var isNonaktif = r.is_nonaktif;
 
       var tipeBadge = isAnniv
         ? '<span class="tag tag-Freedom">Anniversary</span>'
         : '<span class="tag tag-Pelanggan">Fixed</span>';
 
-      var jadwalMain = r.is_gratis
-        ? '<strong style="color:#64748b;">Bebas Tagihan</strong>'
-        : (isAnniv
-          ? '<strong style="color:#7e22ce;">' + formatTanggalBilling(r.tgl_anniversary) + '</strong>'
-          : '<strong style="color:#0284c7;">Tgl ' + r.tgl_fixed + ' / bln</strong>');
+      var jadwalMain = isNonaktif
+        ? '<strong style="color:#64748b;">Berhenti Langganan</strong>'
+        : (r.is_gratis
+          ? '<strong style="color:#64748b;">Bebas Tagihan</strong>'
+          : (isAnniv
+            ? '<strong style="color:#7e22ce;">' + formatTanggalBilling(r.tgl_anniversary) + '</strong>'
+            : '<strong style="color:#0284c7;">Tgl ' + r.tgl_fixed + ' / bln</strong>'));
 
-      var jadwalSub = r.is_gratis
-        ? 'Akun Freedom / Fasum'
-        : (isAnniv ? 'Tgl / Bln / Thn' : 'Siklus Bulanan Tetap');
+      var jadwalSub = isNonaktif
+        ? 'Secret PPPoE Disabled'
+        : (r.is_gratis
+          ? 'Akun Freedom / Fasum'
+          : (isAnniv ? 'Tgl / Bln / Thn' : 'Siklus Bulanan Tetap'));
 
       var stBadge = '';
       var infoTelat = '';
-      if (r.is_gratis) {
+      if (isNonaktif) {
+        stBadge = '<span class="tag" style="background:#334155; color:#f8fafc;">NONAKTIF</span>';
+        infoTelat = '<span style="font-size:11px; color:#64748b;">Putus Langganan / Disabled</span>';
+      } else if (r.is_gratis) {
         stBadge = '<span class="tag tag-Freedom">FREE / FASUM</span>';
         infoTelat = '<span style="font-size:11px; color:#15803d;">Kebal Isolir Otomatis</span>';
       } else if (isLunas) {
@@ -10497,24 +10531,29 @@
       }
 
       var btnWaHtml = '';
-      if (!r.is_gratis && isLunas) {
+      if (!isNonaktif && !r.is_gratis && isLunas) {
         btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'LUNAS\', \'' + idPsbEsc + '\')" class="btn btn-sm btn-wa"><i class="fa-brands fa-whatsapp"></i> Kirim WA</button>';
-      } else if (!r.is_gratis && (isIsolir || r.hari_telat >= 1)) {
+      } else if (!isNonaktif && !r.is_gratis && (isIsolir || r.hari_telat >= 1)) {
         btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'ISOLIR\', \'' + idPsbEsc + '\')" class="btn btn-sm btn-danger"><i class="fa-brands fa-whatsapp"></i> WA Isolir</button>';
-      } else if (!r.is_gratis && (r.hari_telat === -1 || r.hari_telat === 0)) {
+      } else if (!isNonaktif && !r.is_gratis && (r.hari_telat === -1 || r.hari_telat === 0)) {
         btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'TAGIH\', \'' + idPsbEsc + '\')" class="btn btn-sm btn-map"><i class="fa-brands fa-whatsapp"></i> Tagih WA</button>';
       }
 
-      var btnLunasCepat = (!r.is_gratis && !isLunas)
+      var btnLunasCepat = (!isNonaktif && !r.is_gratis && !isLunas)
         ? '<button type="button" onclick="tandaiLunasCepat(\'' + idPsbEsc + '\')" class="btn btn-sm btn-wa" title="Tandai Lunas & Catat ke Keuangan"><i class="fa-solid fa-check"></i> Lunas</button>'
         : '';
 
-      var rowStateClass = r.is_gratis ? 'bill-row-gratis'
-        : (isIsolir ? 'bill-row-isolir'
-          : (isLunas ? 'bill-row-lunas' : 'bill-row-belum'));
+      var btnNonaktif = (!isNonaktif && isIsolir)
+        ? '<button type="button" onclick="nonaktifkanKlienTerisolir(\'' + idPsbEsc + '\')" class="btn btn-sm" style="background:#334155; color:#fff;" title="Putus Langganan & Disable PPPoE MikroTik"><i class="fa-solid fa-user-slash"></i> Nonaktif</button>'
+        : '';
+
+      var rowStateClass = isNonaktif ? 'bill-row-gratis'
+        : (r.is_gratis ? 'bill-row-gratis'
+          : (isIsolir ? 'bill-row-isolir'
+            : (isLunas ? 'bill-row-lunas' : 'bill-row-belum')));
 
       htmlRows +=
-        '<tr class="bill-item-row ' + rowStateClass + '">' +
+        '<tr class="bill-item-row ' + rowStateClass + '"' + (isNonaktif ? ' style="opacity:0.72;"' : '') + '>' +
           '<td data-label="Pelanggan" class="bill-col-plg">' +
             '<div class="bill-card-top">' +
               '<div class="bill-plg-main">' +
@@ -10547,6 +10586,7 @@
             '<div class="bill-action-bar">' +
               btnLunasCepat +
               btnWaHtml +
+              btnNonaktif +
               '<button type="button" onclick="bukaEditBilling(\'' + idPsbEsc + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-sliders"></i> Atur</button>' +
             '</div>' +
           '</td>' +
@@ -10567,6 +10607,7 @@
   }
 
   function bukaEditBilling(idPsb) {
+    pastikanOpsiNonaktifBilling();
     var allData = getMergedBillingData();
     var r = allData.find(function (x) { return String(x.id_psb) === String(idPsb); });
     if (!r) return;
@@ -10618,16 +10659,21 @@
     var asli = btn.innerHTML;
     btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
 
+    var idPsb = document.getElementById('bill-id-psb').value;
     var stBaru = document.getElementById('bill-status-bayar').value;
+    var allData = getMergedBillingData();
+    var rLama = allData.find(function (x) { return String(x.id_psb) === String(idPsb); });
+
     var payload = {
-      id_psb: document.getElementById('bill-id-psb').value,
+      id_psb: idPsb,
       tipe_billing: document.getElementById('bill-tipe').value,
       tgl_fixed: document.getElementById('bill-tgl-fixed').value,
       tgl_anniversary: document.getElementById('bill-tgl-anniv').value,
       nominal: document.getElementById('bill-nominal').value,
       status_bayar: stBaru,
       no_invoice: stBaru === 'Lunas' ? generateNomorInvoice() : '',
-      expected_updated_at: billingEditUpdatedAt
+      expected_updated_at: billingEditUpdatedAt,
+      izinkan_aktifkan_kembali: Boolean(rLama && rLama.is_nonaktif && stBaru !== 'Nonaktif')
     };
 
     google.script.run
@@ -10644,6 +10690,33 @@
         alert('Gagal menyimpan billing:\n' + err.message);
       })
       .simpanAtauUpdateBilling(payload);
+  }
+
+  function nonaktifkanKlienTerisolir(idPsb) {
+    var allData = getMergedBillingData();
+    var r = allData.find(function (x) { return String(x.id_psb) === String(idPsb); });
+    if (!r) return;
+
+    var konfirmasi = confirm(
+      'NONAKTIFKAN (Putus Langganan) klien berikut?\n\n' +
+      '• Pelanggan: ' + r.nama + ' (' + r.id_secret + ')\n' +
+      '• Status di Data PSB & Billing diubah menjadi NONAKTIF\n' +
+      '• Secret PPPoE di MikroTik otomatis di-DISABLE\n' +
+      '• Tagihan bulanan & auto-isolir dihentikan'
+    );
+    if (!konfirmasi) return;
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        terapkanHasilSimpanBilling(res);
+        if (res && res.conflict) {
+          alert(res.message);
+        }
+      })
+      .withFailureHandler(function (err) {
+        alert('Gagal menonaktifkan pelanggan di server / MikroTik:\n' + err.message);
+      })
+      .nonaktifkanPelangganDariBilling(r.id_psb, r.updated_at || '');
   }
 
   function tandaiLunasCepat(idPsb) {
