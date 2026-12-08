@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261208-195039";
+  var CURRENT_BUILD = "20261208-200807";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -56,6 +56,7 @@
   var failsafeTimer = null;
   var dashRefreshTimer = null;
   var toastTimer = null;
+  var lastCacheSyncWarnAt = 0;
 
   window.pwToast = function(pesan, tipe) {
     if (!document.body) return;
@@ -161,10 +162,8 @@
     })
     .catch(function(err) {
       if (timeoutId) clearTimeout(timeoutId);
-      if (sisaPercobaan > 0) {
-        if (!/^get/i.test(fnName)) {
-          window.pwToast("Sinyal tidak stabil, mencoba kirim ulang...", "warn");
-        }
+      var bolehRetry = /^get/i.test(fnName);
+      if (bolehRetry && sisaPercobaan > 0) {
         return new Promise(function(resolve) {
           setTimeout(resolve, 1200);
         }).then(function() {
@@ -252,6 +251,13 @@
               } else {
                 console.error("GAS API Error [" + fnName + "]:", err);
               }
+            } else {
+              var nowWarn = Date.now();
+              if (nowWarn - lastCacheSyncWarnAt > 30000) {
+                lastCacheSyncWarnAt = nowWarn;
+                window.pwToast("Gagal sinkronisasi data terbaru, menampilkan cache lokal.", "warn");
+              }
+              console.warn("Background SWR sync failed [" + fnName + "]:", err);
             }
           });
         };
@@ -270,8 +276,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-195039">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-195039">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-200807">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-200807">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3130,7 +3136,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-195039" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-200807" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3175,7 +3181,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-195039" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-200807" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -5962,6 +5968,68 @@
     hotspot: false,
     broadcast: false
   };
+  var _lastModuleSyncAt = {};
+
+  function pwHitungFingerprintBaris(rowArr) {
+    if (!Array.isArray(rowArr)) return '';
+    return rowArr.map(function (v) {
+      return String(v === null || v === undefined ? '' : v).trim();
+    }).join('|~|');
+  }
+
+  function pwSedangMembukaFormEdit() {
+    var ids = [
+      'box-form-infra', 'box-form-paket', 'box-form-psb',
+      'box-form-billing', 'box-form-cf', 'box-form-pk',
+      'box-form-tpl', 'box-form-user', 'modal-tiket',
+      'box-form-generate-hs', 'box-form-profile-hs'
+    ];
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (el && el.style.display && el.style.display !== 'none') {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function pwSyncModul(namaModul, minAgeMs) {
+    var now = Date.now();
+    var jeda = (typeof minAgeMs === 'number') ? minAgeMs : 15000;
+    if (now - (_lastModuleSyncAt[namaModul] || 0) < jeda) return;
+    _lastModuleSyncAt[namaModul] = now;
+
+    if (namaModul === 'psb' && typeof refreshPsb === 'function') refreshPsb();
+    else if (namaModul === 'infra' && typeof refreshInfra === 'function') refreshInfra();
+    else if (namaModul === 'paket' && typeof refreshPaket === 'function') refreshPaket();
+    else if (namaModul === 'billing' && typeof refreshBilling === 'function') refreshBilling(true);
+    else if (namaModul === 'keuangan' && typeof refreshSemuaKeuangan === 'function') refreshSemuaKeuangan();
+    else if (namaModul === 'broadcast' && typeof refreshBroadcast === 'function') {
+      flagLazyLoaded.broadcast = true;
+      refreshBroadcast();
+    } else if (namaModul === 'users' && typeof refreshUsers === 'function') refreshUsers();
+    else if (namaModul === 'ticketing' && typeof muatDataTiketing === 'function') muatDataTiketing();
+  }
+
+  function pwSyncSection(sectionId, minAgeMs) {
+    var map = {
+      'sec-dashboard': ['psb', 'billing', 'keuangan', 'infra'],
+      'sec-infra': ['infra'],
+      'sec-paket': ['paket'],
+      'sec-psb': ['psb', 'infra', 'paket'],
+      'sec-pelanggan': ['psb', 'billing'],
+      'sec-billing': ['billing', 'psb'],
+      'sec-keuangan': ['keuangan'],
+      'sec-mapping': ['infra', 'psb'],
+      'sec-broadcast': ['broadcast', 'psb', 'billing'],
+      'sec-users': ['users']
+    };
+    var daftar = map[sectionId];
+    if (!daftar) return;
+    for (var i = 0; i < daftar.length; i++) {
+      pwSyncModul(daftar[i], minAgeMs);
+    }
+  }
 
   // Pelindung Global: Mencegah fetch ke Google Apps Script menggantung selamanya (Max 25 detik)
   (function () {
@@ -6030,6 +6098,7 @@
       if (Array.isArray(window.listPsb) && window.listPsb.length > 0) {
         if (typeof renderTabelPsb === 'function') renderTabelPsb();
       } else if (typeof refreshPsb === 'function') {
+        _lastModuleSyncAt.psb = Date.now();
         refreshPsb();
       }
     } else if (sectionId === 'sec-pelanggan' && typeof muatHalamanPelanggan === 'function') {
@@ -6046,10 +6115,15 @@
       }
       if (!flagLazyLoaded.broadcast && typeof refreshBroadcast === 'function') {
         flagLazyLoaded.broadcast = true;
+        _lastModuleSyncAt.broadcast = Date.now();
         refreshBroadcast();
       }
     } else if (sectionId === 'sec-mikrotik' && typeof muatHalamanMikrotik === 'function') {
       muatHalamanMikrotik();
+    }
+
+    if (!pwSedangMembukaFormEdit()) {
+      pwSyncSection(sectionId, 15000);
     }
 
     toggleSidebar(false);
@@ -6159,14 +6233,15 @@
     }
 
     var antreanModul = [
-      function () { if (typeof refreshPsb === 'function') refreshPsb(); },
-      function () { if (typeof refreshPaket === 'function') refreshPaket(); },
-      function () { if (typeof refreshInfra === 'function') refreshInfra(); },
-      function () { if (typeof refreshBilling === 'function') refreshBilling(); },
-      function () { if (typeof refreshSemuaKeuangan === 'function') refreshSemuaKeuangan(); },
+      function () { if (typeof refreshPsb === 'function') { _lastModuleSyncAt.psb = Date.now(); refreshPsb(); } },
+      function () { if (typeof refreshPaket === 'function') { _lastModuleSyncAt.paket = Date.now(); refreshPaket(); } },
+      function () { if (typeof refreshInfra === 'function') { _lastModuleSyncAt.infra = Date.now(); refreshInfra(); } },
+      function () { if (typeof refreshBilling === 'function') { _lastModuleSyncAt.billing = Date.now(); refreshBilling(); } },
+      function () { if (typeof refreshSemuaKeuangan === 'function') { _lastModuleSyncAt.keuangan = Date.now(); refreshSemuaKeuangan(); } },
       function () {
         if (typeof refreshBroadcast === 'function') {
           flagLazyLoaded.broadcast = true;
+          _lastModuleSyncAt.broadcast = Date.now();
           refreshBroadcast();
         }
       }
@@ -6177,6 +6252,35 @@
         try { tugas(); } catch (e) { console.error(e); }
       }, (urutan + 1) * 600);
     });
+
+    if (!window.__pwMultiUserSyncInitialized) {
+      window.__pwMultiUserSyncInitialized = true;
+
+      function jalankanSinkronisasiLatarBelakang(minAgeMs) {
+        if (document.visibilityState !== 'visible') return;
+        var loginOverlay = document.getElementById('auth-login-overlay');
+        if (loginOverlay && loginOverlay.style.display !== 'none') return;
+        if (pwSedangMembukaFormEdit()) return;
+
+        var activeSec = document.querySelector('.page-section.active');
+        if (!activeSec) return;
+        if (activeSec.id === 'sec-ticketing') {
+          pwSyncModul('ticketing', minAgeMs);
+        } else {
+          pwSyncSection(activeSec.id, minAgeMs);
+        }
+      }
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') {
+          jalankanSinkronisasiLatarBelakang(15000);
+        }
+      });
+
+      setInterval(function () {
+        jalankanSinkronisasiLatarBelakang(40000);
+      }, 45000);
+    }
   }
 
   if (document.readyState === 'loading') {
@@ -6689,6 +6793,7 @@
   var infraStreetLayer = null;
   var infraSatLayer = null;
   var isCoordEditableInfra = false;
+  var infraEditFp = '';
 
   function inisialisasiPetaInfra(latDefault, lngDefault) {
     var lat = parseFloat(latDefault);
@@ -6867,6 +6972,7 @@
   }
 
   function tutupFormInfra() {
+    infraEditFp = '';
     document.getElementById('box-form-infra').style.display = 'none';
     document.getElementById('formInfra').reset();
     document.getElementById('edit-id-infra').value = '';
@@ -6943,6 +7049,7 @@
   function mulaiEditInfra(id) {
     var r = listInfra.find(function (x) { return x[0] === id; });
     if (!r) return;
+    infraEditFp = (typeof pwHitungFingerprintBaris === 'function') ? pwHitungFingerprintBaris(r) : '';
     document.getElementById('box-form-infra').style.display = 'block';
     document.getElementById('box-form-infra').style.borderTopColor = '#f59e0b';
     document.getElementById('edit-id-infra').value = r[0];
@@ -6992,7 +7099,8 @@
       port: document.getElementById('in-port').value,
       gps: document.getElementById('in-gps').value,
       status: document.getElementById('pilih-status-infra').value,
-      catatan: document.getElementById('in-catatan-infra').value
+      catatan: document.getElementById('in-catatan-infra').value,
+      expected_row_fp: infraEditFp
     };
     var fn = payload.id_infra ? 'updateDataInfra' : 'simpanDataInfra';
     google.script.run
@@ -7012,8 +7120,12 @@
         tutupFormInfra();
         updateUplink();
         renderTabelInfra();
+        if (typeof isiDropdownPsb === 'function') isiDropdownPsb();
         if (typeof updateDropdownOdp === 'function') updateDropdownOdp();
         if (typeof renderTabelDirektoriMap === 'function') renderTabelDirektoriMap();
+        if (res && res.conflict) {
+          alert(res.message);
+        }
       })
       .withFailureHandler(function (err) {
         btn.disabled = false; btn.innerHTML = asli;
@@ -7035,6 +7147,8 @@
   }
 </script>
   <script>
+  var paketEditFp = '';
+
   function cekModeTipePaket() {
     var tipeEl = document.getElementById('pilih-tipe-paket');
     var namaEl = document.getElementById('in-nama-paket');
@@ -7061,6 +7175,7 @@
   }
 
   function bukaFormPaket() {
+    paketEditFp = '';
     document.getElementById('formPaket').reset();
     document.getElementById('edit-id-paket').value = '';
     document.getElementById('title-form-paket').innerText = 'Tambah Paket Internet Baru';
@@ -7073,6 +7188,7 @@
   }
 
   function tutupFormPaket() {
+    paketEditFp = '';
     document.getElementById('box-form-paket').style.display = 'none';
     document.getElementById('formPaket').reset();
     document.getElementById('edit-id-paket').value = '';
@@ -7124,6 +7240,7 @@
   function mulaiEditPaket(id) {
     var p = listPaket.find(function(x) { return x[0] === id; });
     if (!p) return;
+    paketEditFp = (typeof pwHitungFingerprintBaris === 'function') ? pwHitungFingerprintBaris(p) : '';
 
     document.getElementById('box-form-paket').style.display = 'block';
     document.getElementById('box-form-paket').style.borderTopColor = '#f59e0b';
@@ -7159,13 +7276,21 @@
       harga: isIsolir ? 0 : document.getElementById('in-harga').value,
       tipe: tipeVal,
       status: document.getElementById('pilih-status-paket').value,
-      keterangan: document.getElementById('in-ket-paket').value
+      keterangan: document.getElementById('in-ket-paket').value,
+      expected_row_fp: paketEditFp
     };
 
     var fn = payload.id_paket ? 'updateDataPaket' : 'simpanDataPaket';
     google.script.run
       .withSuccessHandler(function(res) {
         btn.disabled = false; btn.innerHTML = asli;
+        if (res && res.conflict) {
+          listPaket = res.list || [];
+          tutupFormPaket();
+          renderTabelPaket();
+          alert(res.message);
+          return;
+        }
         listPaket = res || [];
         tutupFormPaket();
         renderTabelPaket();
@@ -7984,6 +8109,7 @@
   var BASE_URL_APP_TIKET = 'https://pandawadotnet.github.io/pandawa-app/daftar.html';
   var FILTER_STATUS_TIKET = 'ALL';
   var ACTIVE_UNIQUE_TICKET_ID = '';
+  var tiketEditFp = '';
 
   function buildUrlFormDaftar(ticketId) {
     var base = BASE_URL_APP_TIKET || 'https://pandawadotnet.github.io/pandawa-app/daftar.html';
@@ -8509,6 +8635,7 @@
   }
 
   function bukaModalTiketBaru() {
+    tiketEditFp = '';
     document.getElementById('modal-tiket-title').textContent = 'Buat Tiket Pemasangan Baru';
     document.getElementById('formTiketAdmin').reset();
     document.getElementById('tkt-id').value = '';
@@ -8522,6 +8649,7 @@
   function bukaModalEditTiket(idTiket) {
     var r = DATA_TIKET_CACHE.find(function (item) { return item[0] === idTiket; });
     if (!r) return;
+    tiketEditFp = (typeof pwHitungFingerprintBaris === 'function') ? pwHitungFingerprintBaris(r) : '';
 
     isiDropdownModalTiket();
 
@@ -8571,6 +8699,7 @@
   }
 
   function tutupModalTiket() {
+    tiketEditFp = '';
     document.getElementById('modal-tiket').style.display = 'none';
   }
 
@@ -8597,7 +8726,8 @@
       biaya_psb: document.getElementById('tkt-biaya').value,
       id_secret: document.getElementById('tkt-secret').value,
       password_secret: document.getElementById('tkt-pass').value,
-      catatan: document.getElementById('tkt-catatan').value
+      catatan: document.getElementById('tkt-catatan').value,
+      expected_row_fp: tiketEditFp
     };
 
     google.script.run
@@ -8608,6 +8738,9 @@
         DATA_TIKET_CACHE = res.list || [];
         updateCounterTiket();
         renderTabelTiketing();
+        if (res && res.conflict) {
+          alert(res.message);
+        }
       })
       .withFailureHandler(function (err) {
         btn.disabled = false;
@@ -8654,6 +8787,13 @@
 
     google.script.run
       .withSuccessHandler(function (res) {
+        if (res && res.conflict) {
+          DATA_TIKET_CACHE = (res.tiketData && res.tiketData.list) || [];
+          updateCounterTiket();
+          renderTabelTiketing();
+          alert(res.message);
+          return;
+        }
         alert('Berhasil! Tiket telah masuk ke Data PSB (' + (res.psbResult && res.psbResult.row ? res.psbResult.row[0] : 'OK') + ') dan akun PPPoE MikroTik telah dibuat.');
         DATA_TIKET_CACHE = res.tiketData.list || [];
         if (ACTIVE_UNIQUE_TICKET_ID === idTiket) {
@@ -8690,7 +8830,8 @@
         password_secret: r[14],
         biaya_psb: r[15],
         nama_wifi: r[18] || '',
-        password_wifi: r[19] || ''
+        password_wifi: r[19] || '',
+        expected_row_fp: (typeof pwHitungFingerprintBaris === 'function') ? pwHitungFingerprintBaris(r) : ''
       });
   }
 </script>
@@ -8705,6 +8846,7 @@
   var psbSatLayer = null;
   var isCoordEditablePsb = false;
   var DEFAULT_PASSWORD_PSB = 'pandawa2026';
+  var psbEditFp = '';
 
   function setValPsbSafe(id, val) {
     var el = document.getElementById(id);
@@ -9066,6 +9208,7 @@
   }
 
   function tutupFormPsb() {
+    psbEditFp = '';
     var boxForm = document.getElementById('box-form-psb');
     if (boxForm) boxForm.style.display = 'none';
     var form = document.getElementById('formPsb');
@@ -9183,6 +9326,7 @@
       return;
     }
 
+    psbEditFp = (typeof pwHitungFingerprintBaris === 'function') ? pwHitungFingerprintBaris(r) : '';
     var namaUpper = String(r[3] || '').trim().toUpperCase();
 
     var boxForm = document.getElementById('box-form-psb');
@@ -9356,7 +9500,8 @@
       opm: (document.getElementById('psb-opm') || {}).value || '',
       sn_ont: (document.getElementById('psb-sn') || {}).value || '',
       biaya_psb: (document.getElementById('psb-biaya') || {}).value || '',
-      status_layanan: statusDipilih
+      status_layanan: statusDipilih,
+      expected_row_fp: psbEditFp
     };
 
     var fn = payload.id_psb ? 'updateDataPsb' : 'simpanDataPsb';
@@ -9365,6 +9510,20 @@
         if (btn) {
           btn.disabled = false;
           btn.innerHTML = asli;
+        }
+
+        if (res && res.conflict) {
+          if (Array.isArray(res.rows)) {
+            listPsb = res.rows;
+            window.listPsb = listPsb;
+          }
+          tutupFormPsb();
+          renderTabelPsb();
+          if (typeof muatHalamanPelanggan === 'function') muatHalamanPelanggan();
+          if (typeof renderTabelBilling === 'function') renderTabelBilling();
+          if (typeof renderDashboard === 'function') renderDashboard();
+          alert(res.message);
+          return;
         }
 
         if (Array.isArray(res)) {
@@ -10784,6 +10943,8 @@
   <script>
   var listCashflow = [];
   var listPiutang = [];
+  var cfEditFp = '';
+  var pkEditFp = '';
 
   var kategoriCashflowMap = {
     'Pemasukan': [
@@ -10895,6 +11056,7 @@
   }
 
   function bukaFormCf() {
+    cfEditFp = '';
     document.getElementById('formCf').reset();
     document.getElementById('cf-id').value = '';
     document.getElementById('cf-tanggal').value = new Date().toISOString().split('T')[0];
@@ -10908,6 +11070,7 @@
   }
 
   function tutupFormCf() {
+    cfEditFp = '';
     document.getElementById('box-form-cf').style.display = 'none';
     document.getElementById('formCf').reset();
     document.getElementById('cf-id').value = '';
@@ -10993,6 +11156,7 @@
   function mulaiEditCf(id) {
     var r = listCashflow.find(function (x) { return x[0] === id; });
     if (!r) return;
+    cfEditFp = (typeof pwHitungFingerprintBaris === 'function') ? pwHitungFingerprintBaris(r) : '';
 
     document.getElementById('box-form-cf').style.display = 'block';
     document.getElementById('box-form-cf').style.borderTopColor = '#f59e0b';
@@ -11027,13 +11191,22 @@
       nominal: document.getElementById('cf-nominal').value,
       metode: document.getElementById('cf-metode').value,
       referensi: document.getElementById('cf-ref').value,
-      pic: document.getElementById('cf-pic').value
+      pic: document.getElementById('cf-pic').value,
+      expected_row_fp: cfEditFp
     };
 
     var fn = payload.id_trx ? 'updateDataCashflow' : 'simpanDataCashflow';
     google.script.run
       .withSuccessHandler(function (res) {
         btn.disabled = false; btn.innerHTML = asli;
+        if (res && res.conflict) {
+          listCashflow = res.list || [];
+          tutupFormCf();
+          updateStatistikKeuangan();
+          renderTabelCashflow();
+          alert(res.message);
+          return;
+        }
         listCashflow = res || [];
         tutupFormCf();
         updateStatistikKeuangan();
@@ -11058,6 +11231,7 @@
   // LOGIKA PIUTANG & HUTANG (DEBITUR & KREDITUR)
   // ==========================================
   function bukaFormPk() {
+    pkEditFp = '';
     document.getElementById('formPk').reset();
     document.getElementById('pk-id').value = '';
     document.getElementById('pk-tgl-trx').value = new Date().toISOString().split('T')[0];
@@ -11071,6 +11245,7 @@
   }
 
   function tutupFormPk() {
+    pkEditFp = '';
     document.getElementById('box-form-pk').style.display = 'none';
     document.getElementById('formPk').reset();
     document.getElementById('pk-id').value = '';
@@ -11196,6 +11371,7 @@
   function mulaiEditPk(id) {
     var r = listPiutang.find(function (x) { return x[0] === id; });
     if (!r) return;
+    pkEditFp = (typeof pwHitungFingerprintBaris === 'function') ? pwHitungFingerprintBaris(r) : '';
 
     document.getElementById('box-form-pk').style.display = 'block';
     document.getElementById('box-form-pk').style.borderTopColor = '#f59e0b';
@@ -11230,13 +11406,22 @@
       total: document.getElementById('pk-total').value,
       dibayar: document.getElementById('pk-dibayar').value,
       tgl_transaksi: document.getElementById('pk-tgl-trx').value,
-      jatuh_tempo: document.getElementById('pk-tempo').value
+      jatuh_tempo: document.getElementById('pk-tempo').value,
+      expected_row_fp: pkEditFp
     };
 
     var fn = payload.id_pk ? 'updateDataPiutang' : 'simpanDataPiutang';
     google.script.run
       .withSuccessHandler(function (res) {
         btn.disabled = false; btn.innerHTML = asli;
+        if (res && res.conflict) {
+          listPiutang = res.list || [];
+          tutupFormPk();
+          updateStatistikKeuangan();
+          renderTabelPiutang();
+          alert(res.message);
+          return;
+        }
         listPiutang = res || [];
         tutupFormPk();
         updateStatistikKeuangan();
@@ -11262,10 +11447,18 @@
       total: r[5],
       dibayar: r[5],
       tgl_transaksi: r[8],
-      jatuh_tempo: (r[9] === '-') ? '' : r[9]
+      jatuh_tempo: (r[9] === '-') ? '' : r[9],
+      expected_row_fp: (typeof pwHitungFingerprintBaris === 'function') ? pwHitungFingerprintBaris(r) : ''
     };
 
     google.script.run.withSuccessHandler(function (res) {
+      if (res && res.conflict) {
+        listPiutang = res.list || [];
+        updateStatistikKeuangan();
+        renderTabelPiutang();
+        alert(res.message);
+        return;
+      }
       listPiutang = res || [];
       updateStatistikKeuangan();
       renderTabelPiutang();
