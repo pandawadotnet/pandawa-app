@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261208-145819";
+  var CURRENT_BUILD = "20261208-162023";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -270,8 +270,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-145819">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-145819">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-162023">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-162023">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3130,7 +3130,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-145819" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-162023" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3175,7 +3175,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-145819" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-162023" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -9957,6 +9957,14 @@
     return [];
   }
 
+  function getTodayLocalIsoBilling() {
+    var now = new Date();
+    var y = now.getFullYear();
+    var m = String(now.getMonth() + 1).padStart(2, '0');
+    var d = String(now.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + d;
+  }
+
   function refreshBilling(skipAutoIsolir) {
     lastBillingFetchTime = Date.now();
     google.script.run.withSuccessHandler(function (res) {
@@ -10032,7 +10040,7 @@
   function tambahSatuBulanIso(isoDateStr) {
     var clean = String(isoDateStr || '').split('T')[0];
     if (!clean || clean.indexOf('-') === -1) {
-      clean = new Date().toISOString().split('T')[0];
+      clean = getTodayLocalIsoBilling();
     }
     var parts = clean.split('-');
     var y = parseInt(parts[0], 10);
@@ -10052,7 +10060,7 @@
   function tambahTigaTahunIso(isoDateStr) {
     var clean = String(isoDateStr || '').split('T')[0];
     if (!clean || clean.indexOf('-') === -1) {
-      clean = new Date().toISOString().split('T')[0];
+      clean = getTodayLocalIsoBilling();
     }
     var parts = clean.split('-');
     var y = parseInt(parts[0], 10) + 1;
@@ -10644,11 +10652,20 @@
     if (!r) return;
 
     var nextAnniv = r.tgl_anniversary;
+    var todayIso = getTodayLocalIsoBilling();
 
     if (r.tipe_billing === 'Anniversary Billing' && r.tgl_anniversary && r.tgl_anniversary.indexOf('-') !== -1) {
-      if (confirm('Tandai LUNAS untuk ' + r.nama + ' (Rp ' + r.nominal.toLocaleString('id-ID') + ')?\n\n• Pemasukan otomatis dicatat ke menu Keuangan\n• Status Isolir (jika ada) otomatis dibuka\n• Jatuh tempo diperpanjang +1 bulan ke depan')) {
-        nextAnniv = tambahSatuBulanIso(r.tgl_anniversary);
-      } else {
+      var sedangIsolir = (r.status_bayar === 'Isolir' || r.status_layanan === 'Isolir');
+      var calonTempoNormal = tambahSatuBulanIso(r.tgl_anniversary);
+      var resetDariTglBayar = sedangIsolir || (calonTempoNormal <= todayIso);
+
+      nextAnniv = resetDariTglBayar ? tambahSatuBulanIso(todayIso) : calonTempoNormal;
+
+      var infoPerpanjangan = resetDariTglBayar
+        ? '• Jatuh tempo baru: ' + formatTanggalBilling(nextAnniv) + ' (+1 bulan dari tanggal bayar hari ini)'
+        : '• Jatuh tempo diperpanjang ke: ' + formatTanggalBilling(nextAnniv);
+
+      if (!confirm('Tandai LUNAS untuk ' + r.nama + ' (Rp ' + r.nominal.toLocaleString('id-ID') + ')?\n\n• Pemasukan otomatis dicatat ke menu Keuangan\n• Status Isolir (jika ada) otomatis dibuka\n' + infoPerpanjangan)) {
         return;
       }
     } else {
