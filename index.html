@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261208-200807";
+  var CURRENT_BUILD = "20261208-224512";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -276,8 +276,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-200807">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-200807">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-224512">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-224512">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -725,7 +725,7 @@
     border: 1px solid #fde68a;
   }
 
-  .tag-Freedom {
+  .tag-purple {
     background: #f3e8ff;
     color: #7e22ce;
   }
@@ -3052,6 +3052,10 @@
       width: 100%;
     }
 
+    #psb-filter-odp {
+      grid-column: 1 / -1;
+    }
+
     .psb-filter-bar select {
       width: 100%;
       font-size: 14px;
@@ -3136,7 +3140,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-200807" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-224512" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3181,7 +3185,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-200807" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-224512" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -4402,8 +4406,7 @@
   <div class="header-bar">
     <div>
       <h2>Data PSB & Pelanggan</h2>
-      <span style="color:#64748b; font-size:13px;">Manajemen Pemasangan Baru (Kriteria: Pelanggan, Member VIP, &
-        Freedom)</span>
+      <span style="color:#64748b; font-size:13px;">Manajemen Pemasangan Baru (Kriteria: Pelanggan &amp; Member VIP)</span>
     </div>
     <div class="header-actions">
       <div class="excel-dropdown">
@@ -4450,7 +4453,6 @@
           <select id="psb-kriteria" required>
             <option value="Pelanggan">Pelanggan</option>
             <option value="Member VIP">Member VIP</option>
-            <option value="Freedom">Freedom</option>
           </select>
         </div>
 
@@ -4633,11 +4635,13 @@
           <i class="fa-solid fa-magnifying-glass"></i>
           <input type="text" id="psb-search" oninput="renderTabelPsb()" placeholder="Cari Nama atau ID Secret...">
         </div>
+        <select id="psb-filter-odp" onchange="renderTabelPsb()">
+          <option value="ALL">Semua ODP</option>
+        </select>
         <select id="filter-kriteria" onchange="renderTabelPsb()">
           <option value="ALL">Semua Kriteria</option>
           <option value="Pelanggan">Pelanggan</option>
           <option value="Member VIP">Member VIP</option>
-          <option value="Freedom">Freedom</option>
         </select>
         <button type="button" class="btn btn-outline btn-sm" onclick="refreshPsb()"><i
             class="fa-solid fa-arrows-rotate"></i> Refresh</button>
@@ -9089,6 +9093,41 @@
       selOdp.innerHTML = optOdp;
       if (curOdp) selOdp.value = curOdp;
     }
+
+    isiDropdownFilterOdpPsb();
+  }
+
+  function isiDropdownFilterOdpPsb() {
+    var sel = document.getElementById('psb-filter-odp');
+    if (!sel) return;
+
+    var daftarPsb = Array.isArray(listPsb) ? listPsb : [];
+    var prev = sel.value || 'ALL';
+    var counts = {};
+
+    for (var i = 0; i < daftarPsb.length; i++) {
+      var odp = String(daftarPsb[i][11] || '-').trim();
+      counts[odp] = (counts[odp] || 0) + 1;
+    }
+
+    sel.innerHTML = '';
+    var optAll = document.createElement('option');
+    optAll.value = 'ALL';
+    optAll.text = 'Semua ODP (' + daftarPsb.length + ')';
+    sel.appendChild(optAll);
+
+    Object.keys(counts).sort().forEach(function (odpKey) {
+      var opt = document.createElement('option');
+      opt.value = odpKey;
+      opt.text = odpKey + ' (' + counts[odpKey] + ' Klien)';
+      sel.appendChild(opt);
+    });
+
+    if (prev === 'ALL' || Object.prototype.hasOwnProperty.call(counts, prev)) {
+      sel.value = prev;
+    } else {
+      sel.value = 'ALL';
+    }
   }
 
   function updateDropdownPortOdp(portTerpilihSaatEdit) {
@@ -9224,21 +9263,28 @@
   function renderTabelPsb() {
     var elFilter = document.getElementById('filter-kriteria');
     var f = elFilter ? elFilter.value : 'ALL';
+    var elFilterOdp = document.getElementById('psb-filter-odp');
+    var daftarPsb = Array.isArray(listPsb) ? listPsb : [];
+    if (elFilterOdp && elFilterOdp.options.length <= 1 && daftarPsb.length > 0) {
+      isiDropdownFilterOdpPsb();
+    }
+    var fOdp = elFilterOdp ? elFilterOdp.value : 'ALL';
     var elSearch = document.getElementById('psb-search');
     var key = (elSearch ? elSearch.value : '').toLowerCase().trim();
     var tb = document.getElementById('tabel-psb');
     if (!tb) return;
 
-    var daftarPsb = Array.isArray(listPsb) ? listPsb : [];
     var rows = daftarPsb.filter(function (r) {
-      var kriteriaRow = (r[1] === 'Rumahan / Personal' || !r[1]) ? 'Pelanggan' : String(r[1]);
+      var kriteriaRow = (r[1] === 'Rumahan / Personal' || r[1] === 'Freedom' || !r[1]) ? 'Pelanggan' : String(r[1]);
       var matchKriteria = (f === 'ALL' || kriteriaRow === f || String(r[1]) === f);
+      var odpRaw = String(r[11] || '-').trim();
+      var matchOdp = (fOdp === 'ALL' || odpRaw === fOdp);
       var namaStr = String(r[3] || '').toLowerCase();
       var secretStr = String(r[2] || '').toLowerCase();
       var desaStr = String(r[7] || '').toLowerCase();
-      var odpStr = String(r[11] || '').toLowerCase();
+      var odpStr = odpRaw.toLowerCase();
       var matchKey = !key || namaStr.indexOf(key) !== -1 || secretStr.indexOf(key) !== -1 || desaStr.indexOf(key) !== -1 || odpStr.indexOf(key) !== -1;
-      return matchKriteria && matchKey;
+      return matchKriteria && matchOdp && matchKey;
     });
 
     var infoEl = document.getElementById('info-jumlah-psb');
@@ -9254,8 +9300,8 @@
       var r = rows[i];
       var idPsbEsc = String(r[0] || '').replace(/'/g, "\\'");
       var namaUpper = String(r[3] || '').toUpperCase();
-      var kriteria = (r[1] === 'Rumahan / Personal' || !r[1]) ? 'Pelanggan' : String(r[1]);
-      var badgeCls = kriteria === 'Member VIP' ? 'tag-VIP' : (kriteria === 'Freedom' ? 'tag-Freedom' : 'tag-Pelanggan');
+      var kriteria = (r[1] === 'Rumahan / Personal' || r[1] === 'Freedom' || !r[1]) ? 'Pelanggan' : String(r[1]);
+      var badgeCls = kriteria === 'Member VIP' ? 'tag-VIP' : 'tag-Pelanggan';
 
       var statusLay = String(r[18] || 'Aktif').trim();
       var stBadgeCls = statusLay === 'Isolir' ? 'tag-danger' : (statusLay === 'Nonaktif' ? 'tag-nonaktif' : 'tag-aktif');
@@ -9352,7 +9398,7 @@
 
       var selKriteria = document.getElementById('psb-kriteria');
       if (selKriteria) {
-        var kriteriaVal = (r[1] === 'Rumahan / Personal' || !r[1]) ? 'Pelanggan' : String(r[1]).trim();
+        var kriteriaVal = (r[1] === 'Rumahan / Personal' || r[1] === 'Freedom' || !r[1]) ? 'Pelanggan' : String(r[1]).trim();
         var adaKriteria = Array.from(selKriteria.options || []).some(function (o) { return o.value === kriteriaVal; });
         if (!adaKriteria && kriteriaVal) {
           selKriteria.innerHTML += '<option value="' + kriteriaVal + '">' + kriteriaVal + '</option>';
@@ -9518,6 +9564,7 @@
             window.listPsb = listPsb;
           }
           tutupFormPsb();
+          isiDropdownFilterOdpPsb();
           renderTabelPsb();
           if (typeof muatHalamanPelanggan === 'function') muatHalamanPelanggan();
           if (typeof renderTabelBilling === 'function') renderTabelBilling();
@@ -9540,6 +9587,7 @@
         window.listPsb = listPsb;
 
         tutupFormPsb();
+        isiDropdownFilterOdpPsb();
         renderTabelPsb();
         if (typeof muatHalamanPelanggan === 'function') muatHalamanPelanggan();
         if (typeof renderTabelBilling === 'function') renderTabelBilling();
@@ -9571,6 +9619,7 @@
       .withSuccessHandler(function (res) {
         listPsb = Array.isArray(res) ? res : [];
         window.listPsb = listPsb;
+        isiDropdownFilterOdpPsb();
         renderTabelPsb();
         if (typeof muatHalamanPelanggan === 'function') muatHalamanPelanggan();
         if (typeof renderTabelBilling === 'function') renderTabelBilling();
@@ -9600,6 +9649,7 @@
         listPsb = listPsb.filter(function (x) { return String(x[0]) !== String(res.id); });
       }
       window.listPsb = listPsb;
+      isiDropdownFilterOdpPsb();
       renderTabelPsb();
       if (typeof muatHalamanPelanggan === 'function') muatHalamanPelanggan();
       if (typeof renderTabelBilling === 'function') renderTabelBilling();
@@ -10453,7 +10503,7 @@
       if (!tAnniv || tAnniv === '-') tAnniv = defaultAnnivAman;
 
       var nominal = b ? (Number(b[4]) || 0) : defaultHarga;
-      var isGratis = (kriteria === 'Freedom' || nominal <= 0);
+      var isGratis = (nominal <= 0);
       var savedStatus = b ? String(b[5] || 'Belum Bayar') : 'Belum Bayar';
       var updatedAt = b ? String(b[6] || '') : '';
       var statusLayananPsb = String(plg[18] || 'Aktif');
@@ -10643,7 +10693,7 @@
       var isNonaktif = r.is_nonaktif;
 
       var tipeBadge = isAnniv
-        ? '<span class="tag tag-Freedom">Anniversary</span>'
+        ? '<span class="tag tag-purple">Anniversary</span>'
         : '<span class="tag tag-Pelanggan">Fixed</span>';
 
       var jadwalMain = isNonaktif
@@ -10657,7 +10707,7 @@
       var jadwalSub = isNonaktif
         ? 'Secret PPPoE Disabled'
         : (r.is_gratis
-          ? 'Akun Freedom / Fasum'
+          ? 'Non-Tagihan (Rp 0)'
           : (isAnniv ? 'Tgl / Bln / Thn' : 'Siklus Bulanan Tetap'));
 
       var stBadge = '';
@@ -10666,7 +10716,7 @@
         stBadge = '<span class="tag" style="background:#334155; color:#f8fafc;">NONAKTIF</span>';
         infoTelat = '<span style="font-size:11px; color:#64748b;">Putus Langganan / Disabled</span>';
       } else if (r.is_gratis) {
-        stBadge = '<span class="tag tag-Freedom">FREE / FASUM</span>';
+        stBadge = '<span class="tag tag-purple">RP 0</span>';
         infoTelat = '<span style="font-size:11px; color:#15803d;">Kebal Isolir Otomatis</span>';
       } else if (isLunas) {
         stBadge = '<span class="tag tag-aktif">Lunas</span>';
@@ -12245,7 +12295,7 @@
       var item = filtered[i];
       var tipeUp = String(item.tipe || '').toUpperCase();
       var tipeTag = (tipeUp.indexOf('SERVER') !== -1 || tipeUp === 'OLT') ? 'tag-danger'
-        : (tipeUp === 'ODC' ? 'tag-Freedom'
+        : (tipeUp === 'ODC' ? 'tag-purple'
           : (tipeUp === 'ODP' ? 'tag-ODP' : 'tag-Pelanggan'));
 
       var isRedStatus = item.status.indexOf('Isolir') !== -1;
@@ -12585,7 +12635,7 @@
       var kat = String(t[1] || 'Layanan');
       var badgeCls = kat === 'Maintenance' ? 'tag-VIP'
         : (kat === 'Gangguan' ? 'tag-danger'
-          : (kat === 'Tagihan' ? 'tag-Freedom' : 'tag-aktif'));
+          : (kat === 'Tagihan' ? 'tag-purple' : 'tag-aktif'));
 
       grid.innerHTML +=
         '<div class="card bc-tpl-card">' +
