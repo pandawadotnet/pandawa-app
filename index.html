@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261209-221843";
+  var CURRENT_BUILD = "20261209-222726";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -276,8 +276,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261209-221843">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261209-221843">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261209-222726">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261209-222726">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3140,7 +3140,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261209-221843" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261209-222726" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3185,7 +3185,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261209-221843" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261209-222726" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -13396,27 +13396,31 @@
       styleEl = document.createElement('style');
       styleEl.id = styleId;
       styleEl.textContent = [
-        'body.pw-guest-readonly button[type="submit"],',
+        'body.pw-guest-readonly button[type="submit"]:not(#btn-login-submit),',
         'body.pw-guest-readonly .btn-edit,',
-        'body.pw-guest-readonly .btn-danger,',
+        'body.pw-guest-readonly .btn-danger:not([onclick*="logoutAplikasi"]):not(#btn-logout),',
         'body.pw-guest-readonly .btn-wa,',
-        'body.pw-guest-readonly button[onclick*="bukaForm"],',
-        'body.pw-guest-readonly button[onclick*="tambah"],',
-        'body.pw-guest-readonly button[onclick*="simpan"],',
-        'body.pw-guest-readonly button[onclick*="hapus"],',
-        'body.pw-guest-readonly button[onclick*="edit"],',
-        'body.pw-guest-readonly button[onclick*="isolir"],',
-        'body.pw-guest-readonly button[onclick*="nonaktif"],',
-        'body.pw-guest-readonly button[onclick*="tandaiLunas"],',
-        'body.pw-guest-readonly button[onclick*="sync"],',
-        'body.pw-guest-readonly button[onclick*="sinkron"],',
-        'body.pw-guest-readonly button[onclick*="generate"],',
-        'body.pw-guest-readonly button[onclick*="terapkan"],',
-        'body.pw-guest-readonly button[onclick*="reset"],',
-        'body.pw-guest-readonly button[onclick*="proses"],',
-        'body.pw-guest-readonly button[onclick*="kirimWa"],',
-        'body.pw-guest-readonly button[onclick*="import"] {',
+        'body.pw-guest-readonly button[onclick*="bukaForm"]:not([onclick*="logoutAplikasi"]),',
+        'body.pw-guest-readonly button[onclick*="tambah"]:not([onclick*="logoutAplikasi"]),',
+        'body.pw-guest-readonly button[onclick*="simpan"]:not([onclick*="logoutAplikasi"]),',
+        'body.pw-guest-readonly button[onclick*="hapus"]:not([onclick*="logoutAplikasi"]),',
+        'body.pw-guest-readonly button[onclick*="edit"]:not([onclick*="logoutAplikasi"]),',
+        'body.pw-guest-readonly button[onclick*="isolir"]:not([onclick*="logoutAplikasi"]),',
+        'body.pw-guest-readonly button[onclick*="nonaktif"]:not([onclick*="logoutAplikasi"]),',
+        'body.pw-guest-readonly button[onclick*="tandaiLunas"]:not([onclick*="logoutAplikasi"]),',
+        'body.pw-guest-readonly button[onclick*="sync"]:not([onclick*="logoutAplikasi"]),',
+        'body.pw-guest-readonly button[onclick*="sinkron"]:not([onclick*="logoutAplikasi"]),',
+        'body.pw-guest-readonly button[onclick*="generate"]:not([onclick*="logoutAplikasi"]),',
+        'body.pw-guest-readonly button[onclick*="terapkan"]:not([onclick*="logoutAplikasi"]),',
+        'body.pw-guest-readonly button[onclick*="reset"]:not([onclick*="logoutAplikasi"]),',
+        'body.pw-guest-readonly button[onclick*="proses"]:not([onclick*="logoutAplikasi"]),',
+        'body.pw-guest-readonly button[onclick*="kirimWa"]:not([onclick*="logoutAplikasi"]),',
+        'body.pw-guest-readonly button[onclick*="import"]:not([onclick*="logoutAplikasi"]) {',
         '  display: none !important;',
+        '}',
+        'body.pw-guest-readonly button[onclick*="logoutAplikasi"],',
+        'body.pw-guest-readonly #btn-logout {',
+        '  display: inline-flex !important;',
         '}'
       ].join('\n');
       document.head.appendChild(styleEl);
