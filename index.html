@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261208-224512";
+  var CURRENT_BUILD = "20261209-221843";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -276,8 +276,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-224512">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-224512">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261209-221843">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261209-221843">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3140,7 +3140,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-224512" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261209-221843" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3185,7 +3185,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261208-224512" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261209-221843" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -5966,6 +5966,73 @@
   window.listTemplateBc = window.listTemplateBc || [];
 
   // ==========================================
+  // PELINDUNG GLOBAL MODE READ-ONLY (ROLE GUEST)
+  // ==========================================
+  function pwIsGuestSession() {
+    if (typeof isGuestReadOnly === 'function') return isGuestReadOnly();
+    try {
+      var s = JSON.parse(localStorage.getItem('pandawa_user_session') || 'null');
+      return Boolean(s && String(s.role || '').trim().toLowerCase() === 'guest');
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function pwIsReadOnlyBackendFn(fnName) {
+    var name = String(fnName || '').trim();
+    if (name === 'prosesLoginUser' || name === 'getWebAppBaseUrl') return true;
+    return /^(get|cek|muat|load|read|fetch|cari|hitung)[A-Z0-9_]/.test(name);
+  }
+
+  // Bungkus google.script.run agar pemanggilan tulis/ubah diblokir jika Guest
+  (function () {
+    function bungkusRunnerGuest(runner) {
+      if (!runner || runner.__pwGuestWrapped) return runner;
+      var proxy = new Proxy(runner, {
+        get: function (target, prop) {
+          if (prop === '__pwGuestWrapped') return true;
+          if (prop === 'withSuccessHandler' || prop === 'withFailureHandler' || prop === 'withUserObject') {
+            return function (arg) {
+              return bungkusRunnerGuest(target[prop](arg));
+            };
+          }
+          var orig = target[prop];
+          if (typeof orig === 'function') {
+            return function () {
+              if (pwIsGuestSession() && !pwIsReadOnlyBackendFn(String(prop))) {
+                alert('Mode Guest (Hanya Lihat): Anda tidak memiliki izin untuk mengubah atau menyimpan data.');
+                return;
+              }
+              return orig.apply(target, arguments);
+            };
+          }
+          return orig;
+        }
+      });
+      return proxy;
+    }
+
+    if (window.google && window.google.script && window.google.script.run) {
+      window.google.script.run = bungkusRunnerGuest(window.google.script.run);
+    }
+    window.addEventListener('DOMContentLoaded', function () {
+      if (window.google && window.google.script && window.google.script.run) {
+        window.google.script.run = bungkusRunnerGuest(window.google.script.run);
+      }
+    });
+  })();
+
+  // Blokir submit form apapun (kecuali form login) saat Role Guest aktif
+  document.addEventListener('submit', function (e) {
+    if (!pwIsGuestSession()) return;
+    var form = e.target;
+    if (form && form.id === 'formLoginApp') return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    alert('Mode Guest (Hanya Lihat): Anda tidak dapat menyimpan perubahan.');
+  }, true);
+
+  // ==========================================
   // CORE NAVIGATION, SIDEBAR & HELPER GLOBAL
   // ==========================================
   var flagLazyLoaded = {
@@ -6124,6 +6191,8 @@
       }
     } else if (sectionId === 'sec-mikrotik' && typeof muatHalamanMikrotik === 'function') {
       muatHalamanMikrotik();
+    } else if (sectionId === 'sec-users' && typeof muatHalamanUsers === 'function') {
+      muatHalamanUsers();
     }
 
     if (!pwSedangMembukaFormEdit()) {
@@ -6240,7 +6309,7 @@
       function () { if (typeof refreshPsb === 'function') { _lastModuleSyncAt.psb = Date.now(); refreshPsb(); } },
       function () { if (typeof refreshPaket === 'function') { _lastModuleSyncAt.paket = Date.now(); refreshPaket(); } },
       function () { if (typeof refreshInfra === 'function') { _lastModuleSyncAt.infra = Date.now(); refreshInfra(); } },
-      function () { if (typeof refreshBilling === 'function') { _lastModuleSyncAt.billing = Date.now(); refreshBilling(); } },
+      function () { if (typeof refreshBilling === 'function') { _lastModuleSyncAt.billing = Date.now(); refreshBilling(pwIsGuestSession()); } },
       function () { if (typeof refreshSemuaKeuangan === 'function') { _lastModuleSyncAt.keuangan = Date.now(); refreshSemuaKeuangan(); } },
       function () {
         if (typeof refreshBroadcast === 'function') {
@@ -13267,11 +13336,18 @@
   var currentUserSession = null;
   var listUsers = [];
 
+  var ALL_MENU_IDS = [
+    'sec-dashboard', 'sec-infra', 'sec-paket', 'sec-hotspot',
+    'sec-ticketing', 'sec-psb', 'sec-pelanggan', 'sec-billing',
+    'sec-keuangan', 'sec-mapping', 'sec-broadcast', 'sec-mikrotik', 'sec-users'
+  ];
+
   var ROLE_PRESETS = {
-    'Super Admin': ['sec-dashboard', 'sec-infra', 'sec-paket', 'sec-hotspot', 'sec-ticketing', 'sec-psb', 'sec-pelanggan', 'sec-billing', 'sec-keuangan', 'sec-mapping', 'sec-broadcast', 'sec-mikrotik', 'sec-users'],
+    'Super Admin': ALL_MENU_IDS.slice(),
     'Admin Billing': ['sec-dashboard', 'sec-hotspot', 'sec-ticketing', 'sec-pelanggan', 'sec-billing', 'sec-keuangan', 'sec-broadcast'],
     'Teknisi Lapangan': ['sec-dashboard', 'sec-infra', 'sec-hotspot', 'sec-ticketing', 'sec-psb', 'sec-pelanggan', 'sec-mapping'],
-    'Customer Service': ['sec-dashboard', 'sec-hotspot', 'sec-ticketing', 'sec-psb', 'sec-pelanggan', 'sec-billing', 'sec-broadcast']
+    'Customer Service': ['sec-dashboard', 'sec-hotspot', 'sec-ticketing', 'sec-psb', 'sec-pelanggan', 'sec-billing', 'sec-broadcast'],
+    'Guest': ALL_MENU_IDS.slice()
   };
 
   var LABEL_MENU_MAP = {
@@ -13290,7 +13366,65 @@
     'sec-users': 'User & Role'
   };
 
+  function isGuestReadOnly() {
+    return Boolean(currentUserSession && String(currentUserSession.role || '').trim().toLowerCase() === 'guest');
+  }
+
+  function pastikanOpsiRoleGuest() {
+    var selRole = document.getElementById('usr-role');
+    if (selRole && !selRole.querySelector('option[value="Guest"]')) {
+      var opt = document.createElement('option');
+      opt.value = 'Guest';
+      opt.text = 'Guest (Hanya Lihat / Read-Only)';
+      selRole.appendChild(opt);
+    }
+  }
+
+  function terapkanModeReadOnlyGuest(aktif) {
+    var styleId = 'pw-guest-readonly-style';
+    var styleEl = document.getElementById(styleId);
+
+    if (!aktif) {
+      if (document.body) document.body.classList.remove('pw-guest-readonly');
+      if (styleEl) styleEl.remove();
+      return;
+    }
+
+    if (document.body) document.body.classList.add('pw-guest-readonly');
+
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = styleId;
+      styleEl.textContent = [
+        'body.pw-guest-readonly button[type="submit"],',
+        'body.pw-guest-readonly .btn-edit,',
+        'body.pw-guest-readonly .btn-danger,',
+        'body.pw-guest-readonly .btn-wa,',
+        'body.pw-guest-readonly button[onclick*="bukaForm"],',
+        'body.pw-guest-readonly button[onclick*="tambah"],',
+        'body.pw-guest-readonly button[onclick*="simpan"],',
+        'body.pw-guest-readonly button[onclick*="hapus"],',
+        'body.pw-guest-readonly button[onclick*="edit"],',
+        'body.pw-guest-readonly button[onclick*="isolir"],',
+        'body.pw-guest-readonly button[onclick*="nonaktif"],',
+        'body.pw-guest-readonly button[onclick*="tandaiLunas"],',
+        'body.pw-guest-readonly button[onclick*="sync"],',
+        'body.pw-guest-readonly button[onclick*="sinkron"],',
+        'body.pw-guest-readonly button[onclick*="generate"],',
+        'body.pw-guest-readonly button[onclick*="terapkan"],',
+        'body.pw-guest-readonly button[onclick*="reset"],',
+        'body.pw-guest-readonly button[onclick*="proses"],',
+        'body.pw-guest-readonly button[onclick*="kirimWa"],',
+        'body.pw-guest-readonly button[onclick*="import"] {',
+        '  display: none !important;',
+        '}'
+      ].join('\n');
+      document.head.appendChild(styleEl);
+    }
+  }
+
   function inisialisasiAuthSystem() {
+    pastikanOpsiRoleGuest();
     var saved = localStorage.getItem('pandawa_user_session');
     if (saved) {
       try {
@@ -13301,6 +13435,7 @@
         }
       } catch (e) { }
     }
+    terapkanModeReadOnlyGuest(false);
     tampilkanLayarLogin();
   }
 
@@ -13342,6 +13477,7 @@
     if (!confirm('Keluar dari akun ' + (currentUserSession ? currentUserSession.nama : '') + '?')) return;
     localStorage.removeItem('pandawa_user_session');
     currentUserSession = null;
+    terapkanModeReadOnlyGuest(false);
     tampilkanLayarLogin();
   }
 
@@ -13349,16 +13485,25 @@
     var overlay = document.getElementById('auth-login-overlay');
     if (overlay) overlay.style.display = 'none';
 
+    var guestMode = isGuestReadOnly();
+    terapkanModeReadOnlyGuest(guestMode);
+
     // Tampilkan info user aktif di sidebar
     var infoBox = document.getElementById('sidebar-user-info');
     if (infoBox) {
+      var badgeGuest = guestMode
+        ? '<div style="display:inline-block; margin-top:4px; padding:2px 7px; border-radius:999px; background:#fef3c7; color:#92400e; font-size:10px; font-weight:700;"><i class="fa-solid fa-eye"></i> MODE HANYA LIHAT</div>'
+        : '';
       infoBox.innerHTML =
         '<div style="font-weight:700; color:#0f172a; font-size:13px;"><i class="fa-solid fa-circle-user" style="color:#0284c7; margin-right:5px;"></i>' + userObj.nama + '</div>' +
-        '<div style="font-size:11px; color:#0284c7; margin-top:2px;">Role: ' + userObj.role + '</div>';
+        '<div style="font-size:11px; color:#0284c7; margin-top:2px;">Role: ' + userObj.role + '</div>' +
+        badgeGuest;
     }
 
     // Terapkan Role & Permission ke Sidebar Menu
-    var allowed = userObj.permissions || [];
+    var allowed = (userObj.permissions && userObj.permissions.length > 0)
+      ? userObj.permissions
+      : (guestMode ? ALL_MENU_IDS : []);
     var menus = document.getElementsByClassName('menu-item');
     var firstAllowedSection = null;
     var firstAllowedMenuEl = null;
@@ -13402,6 +13547,7 @@
   }
 
   function muatHalamanUsers() {
+    pastikanOpsiRoleGuest();
     refreshUsers();
   }
 
@@ -13424,6 +13570,7 @@
   }
 
   function bukaFormUser() {
+    pastikanOpsiRoleGuest();
     document.getElementById('formUser').reset();
     document.getElementById('usr-id').value = '';
     document.getElementById('usr-username').readOnly = false;
@@ -13440,6 +13587,7 @@
   }
 
   function editDataUser(idUser) {
+    pastikanOpsiRoleGuest();
     var u = listUsers.find(function (x) { return String(x[0]) === String(idUser); });
     if (!u) return;
 
@@ -13530,10 +13678,15 @@
     for (var i = 0; i < listUsers.length; i++) {
       var u = listUsers[i];
       var isSuper = String(u[1]).toLowerCase() === 'superadmin';
+      var isGuest = String(u[3]).toLowerCase() === 'guest';
       var permsList = String(u[4] || '').split(',').filter(Boolean);
       var permBadges = permsList.map(function (p) {
         return '<span class="tag tag-ODP" style="margin:2px; display:inline-block;">' + (LABEL_MENU_MAP[p.trim()] || p) + '</span>';
       }).join('');
+
+      var roleBadge = isGuest
+        ? '<span class="tag tag-Freedom"><i class="fa-solid fa-eye"></i> Guest (Read-Only)</span>'
+        : '<span class="tag tag-VIP">' + u[3] + '</span>';
 
       var statusBadge = u[5] === 'Aktif'
         ? '<span class="tag tag-aktif">Aktif</span>'
@@ -13546,7 +13699,7 @@
       html +=
         '<tr>' +
         '<td data-label="Pegawai"><strong>' + u[2] + '</strong><br><code style="color:#0284c7;">@' + u[1] + '</code></td>' +
-        '<td data-label="Role"><span class="tag tag-VIP">' + u[3] + '</span></td>' +
+        '<td data-label="Role">' + roleBadge + '</td>' +
         '<td data-label="Permissions"><div style="max-width:340px;">' + (permBadges || '<span style="color:#94a3b8; font-size:12px;">Tidak ada akses menu</span>') + '</div></td>' +
         '<td data-label="Status">' + statusBadge + '</td>' +
         '<td data-label="Aksi"><div class="action-group">' +
