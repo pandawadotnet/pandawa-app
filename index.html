@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261209-222726";
+  var CURRENT_BUILD = "20261213-000552";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -276,8 +276,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261209-222726">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261209-222726">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261213-000552">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261213-000552">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -421,6 +421,7 @@
     color: #94a3b8;
     font-size: 13px;
   }
+  
 
   /* INFO USER DI BAWAH SIDEBAR PUTIH */
   #sidebar-user-info div:first-child {
@@ -3140,7 +3141,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261209-222726" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261213-000552" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3185,7 +3186,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261209-222726" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261213-000552" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -5964,6 +5965,90 @@
   window.listCashflow = window.listCashflow || [];
   window.listPiutang = window.listPiutang || [];
   window.listTemplateBc = window.listTemplateBc || [];
+
+  // ==========================================
+  // AUTO CAPITALIZED CASE GLOBAL (INPUT TEKNISI & ADMIN)
+  // ==========================================
+  function pwToCapitalizedCase(teks) {
+    var str = String(teks || '');
+    if (!str.trim()) return str;
+
+    return str.replace(/\S+/g, function (kata) {
+      // Pertahankan singkatan kapital pendek (misal: ODP, ODC, RT, RW, PSB, ONT, ZTE)
+      if (/^[A-Z0-9]{2,5}$/.test(kata) && /[A-Z]/.test(kata)) {
+        return kata;
+      }
+      // Pertahankan token berisi angka/simbol teknis seperti RT01/RW02 atau kode unit
+      if (/^[A-Z0-9\-\/\.]+$/.test(kata) && /[0-9]/.test(kata) && /[A-Z]/.test(kata)) {
+        return kata;
+      }
+      var matchAwal = kata.match(/^([^a-zA-Z0-9]*)([a-zA-Z])(.*)$/);
+      if (!matchAwal) return kata;
+      return matchAwal[1] + matchAwal[2].toUpperCase() + matchAwal[3].toLowerCase();
+    });
+  }
+
+  function pwBolehAutoCapitalize(el) {
+    if (!el || el.readOnly || el.disabled) return false;
+    if (el.hasAttribute('data-no-capitalize')) return false;
+
+    var tag = (el.tagName || '').toUpperCase();
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA') return false;
+
+    if (tag === 'INPUT') {
+      var tipe = String(el.type || 'text').toLowerCase();
+      if (['text', 'tel'].indexOf(tipe) === -1) return false;
+    }
+
+    // Jangan timpa elemen yang memang memakai UPPERCASE
+    var inlineStyle = String(el.getAttribute('style') || '').toLowerCase();
+    var oninputAttr = String(el.getAttribute('oninput') || '').toLowerCase();
+    if (
+      inlineStyle.indexOf('uppercase') !== -1 ||
+      oninputAttr.indexOf('touppercase') !== -1 ||
+      el.dataset.case === 'upper'
+    ) {
+      return false;
+    }
+
+    // Kecualikan field pencarian, kredensial, secret MikroTik, IP/URL, & template pesan panjang
+    var identitas = [
+      el.id || '',
+      el.name || '',
+      el.placeholder || '',
+      el.className || ''
+    ].join(' ').toLowerCase();
+
+    var polaDikecualikan = /(cari|search|login|user|pass|secret|ssid|token|url|link|ip|host|port|voucher|profile|script|template|pesan|broadcast|wa-|email)/i;
+    if (polaDikecualikan.test(identitas)) return false;
+
+    return true;
+  }
+
+  function pwTerapkanCapitalizePadaElemen(el) {
+    if (!pwBolehAutoCapitalize(el)) return;
+    var nilaiLama = el.value;
+    if (!nilaiLama || !nilaiLama.trim()) return;
+
+    var nilaiBaru = pwToCapitalizedCase(nilaiLama);
+    if (nilaiBaru !== nilaiLama) {
+      el.value = nilaiBaru;
+    }
+  }
+
+  // Jalankan otomatis saat selesai mengetik (keluar kolom) & sebelum submit form
+  document.addEventListener('focusout', function (e) {
+    pwTerapkanCapitalizePadaElemen(e.target);
+  }, true);
+
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form || form.id === 'formLoginApp') return;
+    var fields = form.querySelectorAll('input, textarea');
+    for (var i = 0; i < fields.length; i++) {
+      pwTerapkanCapitalizePadaElemen(fields[i]);
+    }
+  }, true);
 
   // ==========================================
   // PELINDUNG GLOBAL MODE READ-ONLY (ROLE GUEST)
