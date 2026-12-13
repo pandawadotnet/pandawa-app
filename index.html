@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261213-002612";
+  var CURRENT_BUILD = "20261214-064057";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -94,6 +94,30 @@
         localStorage.removeItem(k);
       });
     } catch (e) {}
+  }
+
+  window.pwBersihkanCache = bersihkanCacheLokal;
+
+  function getTokenSesi() {
+    try {
+      var s = JSON.parse(localStorage.getItem("pandawa_user_session") || "null");
+      return s && s.token ? String(s.token) : "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function sesiKedaluwarsa(pesan) {
+    try { localStorage.removeItem("pandawa_user_session"); } catch (e) {}
+    bersihkanCacheLokal();
+    if (window.pwToast) window.pwToast(pesan || "Sesi login berakhir. Silakan login kembali.", "warn");
+    setTimeout(function () {
+      if (typeof tampilkanLayarLogin === "function") {
+        tampilkanLayarLogin();
+      } else {
+        window.location.reload();
+      }
+    }, 800);
   }
 
   function jadwalkanRefreshDashboard() {
@@ -146,6 +170,7 @@
   function fetchDenganRetry(fnName, args, sisaPercobaan) {
     var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
     var timeoutId = controller ? setTimeout(function() { controller.abort(); }, 25000) : null;
+    var token = getTokenSesi();
 
     return fetch(GAS_ENDPOINT, {
       method: "POST",
@@ -153,7 +178,7 @@
       cache: "no-store",
       signal: controller ? controller.signal : undefined,
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ fn: fnName, args: args })
+      body: JSON.stringify({ fn: fnName, args: args, token: token })
     })
     .then(function(r) {
       if (timeoutId) clearTimeout(timeoutId);
@@ -202,7 +227,7 @@
           var cacheKey = CACHE_PREFIX + fnName;
           var servedFromCache = false;
 
-          if (isCacheableRead && typeof state.onSuccess === "function") {
+          if (isCacheableRead && getTokenSesi() && typeof state.onSuccess === "function") {
             try {
               var rawCached = localStorage.getItem(cacheKey);
               if (rawCached) {
@@ -224,7 +249,14 @@
           fetchDenganRetry(fnName, args, 1)
           .then(function(res) {
             if (tampilkanBar) setGlobalLoading(-1);
-            if (!res.ok) throw new Error(res.error || "Terjadi kesalahan pada server.");
+            if (!res.ok) {
+              var pesanErr = res.error || "Terjadi kesalahan pada server.";
+              if (/^AUTH:/i.test(pesanErr)) {
+                sesiKedaluwarsa(pesanErr.replace(/^AUTH:\s*/i, ""));
+                throw new Error(pesanErr);
+              }
+              throw new Error(pesanErr);
+            }
 
             if (isCacheableRead && res.result !== null && res.result !== undefined) {
               try {
@@ -268,6 +300,7 @@
   window.google = window.google || {};
   window.google.script = window.google.script || {};
   window.google.script.run = createRunner({});
+  window.__pwTokenInBody = true;
 })();
 </script>
   <meta charset="UTF-8">
@@ -276,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261213-002612">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261213-002612">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-064057">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-064057">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3141,7 +3174,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261213-002612" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-064057" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3186,7 +3219,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261213-002612" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-064057" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -5744,6 +5777,17 @@
       </div>
 
       <div class="card" style="background:#f8fafc;">
+        <h3 style="margin:0 0 10px; font-size:15px; color:#0f172a;"><i class="fa-solid fa-clock-rotate-left" style="color:#7c3aed;"></i> Otomatisasi Harian (Auto-Isolir)</h3>
+        <p style="font-size:12px; color:#64748b; margin:0 0 12px;">
+          Pasang trigger harian agar sistem otomatis mengecek tagihan lewat jatuh tempo dan mengisolir pelanggan pukul <b>01.00 WIB</b>.
+        </p>
+        <div id="mt-status-trigger" style="font-size:12.5px; color:#475569; margin-bottom:12px;">Memeriksa status trigger...</div>
+        <button type="button" id="btn-mt-pasang-trigger" class="btn btn-primary btn-sm" onclick="pasangTriggerHarianMikrotik()">
+          <i class="fa-solid fa-calendar-check"></i> Pasang Trigger Harian
+        </button>
+      </div>
+
+      <div class="card" style="background:#f8fafc;">
         <h3 style="margin:0 0 10px; font-size:15px; color:#0f172a;"><i class="fa-solid fa-shield-halved" style="color:#0284c7;"></i> Syarat Wajib di Sisi MikroTik</h3>
         <ul style="margin:0; padding-left:18px; font-size:12.5px; color:#334155; line-height:1.6;">
           <li><b>RouterOS v7.1 atau lebih baru</b> (mendukung REST API bawaan).</li>
@@ -5967,6 +6011,101 @@
   window.listTemplateBc = window.listTemplateBc || [];
 
   // ==========================================
+  // TOKEN SESI SERVER-SIDE (ANTI PEMALSUAN ROLE)
+  // ==========================================
+  function pwTokenSesi() {
+    try {
+      var s = JSON.parse(localStorage.getItem('pandawa_user_session') || 'null');
+      return s && s.token ? String(s.token) : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function pwSesiBerakhirGlobal(pesan) {
+    try { localStorage.removeItem('pandawa_user_session'); } catch (e) {}
+    if (typeof currentUserSession !== 'undefined') currentUserSession = null;
+    if (typeof window.pwBersihkanCache === 'function') {
+      try { window.pwBersihkanCache(); } catch (e) {}
+    }
+    if (window.__pwStartupReset) {
+      try { window.__pwStartupReset(); } catch (e) {}
+    }
+    var msg = String(pesan || 'Sesi login berakhir. Silakan login kembali.').replace(/^AUTH:\s*/i, '');
+    if (typeof window.pwToast === 'function') {
+      window.pwToast(msg, 'warn');
+    } else {
+      alert(msg);
+    }
+    setTimeout(function () {
+      if (typeof tampilkanLayarLogin === 'function') {
+        tampilkanLayarLogin();
+      } else {
+        window.location.reload();
+      }
+    }, 600);
+  }
+
+  function pwAdaSesiLogin() {
+    return Boolean(pwTokenSesi());
+  }
+
+  function pwBungkusRunner(runner) {
+    if (!runner || runner.__pwWrapped) return runner;
+    return new Proxy(runner, {
+      get: function (target, prop) {
+        if (prop === '__pwWrapped') return true;
+
+        if (prop === 'withFailureHandler') {
+          return function (fn) {
+            return pwBungkusRunner(target.withFailureHandler(function (err) {
+              var pesan = err && err.message ? String(err.message) : '';
+              if (/^AUTH:/i.test(pesan)) {
+                pwSesiBerakhirGlobal(pesan);
+                if (typeof fn === 'function') return fn(err);
+                return;
+              }
+              if (typeof fn === 'function') return fn(err);
+            }));
+          };
+        }
+
+        if (prop === 'withSuccessHandler' || prop === 'withUserObject') {
+          return function (arg) {
+            return pwBungkusRunner(target[prop](arg));
+          };
+        }
+
+        var orig = target[prop];
+        if (typeof orig === 'function') {
+          return function () {
+            var namaFn = String(prop);
+            if (pwIsGuestSession() && !pwIsReadOnlyBackendFn(namaFn)) {
+              alert('Mode Guest (Hanya Lihat): Anda tidak memiliki izin untuk mengubah atau menyimpan data.');
+              return;
+            }
+            var args = Array.prototype.slice.call(arguments);
+            var tk = pwTokenSesi();
+            if (tk && !window.__pwTokenInBody) args.push(tk);
+            return orig.apply(target, args);
+          };
+        }
+        return orig;
+      }
+    });
+  }
+
+  (function () {
+    function pasang() {
+      if (window.google && window.google.script && window.google.script.run) {
+        window.google.script.run = pwBungkusRunner(window.google.script.run);
+      }
+    }
+    pasang();
+    window.addEventListener('DOMContentLoaded', pasang);
+  })();
+
+  // ==========================================
   // AUTO CAPITALIZED CASE REAL-TIME (INPUT TEKNISI & ADMIN)
   // ==========================================
   var PW_SINGKATAN_KAPITAL = {
@@ -6117,46 +6256,9 @@
   function pwIsReadOnlyBackendFn(fnName) {
     var name = String(fnName || '').trim();
     if (name === 'prosesLoginUser' || name === 'getWebAppBaseUrl') return true;
+    if (name === 'getInfoSesi' || name === 'perbaruiSesi' || name === 'logoutUser') return true;
     return /^(get|cek|muat|load|read|fetch|cari|hitung)[A-Z0-9_]/.test(name);
   }
-
-  // Bungkus google.script.run agar pemanggilan tulis/ubah diblokir jika Guest
-  (function () {
-    function bungkusRunnerGuest(runner) {
-      if (!runner || runner.__pwGuestWrapped) return runner;
-      var proxy = new Proxy(runner, {
-        get: function (target, prop) {
-          if (prop === '__pwGuestWrapped') return true;
-          if (prop === 'withSuccessHandler' || prop === 'withFailureHandler' || prop === 'withUserObject') {
-            return function (arg) {
-              return bungkusRunnerGuest(target[prop](arg));
-            };
-          }
-          var orig = target[prop];
-          if (typeof orig === 'function') {
-            return function () {
-              if (pwIsGuestSession() && !pwIsReadOnlyBackendFn(String(prop))) {
-                alert('Mode Guest (Hanya Lihat): Anda tidak memiliki izin untuk mengubah atau menyimpan data.');
-                return;
-              }
-              return orig.apply(target, arguments);
-            };
-          }
-          return orig;
-        }
-      });
-      return proxy;
-    }
-
-    if (window.google && window.google.script && window.google.script.run) {
-      window.google.script.run = bungkusRunnerGuest(window.google.script.run);
-    }
-    window.addEventListener('DOMContentLoaded', function () {
-      if (window.google && window.google.script && window.google.script.run) {
-        window.google.script.run = bungkusRunnerGuest(window.google.script.run);
-      }
-    });
-  })();
 
   // Blokir submit form apapun (kecuali form login) saat Role Guest aktif
   document.addEventListener('submit', function (e) {
@@ -6429,6 +6531,8 @@
   var _coreStartupDone = false;
   function jalankanStartupAplikasi() {
     if (_coreStartupDone) return;
+    // Jangan tarik data sebelum ada sesi login valid (server akan menolak).
+    if (!pwAdaSesiLogin()) return;
     _coreStartupDone = true;
 
     if ('serviceWorker' in navigator) {
@@ -6437,16 +6541,17 @@
       }).catch(function () {});
     }
 
+    // Tampilkan data cache lokal lebih dulu agar UI responsif, lalu sinkron server.
     if (typeof muatHalamanDashboard === 'function') {
       try { muatHalamanDashboard(); } catch (e) { console.error(e); }
     }
 
     var antreanModul = [
+      function () { if (typeof refreshSemuaKeuangan === 'function') { _lastModuleSyncAt.keuangan = Date.now(); refreshSemuaKeuangan(); } },
+      function () { if (typeof refreshBilling === 'function') { _lastModuleSyncAt.billing = Date.now(); refreshBilling(pwIsGuestSession()); } },
       function () { if (typeof refreshPsb === 'function') { _lastModuleSyncAt.psb = Date.now(); refreshPsb(); } },
       function () { if (typeof refreshPaket === 'function') { _lastModuleSyncAt.paket = Date.now(); refreshPaket(); } },
       function () { if (typeof refreshInfra === 'function') { _lastModuleSyncAt.infra = Date.now(); refreshInfra(); } },
-      function () { if (typeof refreshBilling === 'function') { _lastModuleSyncAt.billing = Date.now(); refreshBilling(pwIsGuestSession()); } },
-      function () { if (typeof refreshSemuaKeuangan === 'function') { _lastModuleSyncAt.keuangan = Date.now(); refreshSemuaKeuangan(); } },
       function () {
         if (typeof refreshBroadcast === 'function') {
           flagLazyLoaded.broadcast = true;
@@ -6497,6 +6602,16 @@
   } else {
     jalankanStartupAplikasi();
   }
+
+  // Setelah login berhasil, jalankan startup sekali lagi
+  window.__pwJalankanStartup = function () {
+    _coreStartupDone = false;
+    jalankanStartupAplikasi();
+  };
+
+  window.__pwStartupReset = function () {
+    _coreStartupDone = false;
+  };
 
   // ============================================================
   // MESIN PAGINATION UNIVERSAL (20 BARIS PER HALAMAN)
@@ -6963,6 +7078,7 @@
 
   // AUTO-BOOT & PEMANTAU SINKRONISASI DATA OTOMATIS DI MOBILE & DESKTOP
   function inisialisasiAutoDashboard() {
+    if (typeof pwAdaSesiLogin === 'function' && !pwAdaSesiLogin()) return;
     if (_dashBooted) return;
     _dashBooted = true;
 
@@ -13223,6 +13339,7 @@
         var srcEl = document.getElementById('mt-config-source');
         if (srcEl) srcEl.innerText = 'Sumber: ' + (cfg.source || 'Default');
 
+        muatStatusTriggerHarian();
         ujiKoneksiFormMikrotik(true);
       })
       .withFailureHandler(function (err) {
@@ -13351,6 +13468,49 @@
         alert('Pengaturan MikroTik berhasil dikembalikan ke default.');
       })
       .resetPengaturanMikrotikDefault();
+  }
+
+  function muatStatusTriggerHarian() {
+    var el = document.getElementById('mt-status-trigger');
+    if (!el) return;
+    if (typeof google === 'undefined' || !google.script || !google.script.run) return;
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (res && res.terpasang) {
+          el.innerHTML = '<i class="fa-solid fa-circle-check" style="color:#16a34a;"></i> Trigger harian <b>aktif</b> (pukul 01.00 WIB).';
+        } else {
+          el.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#d97706;"></i> Trigger harian <b>belum terpasang</b>. Auto-isolir tidak akan berjalan otomatis.';
+        }
+      })
+      .withFailureHandler(function () {
+        el.innerText = 'Status trigger tidak dapat dibaca.';
+      })
+      .cekStatusTriggerAutoIsolir();
+  }
+
+  function pasangTriggerHarianMikrotik() {
+    var btn = document.getElementById('btn-mt-pasang-trigger');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memasang...';
+    }
+    google.script.run
+      .withSuccessHandler(function () {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-calendar-check"></i> Pasang Trigger Harian';
+        }
+        muatStatusTriggerHarian();
+        alert('Trigger harian berhasil dipasang. Auto-isolir akan berjalan setiap hari pukul 01.00 WIB.');
+      })
+      .withFailureHandler(function (err) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-calendar-check"></i> Pasang Trigger Harian';
+        }
+        alert('Gagal memasang trigger: ' + err.message);
+      })
+      .pasangTriggerAutoIsolir();
   }
 </script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
@@ -13483,7 +13643,7 @@
     'Admin Billing': ['sec-dashboard', 'sec-hotspot', 'sec-ticketing', 'sec-pelanggan', 'sec-billing', 'sec-keuangan', 'sec-broadcast'],
     'Teknisi Lapangan': ['sec-dashboard', 'sec-infra', 'sec-hotspot', 'sec-ticketing', 'sec-psb', 'sec-pelanggan', 'sec-mapping'],
     'Customer Service': ['sec-dashboard', 'sec-hotspot', 'sec-ticketing', 'sec-psb', 'sec-pelanggan', 'sec-billing', 'sec-broadcast'],
-    'Guest': ALL_MENU_IDS.slice()
+    'Guest': ['sec-dashboard', 'sec-infra', 'sec-paket', 'sec-hotspot', 'sec-ticketing', 'sec-psb', 'sec-pelanggan', 'sec-billing', 'sec-keuangan', 'sec-mapping', 'sec-broadcast']
   };
 
   var LABEL_MENU_MAP = {
@@ -13570,7 +13730,34 @@
       try {
         currentUserSession = JSON.parse(saved);
         if (currentUserSession && currentUserSession.username) {
+          if (!currentUserSession.token) {
+            localStorage.removeItem('pandawa_user_session');
+            currentUserSession = null;
+            terapkanModeReadOnlyGuest(false);
+            tampilkanLayarLogin();
+            return;
+          }
+          if (currentUserSession.expiresAt && Number(currentUserSession.expiresAt) <= Date.now()) {
+            localStorage.removeItem('pandawa_user_session');
+            currentUserSession = null;
+            terapkanModeReadOnlyGuest(false);
+            tampilkanLayarLogin();
+            return;
+          }
           bukaKunciAplikasi(currentUserSession);
+          // Validasi token ke server; jika kedaluwarsa/dicabut, paksa login ulang
+          google.script.run
+            .withSuccessHandler(function (sesi) {
+              currentUserSession = sesi;
+              localStorage.setItem('pandawa_user_session', JSON.stringify(sesi));
+            })
+            .withFailureHandler(function (err) {
+              var pesan = err && err.message ? String(err.message) : '';
+              if (/^AUTH:/i.test(pesan)) {
+                if (typeof pwSesiBerakhirGlobal === 'function') pwSesiBerakhirGlobal(pesan);
+              }
+            })
+            .getInfoSesi(currentUserSession.token);
           return;
         }
       } catch (e) { }
@@ -13615,8 +13802,17 @@
 
   function logoutAplikasi() {
     if (!confirm('Keluar dari akun ' + (currentUserSession ? currentUserSession.nama : '') + '?')) return;
+    var tk = currentUserSession && currentUserSession.token ? currentUserSession.token : '';
+    if (tk) {
+      try {
+        google.script.run.withFailureHandler(function () {}).logoutUser(tk);
+      } catch (e) {}
+    }
     localStorage.removeItem('pandawa_user_session');
     currentUserSession = null;
+    if (typeof window.pwBersihkanCache === 'function') {
+      try { window.pwBersihkanCache(); } catch (e) {}
+    }
     terapkanModeReadOnlyGuest(false);
     tampilkanLayarLogin();
   }
@@ -13627,6 +13823,12 @@
 
     var guestMode = isGuestReadOnly();
     terapkanModeReadOnlyGuest(guestMode);
+
+    if (userObj && userObj.mustChangePassword) {
+      setTimeout(function () {
+        alert('PERHATIAN KEAMANAN:\n\nAnda masih menggunakan password default "superadmin".\nSegera ganti password melalui menu "User & Role" agar sistem tidak dapat diakses pihak lain.');
+      }, 400);
+    }
 
     // Tampilkan info user aktif di sidebar
     var infoBox = document.getElementById('sidebar-user-info');
@@ -13643,7 +13845,7 @@
     // Terapkan Role & Permission ke Sidebar Menu
     var allowed = (userObj.permissions && userObj.permissions.length > 0)
       ? userObj.permissions
-      : (guestMode ? ALL_MENU_IDS : []);
+      : (guestMode ? ROLE_PRESETS['Guest'] : []);
     var menus = document.getElementsByClassName('menu-item');
     var firstAllowedSection = null;
     var firstAllowedMenuEl = null;
@@ -13673,6 +13875,10 @@
 
     if (userObj.role === 'Super Admin' || allowed.indexOf('sec-users') !== -1) {
       refreshUsers();
+    }
+
+    if (typeof window.__pwJalankanStartup === 'function') {
+      window.__pwJalankanStartup();
     }
   }
 
