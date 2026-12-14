@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261214-074900";
+  var CURRENT_BUILD = "20261214-080914";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-074900">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-074900">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-080914">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-080914">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3174,7 +3174,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-074900" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-080914" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3219,7 +3219,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-074900" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-080914" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -6491,6 +6491,40 @@
     return parseInt(parts[2], 10) + ' ' + (bulan[idx] || parts[1]) + ' ' + parts[0];
   }
 
+  // ============================================================
+  // ESCAPING HTML GLOBAL (ANTI XSS)
+  // Semua data dari Sheets / formulir publik WAJIB lewat fungsi ini
+  // sebelum dimasukkan ke innerHTML.
+  // ============================================================
+  function escHtml(nilai) {
+    if (nilai === null || nilai === undefined) return '';
+    return String(nilai)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // Escape untuk nilai yang akan dimasukkan ke atribut onclick="fn('...')"
+  function escJsAttr(nilai) {
+    return String(nilai === null || nilai === undefined ? '' : nilai)
+      .replace(/\\/g, '\\\\')
+      .replace(/'/g, "\\'")
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '\\x3C')
+      .replace(/>/g, '\\x3E')
+      .replace(/\r?\n/g, '\\n');
+  }
+
+  // Escape untuk URL (href) agar tidak bisa jadi javascript:
+  function escUrl(nilai) {
+    var s = String(nilai === null || nilai === undefined ? '' : nilai).trim();
+    if (!s) return '';
+    if (/^(javascript|data|vbscript):/i.test(s)) return '#';
+    return escHtml(s);
+  }
+
   function formatRupiah(angka) {
     var num = Number(angka) || 0;
     return 'Rp ' + num.toLocaleString('id-ID');
@@ -7015,7 +7049,7 @@
       html +=
         '<div style="margin-bottom:10px;">' +
           '<div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">' +
-            '<strong>' + o.nama + ' <span style="color:#64748b; font-weight:400;">(' + o.kode + ')</span></strong>' +
+            '<strong>' + escHtml(o.nama) + ' <span style="color:#64748b; font-weight:400;">(' + escHtml(o.kode) + ')</span></strong>' +
             '<span style="font-weight:700; color:' + color + ';">' + o.terisi + ' / ' + o.kapasitas + ' Port (' + o.persen + '%)</span>' +
           '</div>' +
           '<div style="width:100%; height:8px; background:#f1f5f9; border-radius:99px; overflow:hidden;">' +
@@ -7054,8 +7088,8 @@
       html +=
         '<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #f1f5f9; gap:8px;">' +
           '<div>' +
-            '<strong style="font-size:13px;">' + r.nama + '</strong><br>' +
-            '<span style="font-size:11px; color:#64748b;">' + r.odp + ' • Rp ' + (Number(r.nominal) || 0).toLocaleString('id-ID') + '</span>' +
+            '<strong style="font-size:13px;">' + escHtml(r.nama) + '</strong><br>' +
+            '<span style="font-size:11px; color:#64748b;">' + escHtml(r.odp) + ' • Rp ' + (Number(r.nominal) || 0).toLocaleString('id-ID') + '</span>' +
           '</div>' +
           '<div>' + badge + '</div>' +
         '</div>';
@@ -7371,9 +7405,9 @@
     for (var i = 0; i < listInfra.length; i++) {
       var r = listInfra[i];
       if (r[1] === 'SERVER' || r[1] === 'ODC') {
-        sel.innerHTML += '<option value="' + r[2] + ' (' + r[0] + ')">' + r[1] + ' - ' + r[2] + '</option>';
+        sel.innerHTML += '<option value="' + escHtml(r[2] + ' (' + r[0] + ')') + '">' + escHtml(r[1]) + ' - ' + escHtml(r[2]) + '</option>';
       } else if (r[1] === 'ODP' && r[4] && r[4] !== '-' && r[4].indexOf('Tanpa Splitter') === -1) {
-        sel.innerHTML += '<option value="' + r[2] + ' (' + r[0] + ')">ODP Induk - ' + r[2] + ' [Via ' + r[4] + ']</option>';
+        sel.innerHTML += '<option value="' + escHtml(r[2] + ' (' + r[0] + ')') + '">ODP Induk - ' + escHtml(r[2]) + ' [Via ' + escHtml(r[4]) + ']</option>';
       }
     }
   }
@@ -7395,17 +7429,19 @@
       var r = rows[j];
       var map = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r[7]);
       var passiveText = (r[1] === 'SERVER') ? '-' : r[4];
+      var idInfraJs = escJsAttr(r[0]);
+      var jenisCls = String(r[1] || '').replace(/[^A-Za-z0-9_-]/g, '');
       tb.innerHTML +=
         '<tr>' +
-        '<td data-label="Perangkat"><div style="display:flex; justify-content:space-between; align-items:center;"><strong>' + r[2] + '</strong><span class="tag tag-' + r[1] + '">' + r[1] + '</span></div><span style="color:#64748b; font-size:11px;">' + r[0] + '</span></td>' +
-        '<td data-label="Uplink"><span style="color:#334155; font-size:12px;">' + r[3] + '</span></td>' +
-        '<td data-label="Splitter Passive"><span style="color:#0284c7; font-weight:600; font-size:12px;">' + passiveText + '</span></td>' +
-        '<td data-label="Distribusi & Port"><span style="font-size:12px;">' + r[5] + ' (<strong>' + r[6] + ' Port</strong>)</span></td>' +
-        '<td data-label="Status & Catatan"><span style="font-size:12px;"><strong>' + r[8] + '</strong> • ' + (r[9] || '-') + '</span></td>' +
+        '<td data-label="Perangkat"><div style="display:flex; justify-content:space-between; align-items:center;"><strong>' + escHtml(r[2]) + '</strong><span class="tag tag-' + jenisCls + '">' + escHtml(r[1]) + '</span></div><span style="color:#64748b; font-size:11px;">' + escHtml(r[0]) + '</span></td>' +
+        '<td data-label="Uplink"><span style="color:#334155; font-size:12px;">' + escHtml(r[3]) + '</span></td>' +
+        '<td data-label="Splitter Passive"><span style="color:#0284c7; font-weight:600; font-size:12px;">' + escHtml(passiveText) + '</span></td>' +
+        '<td data-label="Distribusi & Port"><span style="font-size:12px;">' + escHtml(r[5]) + ' (<strong>' + escHtml(r[6]) + ' Port</strong>)</span></td>' +
+        '<td data-label="Status & Catatan"><span style="font-size:12px;"><strong>' + escHtml(r[8]) + '</strong> • ' + escHtml(r[9] || '-') + '</span></td>' +
         '<td data-label="Aksi"><div class="action-group">' +
-        '<a href="' + map + '" target="_blank" class="btn btn-sm btn-map"><i class="fa-solid fa-location-dot"></i> Maps</a>' +
-        '<button type="button" onclick="mulaiEditInfra(\'' + r[0] + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
-        '<button type="button" onclick="hapusInfra(\'' + r[0] + '\')" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Hapus</button>' +
+        '<a href="' + escUrl(map) + '" target="_blank" rel="noopener" class="btn btn-sm btn-map"><i class="fa-solid fa-location-dot"></i> Maps</a>' +
+        '<button type="button" onclick="mulaiEditInfra(\'' + idInfraJs + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
+        '<button type="button" onclick="hapusInfra(\'' + idInfraJs + '\')" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Hapus</button>' +
         '</div></td>' +
         '</tr>';
     }
@@ -7581,21 +7617,22 @@
       var rowStyle = isIsolir ? ' style="background-color:#fffbeb;"' : '';
       var tipeHtml = isIsolir
         ? '<span style="display:inline-block; background:#fef2f2; color:#dc2626; border:1px solid #fecaca; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600;"><i class="fa-solid fa-ban"></i> Profile Isolir</span>'
-        : '<span style="font-size:12px;">' + p[4] + '</span>';
+        : '<span style="font-size:12px;">' + escHtml(p[4]) + '</span>';
 
+      var idPaketJs = escJsAttr(p[0]);
       var btnHapusHtml = isIsolir
         ? '<button type="button" class="btn btn-sm btn-outline" disabled title="Profile Isolir sistem tidak dapat dihapus" style="opacity:0.5; cursor:not-allowed;"><i class="fa-solid fa-lock"></i> Sistem</button>'
-        : '<button type="button" onclick="hapusPaket(\'' + p[0] + '\')" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Hapus</button>';
+        : '<button type="button" onclick="hapusPaket(\'' + idPaketJs + '\')" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Hapus</button>';
 
       tb.innerHTML +=
         '<tr' + rowStyle + '>' +
-          '<td data-label="Paket"><div style="display:flex; justify-content:space-between; align-items:center; gap:6px;"><strong>' + p[1] + '</strong><span class="tag ' + badgeCls + '">' + p[5] + '</span></div><span style="color:#64748b; font-size:11px;">' + p[0] + '</span></td>' +
-          '<td data-label="Kecepatan"><strong style="color:' + (isIsolir ? '#dc2626' : '#0284c7') + ';">' + p[2] + '</strong></td>' +
+          '<td data-label="Paket"><div style="display:flex; justify-content:space-between; align-items:center; gap:6px;"><strong>' + escHtml(p[1]) + '</strong><span class="tag ' + badgeCls + '">' + escHtml(p[5]) + '</span></div><span style="color:#64748b; font-size:11px;">' + escHtml(p[0]) + '</span></td>' +
+          '<td data-label="Kecepatan"><strong style="color:' + (isIsolir ? '#dc2626' : '#0284c7') + ';">' + escHtml(p[2]) + '</strong></td>' +
           '<td data-label="Tarif Bulanan">' + hargaFmt + '</td>' +
           '<td data-label="Tipe Layanan">' + tipeHtml + '</td>' +
-          '<td data-label="Keterangan"><span style="color:#64748b; font-size:12px;">' + (p[6] || '-') + '</span></td>' +
+          '<td data-label="Keterangan"><span style="color:#64748b; font-size:12px;">' + escHtml(p[6] || '-') + '</span></td>' +
           '<td data-label="Aksi"><div class="action-group">' +
-            '<button type="button" onclick="mulaiEditPaket(\'' + p[0] + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
+            '<button type="button" onclick="mulaiEditPaket(\'' + idPaketJs + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
             btnHapusHtml +
           '</div></td>' +
         '</tr>';
@@ -8006,26 +8043,26 @@
                 rowAccentClass = 'hs-row-used';
             }
 
-            var stBadge = '<span class="tag ' + stBadgeClass + '">' + stRaw + '</span>';
+            var stBadge = '<span class="tag ' + stBadgeClass + '">' + escHtml(stRaw) + '</span>';
 
             var passInfo = (v[1] === v[2])
                 ? '<span style="font-size:11px; color:#64748b;">(Kode Voucher)</span>'
-                : '<div style="font-size:12px; color:#475569;">Pass: <code>' + v[2] + '</code></div>';
+                : '<div style="font-size:12px; color:#475569;">Pass: <code>' + escHtml(v[2]) + '</code></div>';
 
             html +=
                 '<tr class="hs-item-row ' + rowAccentClass + '">' +
                 '<td class="hs-col-kode" data-label="Kode User">' +
                 '<div class="hs-card-top">' +
-                '<div><code style="font-size:15px; font-weight:800; color:#0284c7; background:#e0f2fe; padding:3px 8px; border-radius:6px;">' + v[1] + '</code> ' + passInfo + '</div>' +
+                '<div><code style="font-size:15px; font-weight:800; color:#0284c7; background:#e0f2fe; padding:3px 8px; border-radius:6px;">' + escHtml(v[1]) + '</code> ' + passInfo + '</div>' +
                 '<div class="hs-mobile-st">' + stBadge + '</div>' +
                 '</div>' +
                 '</td>' +
-                '<td class="hs-col-batch" data-label="Batch & Waktu"><strong>' + v[0] + '</strong><br><span style="font-size:11px; color:#64748b;">' + (v[9] || '-') + '</span></td>' +
-                '<td class="hs-col-prof" data-label="Profile"><span class="tag tag-VIP">' + v[3] + '</span><br><span style="font-size:11px; color:#64748b;">Server: ' + v[7] + '</span></td>' +
-                '<td class="hs-col-limit" data-label="Limit">Waktu: <strong>' + v[4] + '</strong><br>Kuota: <strong>' + v[5] + '</strong></td>' +
-                '<td class="hs-col-harga" data-label="Harga & Status"><strong>' + formatRupiah(v[6]) + '</strong><div class="hs-desktop-st" style="margin-top:3px;">' + stBadge + '</div><div style="font-size:11px; color:#64748b; margin-top:2px;">' + v[8] + '</div></td>' +
+                '<td class="hs-col-batch" data-label="Batch & Waktu"><strong>' + escHtml(v[0]) + '</strong><br><span style="font-size:11px; color:#64748b;">' + escHtml(v[9] || '-') + '</span></td>' +
+                '<td class="hs-col-prof" data-label="Profile"><span class="tag tag-VIP">' + escHtml(v[3]) + '</span><br><span style="font-size:11px; color:#64748b;">Server: ' + escHtml(v[7]) + '</span></td>' +
+                '<td class="hs-col-limit" data-label="Limit">Waktu: <strong>' + escHtml(v[4]) + '</strong><br>Kuota: <strong>' + escHtml(v[5]) + '</strong></td>' +
+                '<td class="hs-col-harga" data-label="Harga & Status"><strong>' + formatRupiah(v[6]) + '</strong><div class="hs-desktop-st" style="margin-top:3px;">' + stBadge + '</div><div style="font-size:11px; color:#64748b; margin-top:2px;">' + escHtml(v[8]) + '</div></td>' +
                 '<td class="hs-col-actions" data-label="Aksi"><div class="action-group">' +
-                '<button type="button" class="btn btn-sm btn-danger" onclick="hapusSatuVoucher(\'' + v[1] + '\')"><i class="fa-solid fa-trash"></i> Hapus</button>' +
+                '<button type="button" class="btn btn-sm btn-danger" onclick="hapusSatuVoucher(\'' + escJsAttr(v[1]) + '\')"><i class="fa-solid fa-trash"></i> Hapus</button>' +
                 '</div></td>' +
                 '</tr>';
         }
@@ -8077,12 +8114,12 @@
             var traffic = formatBytesHotspot(a['bytes-in']) + ' / ' + formatBytesHotspot(a['bytes-out']);
             html +=
                 '<tr>' +
-                '<td data-label="User"><strong>' + (a.user || '-') + '</strong><br><span style="font-size:11px; color:#64748b;">Server: ' + (a.server || '-') + '</span></td>' +
-                '<td data-label="IP Address"><code>' + (a.address || '-') + '</code></td>' +
-                '<td data-label="MAC Address"><code>' + (a['mac-address'] || '-') + '</code></td>' +
-                '<td data-label="Uptime">Up: <strong>' + (a.uptime || '-') + '</strong><br><span style="font-size:11px; color:#0284c7;">Sisa: ' + (a['session-time-left'] || 'Unlimited') + '</span></td>' +
+                '<td data-label="User"><strong>' + escHtml(a.user || '-') + '</strong><br><span style="font-size:11px; color:#64748b;">Server: ' + escHtml(a.server || '-') + '</span></td>' +
+                '<td data-label="IP Address"><code>' + escHtml(a.address || '-') + '</code></td>' +
+                '<td data-label="MAC Address"><code>' + escHtml(a['mac-address'] || '-') + '</code></td>' +
+                '<td data-label="Uptime">Up: <strong>' + escHtml(a.uptime || '-') + '</strong><br><span style="font-size:11px; color:#0284c7;">Sisa: ' + escHtml(a['session-time-left'] || 'Unlimited') + '</span></td>' +
                 '<td data-label="Traffic"><span style="font-size:12px;">' + traffic + '</span></td>' +
-                '<td data-label="Aksi"><button type="button" class="btn btn-sm btn-danger" onclick="kickSesiHotspot(\'' + a['.id'] + '\', \'' + a.user + '\')"><i class="fa-solid fa-plug-circle-xmark"></i> Kick</button></td>' +
+                '<td data-label="Aksi"><button type="button" class="btn btn-sm btn-danger" onclick="kickSesiHotspot(\'' + escJsAttr(a['.id']) + '\', \'' + escJsAttr(a.user) + '\')"><i class="fa-solid fa-plug-circle-xmark"></i> Kick</button></td>' +
                 '</tr>';
         }
         tb.innerHTML = html;
@@ -8115,14 +8152,14 @@
 
             html +=
                 '<tr>' +
-                '<td data-label="MAC"><code>' + (h['mac-address'] || '-') + '</code></td>' +
-                '<td data-label="IP"><code>' + (h.address || '-') + '</code><br><span style="font-size:11px; color:#64748b;">To: ' + (h['to-address'] || '-') + '</span></td>' +
-                '<td data-label="Server">' + (h.server || '-') + '</td>' +
+                '<td data-label="MAC"><code>' + escHtml(h['mac-address'] || '-') + '</code></td>' +
+                '<td data-label="IP"><code>' + escHtml(h.address || '-') + '</code><br><span style="font-size:11px; color:#64748b;">To: ' + escHtml(h['to-address'] || '-') + '</span></td>' +
+                '<td data-label="Server">' + escHtml(h.server || '-') + '</td>' +
                 '<td data-label="Status">' + statusBadge + '</td>' +
-                '<td data-label="Komentar"><span style="font-size:12px; color:#64748b;">' + (h.comment || '-') + '</span></td>' +
+                '<td data-label="Komentar"><span style="font-size:12px; color:#64748b;">' + escHtml(h.comment || '-') + '</span></td>' +
                 '<td data-label="Aksi"><div class="action-group">' +
-                '<button type="button" class="btn btn-sm btn-warning" onclick="jadikanBypassHost(\'' + h['mac-address'] + '\', \'' + h.address + '\', \'' + (h.server || 'all') + '\')"><i class="fa-solid fa-shield-halved"></i> Bypass</button>' +
-                '<button type="button" class="btn btn-sm btn-danger" onclick="hapusHostItem(\'' + h['.id'] + '\')"><i class="fa-solid fa-trash"></i></button>' +
+                '<button type="button" class="btn btn-sm btn-warning" onclick="jadikanBypassHost(\'' + escJsAttr(h['mac-address']) + '\', \'' + escJsAttr(h.address) + '\', \'' + escJsAttr(h.server || 'all') + '\')"><i class="fa-solid fa-shield-halved"></i> Bypass</button>' +
+                '<button type="button" class="btn btn-sm btn-danger" onclick="hapusHostItem(\'' + escJsAttr(h['.id']) + '\')"><i class="fa-solid fa-trash"></i></button>' +
                 '</div></td>' +
                 '</tr>';
         }
@@ -8292,17 +8329,17 @@
             var isDefaultProf = String(p.name || '').toLowerCase() === 'default';
             var btnDeleteHtml = isDefaultProf
                 ? ''
-                : ' <button type="button" class="btn btn-sm btn-danger" onclick="hapusProfileHotspotUi(\'' + p['.id'] + '\', \'' + p.name + '\')"><i class="fa-solid fa-trash"></i></button>';
+                : ' <button type="button" class="btn btn-sm btn-danger" onclick="hapusProfileHotspotUi(\'' + escJsAttr(p['.id']) + '\', \'' + escJsAttr(p.name) + '\')"><i class="fa-solid fa-trash"></i></button>';
 
             html +=
                 '<tr>' +
-                '<td data-label="Nama"><strong>' + p.name + '</strong></td>' +
-                '<td data-label="Shared Users">' + (p['shared-users'] || '1') + ' device</td>' +
-                '<td data-label="Rate Limit"><code style="color:#0284c7;">' + (p['rate-limit'] || 'Unlimited') + '</code></td>' +
+                '<td data-label="Nama"><strong>' + escHtml(p.name) + '</strong></td>' +
+                '<td data-label="Shared Users">' + escHtml(p['shared-users'] || '1') + ' device</td>' +
+                '<td data-label="Rate Limit"><code style="color:#0284c7;">' + escHtml(p['rate-limit'] || 'Unlimited') + '</code></td>' +
                 '<td data-label="Masa Aktif">' + valBadge + '</td>' +
-                '<td data-label="Lock & Session">' + lockBadge + (p['session-timeout'] && p['session-timeout'] !== 'none' ? '<br><span style="font-size:11px; color:#64748b;">Session: ' + p['session-timeout'] + '</span>' : '') + '</td>' +
+                '<td data-label="Lock & Session">' + lockBadge + (p['session-timeout'] && p['session-timeout'] !== 'none' ? '<br><span style="font-size:11px; color:#64748b;">Session: ' + escHtml(p['session-timeout']) + '</span>' : '') + '</td>' +
                 '<td data-label="Aksi"><div class="action-group">' +
-                '<button type="button" class="btn btn-sm btn-edit" onclick="editProfileHotspot(\'' + p['.id'] + '\')"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
+                '<button type="button" class="btn btn-sm btn-edit" onclick="editProfileHotspot(\'' + escJsAttr(p['.id']) + '\')"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
                 btnDeleteHtml +
                 '</div></td>' +
                 '</tr>';
@@ -8354,12 +8391,18 @@
                 ? ('Aktif ' + validityStr + (v[4] !== 'Unlimited' ? ' / Limit ' + v[4] : ''))
                 : ('Durasi: ' + v[4]);
 
+            var eKode = escHtml(v[1]);
+            var ePass = escHtml(v[2]);
+            var eProfile = escHtml(v[3]);
+            var eDurasi = escHtml(infoDurasi);
+            var eDns = escHtml(dns);
+
             if (tema === 'midnight') {
                 // TEMA 2: MIDNIGHT GOLD (Hitam & Emas Eksklusif)
                 var credGold = isSame
                     ? '<div style="font-size:10px; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px;">Kode Akses</div>' +
-                    '<div style="font-size:17px; font-weight:800; letter-spacing:1.5px; color:#0f172a; margin:2px 0;">' + v[1] + '</div>'
-                    : '<div style="font-size:11px; color:#0f172a; margin:4px 0;">User: <strong>' + v[1] + '</strong><br>Pass: <strong>' + v[2] + '</strong></div>';
+                    '<div style="font-size:17px; font-weight:800; letter-spacing:1.5px; color:#0f172a; margin:2px 0;">' + eKode + '</div>'
+                    : '<div style="font-size:11px; color:#0f172a; margin:4px 0;">User: <strong>' + eKode + '</strong><br>Pass: <strong>' + ePass + '</strong></div>';
 
                 cardsHtml +=
                     '<div style="border:1.5px solid #0f172a; border-radius:8px; background:#ffffff; overflow:hidden; text-align:center; page-break-inside:avoid;">' +
@@ -8367,18 +8410,18 @@
                     '<div style="padding:8px;">' +
                     credGold +
                     '<div style="margin:6px 0; padding:4px 6px; background:#fffbeb; border:1px solid #fde68a; border-radius:5px; font-size:11px; color:#92400e;">' +
-                    '<strong>' + v[3] + '</strong> &bull; ' + infoDurasi + '<br>' +
+                    '<strong>' + eProfile + '</strong> &bull; ' + eDurasi + '<br>' +
                     '<span style="font-weight:700; color:#b45309;">' + hargaStr + '</span>' +
                     '</div>' +
-                    '<div style="font-size:9.5px; color:#64748b;">http://' + dns + ' &bull; #' + noUrut + '</div>' +
+                    '<div style="font-size:9.5px; color:#64748b;">http://' + eDns + ' &bull; #' + noUrut + '</div>' +
                     '</div>' +
                     '</div>';
 
             } else if (tema === 'mono') {
                 // TEMA 3: MINIMALIST MONO (Putih Bersih / Hemat Tinta)
                 var credMono = isSame
-                    ? '<div style="font-size:17px; font-weight:800; letter-spacing:1.5px; color:#000000; border:1px solid #000000; padding:4px; margin:6px 0; border-radius:4px;">' + v[1] + '</div>'
-                    : '<div style="font-size:11px; color:#000000; border:1px solid #000000; padding:4px; margin:6px 0; border-radius:4px;">U: <strong>' + v[1] + '</strong> | P: <strong>' + v[2] + '</strong></div>';
+                    ? '<div style="font-size:17px; font-weight:800; letter-spacing:1.5px; color:#000000; border:1px solid #000000; padding:4px; margin:6px 0; border-radius:4px;">' + eKode + '</div>'
+                    : '<div style="font-size:11px; color:#000000; border:1px solid #000000; padding:4px; margin:6px 0; border-radius:4px;">U: <strong>' + eKode + '</strong> | P: <strong>' + ePass + '</strong></div>';
 
                 cardsHtml +=
                     '<div style="border:1px solid #1e293b; border-radius:4px; background:#ffffff; padding:8px; text-align:center; page-break-inside:avoid;">' +
@@ -8387,17 +8430,17 @@
                     '<span>#' + noUrut + '</span>' +
                     '</div>' +
                     credMono +
-                    '<div style="font-size:11px; color:#1e293b; font-weight:600;">' + v[3] + ' (' + infoDurasi + ')</div>' +
+                    '<div style="font-size:11px; color:#1e293b; font-weight:600;">' + eProfile + ' (' + eDurasi + ')</div>' +
                     '<div style="font-size:12px; font-weight:800; color:#000000; margin-top:2px;">' + hargaStr + '</div>' +
-                    '<div style="font-size:9.5px; color:#475569; margin-top:4px; border-top:1px dashed #cbd5e1; padding-top:3px;">Login: http://' + dns + '</div>' +
+                    '<div style="font-size:9.5px; color:#475569; margin-top:4px; border-top:1px dashed #cbd5e1; padding-top:3px;">Login: http://' + eDns + '</div>' +
                     '</div>';
 
             } else if (tema === 'emerald') {
                 // TEMA 4: EMERALD FRESH (Hijau Modern & Simpel)
                 var credEmerald = isSame
                     ? '<div style="font-size:10px; color:#059669; font-weight:600;">VOUCHER WIFI</div>' +
-                    '<div style="font-size:17px; font-weight:800; letter-spacing:1.2px; color:#064e3b; margin:2px 0;">' + v[1] + '</div>'
-                    : '<div style="font-size:11px; color:#064e3b; margin:4px 0;">User: <strong>' + v[1] + '</strong><br>Pass: <strong>' + v[2] + '</strong></div>';
+                    '<div style="font-size:17px; font-weight:800; letter-spacing:1.2px; color:#064e3b; margin:2px 0;">' + eKode + '</div>'
+                    : '<div style="font-size:11px; color:#064e3b; margin:4px 0;">User: <strong>' + eKode + '</strong><br>Pass: <strong>' + ePass + '</strong></div>';
 
                 cardsHtml +=
                     '<div style="border:1px solid #a7f3d0; border-top:4px solid #059669; border-radius:8px; background:#ffffff; padding:8px; text-align:center; page-break-inside:avoid;">' +
@@ -8405,28 +8448,28 @@
                     credEmerald +
                     '<div style="margin:6px 0;">' +
                     '<span style="display:inline-block; background:#ecfdf5; color:#047857; border:1px solid #6ee7b7; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px;">' +
-                    v[3] + ' &bull; ' + hargaStr +
+                    eProfile + ' &bull; ' + hargaStr +
                     '</span>' +
                     '</div>' +
-                    '<div style="font-size:10px; color:#475569;">' + infoDurasi + ' &bull; http://' + dns + ' [' + noUrut + ']</div>' +
+                    '<div style="font-size:10px; color:#475569;">' + eDurasi + ' &bull; http://' + eDns + ' [' + noUrut + ']</div>' +
                     '</div>';
 
             } else {
                 // TEMA 1: CORPORATE OCEAN (Biru Elegan - Default)
                 var credOcean = isSame
                     ? '<div style="font-size:10.5px; color:#475569;">Kode Voucher</div>' +
-                    '<div style="font-size:16px; font-weight:800; letter-spacing:1px; color:#0f172a;">' + v[1] + '</div>'
-                    : '<div style="font-size:11px;">User: <strong>' + v[1] + '</strong> | Pass: <strong>' + v[2] + '</strong></div>';
+                    '<div style="font-size:16px; font-weight:800; letter-spacing:1px; color:#0f172a;">' + eKode + '</div>'
+                    : '<div style="font-size:11px;">User: <strong>' + eKode + '</strong> | Pass: <strong>' + ePass + '</strong></div>';
 
                 cardsHtml +=
                     '<div style="border:1.5px dashed #0284c7; border-radius:6px; background:#ffffff; padding:8px; text-align:center; page-break-inside:avoid;">' +
                     '<div style="background:#0284c7; color:#ffffff; font-weight:700; font-size:11px; padding:3px; border-radius:3px; margin-bottom:6px;">PANDAWA NET HOTSPOT</div>' +
                     credOcean +
                     '<div style="margin:6px 0; padding:4px; background:#f1f5f9; border-radius:4px; font-size:11px;">' +
-                    '<strong>' + v[3] + '</strong><br>' +
-                    infoDurasi + ' | ' + hargaStr +
+                    '<strong>' + eProfile + '</strong><br>' +
+                    eDurasi + ' | ' + hargaStr +
                     '</div>' +
-                    '<div style="font-size:10px; color:#64748b;">Login: http://' + dns + ' [' + noUrut + ']</div>' +
+                    '<div style="font-size:10px; color:#64748b;">Login: http://' + eDns + ' [' + noUrut + ']</div>' +
                     '</div>';
             }
         }
@@ -8850,34 +8893,55 @@
       var waClean = String(noWa || '').replace(/[^0-9]/g, '');
       if (waClean.indexOf('0') === 0) waClean = '62' + waClean.substring(1);
 
-      var paketDanWifi = '<b>' + paket + '</b>';
+      // Escape semua data klien sebelum masuk HTML
+      var eNama = escHtml(nama);
+      var eNoWa = escHtml(noWa);
+      var eAlamat = escHtml(alamat);
+      var eDesa = escHtml(desa);
+      var eKec = escHtml(kec);
+      var eMaps = escHtml(maps);
+      var eCatatan = escHtml(catatan);
+      var ePaket = escHtml(paket);
+      var eOdp = escHtml(odp);
+      var ePort = escHtml(port);
+      var eSecret = escHtml(secret);
+      var eIdTiket = escHtml(idTiket);
+      var eWaktu = escHtml(waktu);
+      var eSumber = escHtml(sumber);
+      var eStatus = escHtml(status);
+      var eIdPsb = escHtml(idPsb);
+      var eNamaWifi = escHtml(namaWifi);
+      var ePassWifi = escHtml(passWifi);
+      var idTiketJs = escJsAttr(idTiket);
+
+      var paketDanWifi = '<b>' + ePaket + '</b>';
       if (namaWifi || passWifi) {
-        paketDanWifi += '<br><small style="color:#0369a1;"><i class="fa-solid fa-wifi"></i> ' + (namaWifi || '-') + ' / ' + (passWifi || '-') + '</small>';
+        paketDanWifi += '<br><small style="color:#0369a1;"><i class="fa-solid fa-wifi"></i> ' + (eNamaWifi || '-') + ' / ' + (ePassWifi || '-') + '</small>';
       }
 
-      var labelPort = port ? (String(port).toLowerCase().indexOf('cadangan') !== -1 ? port : ('Port ' + port)) : 'Port -';
-      var teknisInfo = odp ? ('<b>' + odp + '</b><br><span style="font-size:12px; color:#0f766e; font-weight:600;">' + labelPort + '</span>') : '<span style="color:#94a3b8;">Belum diisi</span>';
-      if (secret) teknisInfo += '<br><small style="color:#0284c7;">User: ' + secret + '</small>';
+      var labelPort = port ? (String(port).toLowerCase().indexOf('cadangan') !== -1 ? ePort : ('Port ' + ePort)) : 'Port -';
+      var teknisInfo = odp ? ('<b>' + eOdp + '</b><br><span style="font-size:12px; color:#0f766e; font-weight:600;">' + labelPort + '</span>') : '<span style="color:#94a3b8;">Belum diisi</span>';
+      if (secret) teknisInfo += '<br><small style="color:#0284c7;">User: ' + eSecret + '</small>';
 
       var aksiBtn = '<div style="display:inline-flex; align-items:center; justify-content:flex-end; gap:5px; flex-wrap:wrap;">';
       if (status !== 'Diproses PSB') {
-        aksiBtn += '<button type="button" class="btn btn-outline btn-sm" style="height:30px; padding:0 9px; display:inline-flex; align-items:center; gap:4px;" title="Tampilkan & Salin Link Unik Klien Ini" onclick="salinLinkUnikTiket(\'' + idTiket + '\')"><i class="fa-solid fa-link"></i> Link</button>';
-        aksiBtn += '<button type="button" class="btn btn-outline btn-sm" style="height:30px; padding:0 9px; display:inline-flex; align-items:center;" title="Lengkapi / Edit Data" onclick="bukaModalEditTiket(\'' + idTiket + '\')"><i class="fa-solid fa-pen-to-square"></i></button>';
-        aksiBtn += '<button type="button" class="btn btn-primary btn-sm" style="height:30px; padding:0 10px; display:inline-flex; align-items:center; gap:4px;" title="Proses ke PSB & MikroTik" onclick="konfirmasiProsesKePsb(\'' + idTiket + '\')"><i class="fa-solid fa-arrow-right-to-bracket"></i> PSB</button>';
-        aksiBtn += '<button type="button" class="btn btn-danger btn-sm" style="height:30px; padding:0 9px; display:inline-flex; align-items:center;" title="Hapus Tiket" onclick="hapusTiketKonfirmasi(\'' + idTiket + '\')"><i class="fa-solid fa-trash"></i></button>';
+        aksiBtn += '<button type="button" class="btn btn-outline btn-sm" style="height:30px; padding:0 9px; display:inline-flex; align-items:center; gap:4px;" title="Tampilkan & Salin Link Unik Klien Ini" onclick="salinLinkUnikTiket(\'' + idTiketJs + '\')"><i class="fa-solid fa-link"></i> Link</button>';
+        aksiBtn += '<button type="button" class="btn btn-outline btn-sm" style="height:30px; padding:0 9px; display:inline-flex; align-items:center;" title="Lengkapi / Edit Data" onclick="bukaModalEditTiket(\'' + idTiketJs + '\')"><i class="fa-solid fa-pen-to-square"></i></button>';
+        aksiBtn += '<button type="button" class="btn btn-primary btn-sm" style="height:30px; padding:0 10px; display:inline-flex; align-items:center; gap:4px;" title="Proses ke PSB & MikroTik" onclick="konfirmasiProsesKePsb(\'' + idTiketJs + '\')"><i class="fa-solid fa-arrow-right-to-bracket"></i> PSB</button>';
+        aksiBtn += '<button type="button" class="btn btn-danger btn-sm" style="height:30px; padding:0 9px; display:inline-flex; align-items:center;" title="Hapus Tiket" onclick="hapusTiketKonfirmasi(\'' + idTiketJs + '\')"><i class="fa-solid fa-trash"></i></button>';
       } else {
-        aksiBtn += '<span style="font-size:12px; font-weight:700; color:#16a34a; margin-right:6px;"><i class="fa-solid fa-check-double"></i> ' + idPsb + '</span>';
-        aksiBtn += '<button type="button" class="btn btn-danger btn-sm" style="height:30px; padding:0 9px; display:inline-flex; align-items:center;" title="Hapus Riwayat Tiket" onclick="hapusTiketKonfirmasi(\'' + idTiket + '\')"><i class="fa-solid fa-trash"></i></button>';
+        aksiBtn += '<span style="font-size:12px; font-weight:700; color:#16a34a; margin-right:6px;"><i class="fa-solid fa-check-double"></i> ' + eIdPsb + '</span>';
+        aksiBtn += '<button type="button" class="btn btn-danger btn-sm" style="height:30px; padding:0 9px; display:inline-flex; align-items:center;" title="Hapus Riwayat Tiket" onclick="hapusTiketKonfirmasi(\'' + idTiketJs + '\')"><i class="fa-solid fa-trash"></i></button>';
       }
       aksiBtn += '</div>';
 
       html += '<tr>' +
-        '<td data-label="ID & Waktu"><div class="tkt-cell-val"><b>' + idTiket + '</b><br><small style="color:#64748b;">' + waktu + '</small><br><span style="font-size:11px; background:#f1f5f9; padding:2px 6px; border-radius:4px;">' + sumber + '</span></div></td>' +
-        '<td data-label="Pelanggan"><div class="tkt-cell-val"><b>' + nama + '</b><br><a href="https://wa.me/' + waClean + '" target="_blank" style="color:#16a34a; font-size:12.5px; text-decoration:none;"><i class="fa-brands fa-whatsapp"></i> ' + noWa + '</a></div></td>' +
-        '<td data-label="Alamat"><div class="tkt-cell-val">' + alamat + (desa || kec ? '<br><small style="color:#64748b;">' + [desa, kec].filter(Boolean).join(', ') + '</small>' : '') + (maps && maps !== '-' ? '<br><small style="color:#0284c7;"><i class="fa-solid fa-location-dot"></i> ' + maps + '</small>' : '') + (catatan ? '<br><small style="color:#b45309;">Note: ' + catatan + '</small>' : '') + '</div></td>' +
+        '<td data-label="ID & Waktu"><div class="tkt-cell-val"><b>' + eIdTiket + '</b><br><small style="color:#64748b;">' + eWaktu + '</small><br><span style="font-size:11px; background:#f1f5f9; padding:2px 6px; border-radius:4px;">' + eSumber + '</span></div></td>' +
+        '<td data-label="Pelanggan"><div class="tkt-cell-val"><b>' + eNama + '</b><br><a href="https://wa.me/' + waClean + '" target="_blank" rel="noopener" style="color:#16a34a; font-size:12.5px; text-decoration:none;"><i class="fa-brands fa-whatsapp"></i> ' + eNoWa + '</a></div></td>' +
+        '<td data-label="Alamat"><div class="tkt-cell-val">' + eAlamat + (desa || kec ? '<br><small style="color:#64748b;">' + escHtml([desa, kec].filter(Boolean).join(', ')) + '</small>' : '') + (maps && maps !== '-' ? '<br><small style="color:#0284c7;"><i class="fa-solid fa-location-dot"></i> ' + eMaps + '</small>' : '') + (catatan ? '<br><small style="color:#b45309;">Note: ' + eCatatan + '</small>' : '') + '</div></td>' +
         '<td data-label="Paket & WiFi"><div class="tkt-cell-val">' + paketDanWifi + '</div></td>' +
         '<td data-label="Teknis ODP"><div class="tkt-cell-val">' + teknisInfo + '</div></td>' +
-        '<td data-label="Status"><div class="tkt-cell-val"><span style="display:inline-block; padding:4px 8px; border-radius:6px; font-size:11.5px; font-weight:700; background:' + badgeColor + ';">' + status + '</span></div></td>' +
+        '<td data-label="Status"><div class="tkt-cell-val"><span style="display:inline-block; padding:4px 8px; border-radius:6px; font-size:11.5px; font-weight:700; background:' + badgeColor + ';">' + eStatus + '</span></div></td>' +
         '<td data-label="Aksi" style="text-align:right; white-space:nowrap;"><div class="tkt-cell-val">' + aksiBtn + '</div></td>' +
       '</tr>';
     });
@@ -8926,7 +8990,7 @@
       badge.style.background = '#fef3c7';
       badge.style.color = '#b45309';
       badge.style.borderColor = '#fde68a';
-      badge.innerHTML = '<i class="fa-solid fa-user-tag"></i> Link Unik Klien: ' + namaKlien + ' (' + idTiket + ')';
+      badge.innerHTML = '<i class="fa-solid fa-user-tag"></i> Link Unik Klien: ' + escHtml(namaKlien) + ' (' + escHtml(idTiket) + ')';
     }
     if (sub) {
       sub.textContent = 'Klik Hapus setelah link dikirim ke WA klien untuk membersihkan bilah ini';
@@ -9659,8 +9723,8 @@
     var htmlRows = '';
     for (var i = rows.length - 1; i >= 0; i--) {
       var r = rows[i];
-      var idPsbEsc = String(r[0] || '').replace(/'/g, "\\'");
-      var namaUpper = String(r[3] || '').toUpperCase();
+      var idPsbEsc = escJsAttr(r[0]);
+      var namaUpper = escHtml(String(r[3] || '').toUpperCase());
       var kriteria = (r[1] === 'Rumahan / Personal' || r[1] === 'Freedom' || !r[1]) ? 'Pelanggan' : String(r[1]);
       var badgeCls = kriteria === 'Member VIP' ? 'tag-VIP' : 'tag-Pelanggan';
 
@@ -9669,11 +9733,11 @@
       var rowStatusCls = statusLay === 'Isolir' ? 'psb-row-isolir' : (statusLay === 'Nonaktif' ? 'psb-row-nonaktif' : 'psb-row-aktif');
 
       var mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(String(r[9] || ''));
-      var tglPasangStr = String(r[13] || '').split('T')[0];
+      var tglPasangStr = escHtml(String(r[13] || '').split('T')[0]);
 
       var fotoUrl = String(r[14] || '');
       var btnFoto = (fotoUrl && fotoUrl !== '-' && fotoUrl.indexOf('http') === 0)
-        ? '<a href="' + fotoUrl + '" target="_blank" class="btn btn-sm btn-foto"><i class="fa-regular fa-image"></i> Foto</a>'
+        ? '<a href="' + escUrl(fotoUrl) + '" target="_blank" rel="noopener" class="btn btn-sm btn-foto"><i class="fa-regular fa-image"></i> Foto</a>'
         : '';
 
       htmlRows +=
@@ -9682,39 +9746,39 @@
         '<div class="psb-card-top">' +
         '<div class="psb-name-group">' +
         '<strong class="psb-name-title">' + namaUpper + '</strong>' +
-        '<span class="tag ' + badgeCls + '">' + kriteria + '</span>' +
+        '<span class="tag ' + badgeCls + '">' + escHtml(kriteria) + '</span>' +
         '</div>' +
-        '<span class="tag ' + stBadgeCls + ' psb-mobile-status">' + statusLay + '</span>' +
+        '<span class="tag ' + stBadgeCls + ' psb-mobile-status">' + escHtml(statusLay) + '</span>' +
         '</div>' +
-        '<div class="psb-sub-meta"><i class="fa-solid fa-phone" style="font-size:10px;"></i> ' + (r[4] || '-') + ' &bull; <span style="font-family:monospace;">' + r[0] + '</span></div>' +
+        '<div class="psb-sub-meta"><i class="fa-solid fa-phone" style="font-size:10px;"></i> ' + escHtml(r[4] || '-') + ' &bull; <span style="font-family:monospace;">' + escHtml(r[0]) + '</span></div>' +
         '</td>' +
         '<td class="psb-col-secret" data-label="Secret & Paket">' +
         '<div class="psb-secret-box">' +
-        '<code class="plg-secret-code">' + r[2] + '</code>' +
-        '<span class="plg-paket-text">' + r[10] + '</span>' +
+        '<code class="plg-secret-code">' + escHtml(r[2]) + '</code>' +
+        '<span class="plg-paket-text">' + escHtml(r[10]) + '</span>' +
         '</div>' +
         '</td>' +
         '<td class="psb-col-alamat" data-label="Alamat">' +
         '<div class="psb-alamat-box">' +
-        '<span>' + r[5] + '</span>' +
-        '<span class="psb-patokan"><i class="fa-solid fa-map-pin"></i> Patokan: ' + r[6] + '</span>' +
-        '<span class="psb-wilayah">Desa/Kel: <b>' + r[7] + '</b>, Kec: <b>' + r[8] + '</b></span>' +
+        '<span>' + escHtml(r[5]) + '</span>' +
+        '<span class="psb-patokan"><i class="fa-solid fa-map-pin"></i> Patokan: ' + escHtml(r[6]) + '</span>' +
+        '<span class="psb-wilayah">Desa/Kel: <b>' + escHtml(r[7]) + '</b>, Kec: <b>' + escHtml(r[8]) + '</b></span>' +
         '</div>' +
         '</td>' +
         '<td class="psb-col-odp" data-label="ODP & Port">' +
         '<div class="plg-odp-wrap">' +
-        '<strong>' + r[11] + '</strong>' +
-        '<span class="tag tag-ODP">Port ' + r[12] + '</span>' +
+        '<strong>' + escHtml(r[11]) + '</strong>' +
+        '<span class="tag tag-ODP">Port ' + escHtml(r[12]) + '</span>' +
         '</div>' +
         '</td>' +
         '<td class="psb-col-teknis" data-label="Tgl & Teknis">' +
         '<div class="psb-teknis-box">' +
         '<span>Pasang: <strong>' + tglPasangStr + '</strong></span>' +
-        '<span class="psb-opm-row">OPM: <b>' + (r[15] || '-') + '</b> <span class="psb-desktop-status">&bull; <span class="tag ' + stBadgeCls + '">' + statusLay + '</span></span></span>' +
+        '<span class="psb-opm-row">OPM: <b>' + escHtml(r[15] || '-') + '</b> <span class="psb-desktop-status">&bull; <span class="tag ' + stBadgeCls + '">' + escHtml(statusLay) + '</span></span></span>' +
         '</div>' +
         '</td>' +
         '<td class="psb-col-actions" data-label="Aksi"><div class="action-group psb-action-bar">' +
-        '<a href="' + mapUrl + '" target="_blank" class="btn btn-sm btn-map"><i class="fa-solid fa-location-dot"></i> Maps</a>' +
+        '<a href="' + escUrl(mapUrl) + '" target="_blank" rel="noopener" class="btn btn-sm btn-map"><i class="fa-solid fa-location-dot"></i> Maps</a>' +
         btnFoto +
         '<button type="button" onclick="mulaiEditPsb(\'' + idPsbEsc + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
         '<button type="button" onclick="hapusPsb(\'' + idPsbEsc + '\')" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Hapus</button>' +
@@ -10305,51 +10369,63 @@
       var alamatLengkap = desa && desa !== '-' ? alamat + ' (Desa ' + desa + ')' : alamat;
       var hargaLabel = pktInfo.harga ? ' • Rp ' + pktInfo.harga.toLocaleString('id-ID') : '';
 
+      var idPlgJs = escJsAttr(idPlg);
+      var eIdPlg = escHtml(idPlg);
+      var eNama = escHtml(nama);
+      var eHp = escHtml(hp);
+      var eOdp = escHtml(odp);
+      var ePort = escHtml(port);
+      var eSecret = escHtml(secret);
+      var eAlamatLengkap = escHtml(alamatLengkap);
+      var eOpm = escHtml(opm);
+      var ePktNama = escHtml(pktInfo.nama);
+      var eStatus = escHtml(stAktual);
+
       rowsHtml +=
-        '<tr id="row-plg-' + idPlg + '" class="plg-item-row ' + statusBorderClass + isSelectedClass + '">' +
+        '<tr id="row-plg-' + eIdPlg + '" class="plg-item-row ' + statusBorderClass + isSelectedClass + '">' +
           '<td class="plg-col-check">' +
-            '<input type="checkbox" class="chk-plg-item" value="' + idPlg + '" ' + checkedAttr + ' onchange="togglePilihSatuPlg(\'' + idPlg + '\', this.checked)">' +
+            '<input type="checkbox" class="chk-plg-item" value="' + eIdPlg + '" ' + checkedAttr + ' onchange="togglePilihSatuPlg(\'' + idPlgJs + '\', this.checked)">' +
           '</td>' +
           '<td class="plg-col-main">' +
             '<div class="plg-card-top">' +
               '<div class="plg-card-identity">' +
                 '<div class="plg-name-row">' +
-                  '<span class="plg-name-full">' + nama + '</span>' +
+                  '<span class="plg-name-full">' + eNama + '</span>' +
                   badgeKriteria +
                 '</div>' +
                 '<div class="plg-sub-info">' +
-                  '<span>' + idPlg + '</span> &bull; <span><i class="fa-solid fa-phone" style="font-size:10px; opacity:0.7;"></i> ' + hp + '</span>' +
+                  '<span>' + eIdPlg + '</span> &bull; <span><i class="fa-solid fa-phone" style="font-size:10px; opacity:0.7;"></i> ' + eHp + '</span>' +
                 '</div>' +
               '</div>' +
               '<div class="plg-mobile-status">' +
-                '<span class="tag ' + badgeSt + '">' + stAktual + '</span>' +
+                '<span class="tag ' + badgeSt + '">' + eStatus + '</span>' +
                 liveBadgeHtml +
               '</div>' +
             '</div>' +
           '</td>' +
           '<td data-label="Jalur ODP" class="plg-col-odp">' +
             '<div class="plg-odp-wrap">' +
-              '<span class="tag tag-ODP">' + odp + '</span>' +
-              '<span class="plg-port-pill">Port <b>' + port + '</b></span>' +
+              '<span class="tag tag-ODP">' + eOdp + '</span>' +
+              '<span class="plg-port-pill">Port <b>' + ePort + '</b></span>' +
             '</div>' +
           '</td>' +
           '<td data-label="Secret & Paket" class="plg-col-secret">' +
             '<div class="plg-secret-wrap">' +
-              '<code class="plg-secret-code">' + secret + '</code>' +
-              '<span class="plg-paket-text">' + pktInfo.nama + hargaLabel + '</span>' +
+              '<code class="plg-secret-code">' + eSecret + '</code>' +
+              '<span class="plg-paket-text">' + ePktNama + hargaLabel + '</span>' +
             '</div>' +
           '</td>' +
           '<td data-label="Alamat" class="plg-col-alamat">' +
-            '<span class="plg-alamat-text">' + alamatLengkap + '</span>' +
+            '<span class="plg-alamat-text">' + eAlamatLengkap + '</span>' +
           '</td>' +
           '<td data-label="Status & OPM" class="plg-col-status">' +
-            '<span class="tag ' + badgeSt + ' plg-desktop-status">' + stAktual + '</span>' +
+            '<span class="tag ' + badgeSt + ' plg-desktop-status">' + eStatus + '</span>' +
             '<span class="plg-desktop-status">' + liveBadgeHtml + '</span>' +
-            '<span class="plg-opm-text">OPM: <strong>' + opm + '</strong></span>' +
+            '<span class="plg-opm-text">OPM: <strong>' + eOpm + '</strong></span>' +
           '</td>' +
           '<td class="plg-col-actions">' +
             '<div class="plg-action-bar">' +
-              '<button type="button" class="btn btn-sm btn-wa" onclick="bukaModalWaPelanggan(\'' + idPlg + '\')"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>' +
+              '<button type="button" class="btn btn-sm btn-wa" onclick="bukaModalWaPelanggan(\'' + idPlgJs + '\')"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>' +
               btnMaps +
             '</div>' +
           '</td>' +
@@ -11127,8 +11203,8 @@
           '<td data-label="Pelanggan" class="bill-col-plg">' +
             '<div class="bill-card-top">' +
               '<div class="bill-plg-main">' +
-                '<div class="plg-name-full">' + r.nama + '</div>' +
-                '<div class="plg-sub-info">' + r.id_secret + ' • ' + r.odp + ' (P' + r.port + ')</div>' +
+                '<div class="plg-name-full">' + escHtml(r.nama) + '</div>' +
+                '<div class="plg-sub-info">' + escHtml(r.id_secret) + ' • ' + escHtml(r.odp) + ' (P' + escHtml(r.port) + ')</div>' +
               '</div>' +
               '<div class="bill-mobile-status">' + stBadge + '</div>' +
             '</div>' +
@@ -11136,8 +11212,8 @@
           '<td data-label="Tagihan" class="bill-col-nom">' +
             '<div class="bill-box-val">' +
               '<span class="bill-mobile-lbl">Tagihan & Paket</span>' +
-              '<strong class="bill-nom-text">Rp ' + r.nominal.toLocaleString('id-ID') + '</strong>' +
-              '<span class="bill-sub-note">' + r.paket + '</span>' +
+              '<strong class="bill-nom-text">Rp ' + Number(r.nominal || 0).toLocaleString('id-ID') + '</strong>' +
+              '<span class="bill-sub-note">' + escHtml(r.paket) + '</span>' +
             '</div>' +
           '</td>' +
           '<td data-label="Tipe Billing" class="bill-col-tipe">' + tipeBadge + '</td>' +
@@ -11527,36 +11603,37 @@
       var nomPrefix = isMasuk ? '+ Rp ' : '- Rp ';
       var nomFormatted = nomPrefix + Number(r[5]).toLocaleString('id-ID');
       var refBadge = (r[7] && r[7] !== '-')
-        ? '<span class="keu-ref-pill"><i class="fa-solid fa-hashtag"></i> ' + r[7] + '</span>'
+        ? '<span class="keu-ref-pill"><i class="fa-solid fa-hashtag"></i> ' + escHtml(r[7]) + '</span>'
         : '';
+      var idTrxJs = escJsAttr(r[0]);
 
       html +=
         '<tr class="keu-item-row ' + rowClass + '">' +
           '<td data-label="Tanggal" class="keu-col-tgl">' +
-            '<div class="keu-tgl-main">' + formatTanggalIndo(r[1]) + '</div>' +
-            '<div class="keu-id-sub">' + r[0] + '</div>' +
+            '<div class="keu-tgl-main">' + escHtml(formatTanggalIndo(r[1])) + '</div>' +
+            '<div class="keu-id-sub">' + escHtml(r[0]) + '</div>' +
           '</td>' +
           '<td data-label="Kategori" class="keu-col-kat">' +
             '<div class="keu-kat-top">' +
-              '<div class="keu-kat-left">' + badge + ' <span class="keu-kat-title">' + r[3] + '</span></div>' +
+              '<div class="keu-kat-left">' + badge + ' <span class="keu-kat-title">' + escHtml(r[3]) + '</span></div>' +
               '<strong class="keu-mobile-nom" style="color:' + nomColor + ';">' + nomFormatted + '</strong>' +
             '</div>' +
           '</td>' +
           '<td data-label="Uraian" class="keu-col-uraian">' +
-            '<div class="keu-uraian-text">' + r[4] + '</div>' +
+            '<div class="keu-uraian-text">' + escHtml(r[4]) + '</div>' +
             refBadge +
           '</td>' +
           '<td data-label="Nominal" class="keu-col-nom">' +
             '<strong style="color:' + nomColor + '; font-size:14px;">' + nomFormatted + '</strong>' +
           '</td>' +
           '<td data-label="Metode & PIC" class="keu-col-meta">' +
-            '<span class="keu-meta-chip"><i class="fa-solid fa-wallet" style="opacity:0.65;"></i> ' + r[6] + '</span>' +
-            '<span class="keu-meta-chip"><i class="fa-solid fa-user" style="opacity:0.65;"></i> ' + (r[8] || '-') + '</span>' +
+            '<span class="keu-meta-chip"><i class="fa-solid fa-wallet" style="opacity:0.65;"></i> ' + escHtml(r[6]) + '</span>' +
+            '<span class="keu-meta-chip"><i class="fa-solid fa-user" style="opacity:0.65;"></i> ' + escHtml(r[8] || '-') + '</span>' +
           '</td>' +
           '<td class="keu-col-actions">' +
             '<div class="keu-action-bar">' +
-              '<button type="button" onclick="mulaiEditCf(\'' + r[0] + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
-              '<button type="button" onclick="hapusCf(\'' + r[0] + '\')" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Hapus</button>' +
+              '<button type="button" onclick="mulaiEditCf(\'' + idTrxJs + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
+              '<button type="button" onclick="hapusCf(\'' + idTrxJs + '\')" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Hapus</button>' +
             '</div>' +
           '</td>' +
         '</tr>';
@@ -11725,25 +11802,26 @@
       }
 
       var btnLunasHtml = !isLunas
-        ? '<button type="button" onclick="lunasiPiutangCepat(\'' + r[0] + '\')" class="btn btn-sm btn-map"><i class="fa-solid fa-check"></i> Lunasi</button>'
+        ? '<button type="button" onclick="lunasiPiutangCepat(\'' + escJsAttr(r[0]) + '\')" class="btn btn-sm btn-map"><i class="fa-solid fa-check"></i> Lunasi</button>'
         : '';
+      var idPkJs = escJsAttr(r[0]);
 
       html +=
         '<tr class="pk-item-row ' + rowStatusClass + '">' +
           '<td class="pk-col-pihak">' +
             '<div class="pk-card-top">' +
               '<div class="pk-pihak-info">' +
-                '<div class="plg-name-full">' + r[2] + ' ' + badgeTipe + '</div>' +
-                '<div class="plg-sub-info">' + (r[3] !== '-' ? r[3] + ' &bull; ' : '') + r[0] + '</div>' +
+                '<div class="plg-name-full">' + escHtml(r[2]) + ' ' + badgeTipe + '</div>' +
+                '<div class="plg-sub-info">' + (r[3] !== '-' ? escHtml(r[3]) + ' &bull; ' : '') + escHtml(r[0]) + '</div>' +
               '</div>' +
               '<div class="pk-mobile-status">' + badgeStatus + '</div>' +
             '</div>' +
           '</td>' +
           '<td data-label="Keterangan" class="pk-col-ket">' +
-            '<div class="keu-uraian-text">' + r[4] + '</div>' +
+            '<div class="keu-uraian-text">' + escHtml(r[4]) + '</div>' +
             '<div class="pk-dates-row">' +
-              '<span>Trx: <b>' + formatTanggalIndo(r[8]) + '</b></span>' +
-              '<span>Tempo: <b>' + (r[9] !== '-' ? formatTanggalIndo(r[9]) : '-') + '</b></span>' +
+              '<span>Trx: <b>' + escHtml(formatTanggalIndo(r[8])) + '</b></span>' +
+              '<span>Tempo: <b>' + (r[9] !== '-' ? escHtml(formatTanggalIndo(r[9])) : '-') + '</b></span>' +
             '</div>' +
           '</td>' +
           '<td data-label="Nominal" class="pk-col-nom">' +
@@ -11764,14 +11842,14 @@
           '</td>' +
           '<td data-label="Status" class="pk-col-status">' +
             badgeStatus +
-            '<br><span style="font-size:11px; color:#64748b;">Tempo: ' + (r[9] !== '-' ? formatTanggalIndo(r[9]) : '-') + '</span>' +
+            '<br><span style="font-size:11px; color:#64748b;">Tempo: ' + (r[9] !== '-' ? escHtml(formatTanggalIndo(r[9])) : '-') + '</span>' +
           '</td>' +
           '<td class="pk-col-actions">' +
             '<div class="pk-action-bar">' +
               btnLunasHtml +
               btnWaHtml +
-              '<button type="button" onclick="mulaiEditPk(\'' + r[0] + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-pen-to-square"></i> Edit / Cicil</button>' +
-              '<button type="button" onclick="hapusPk(\'' + r[0] + '\')" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Hapus</button>' +
+              '<button type="button" onclick="mulaiEditPk(\'' + idPkJs + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-pen-to-square"></i> Edit / Cicil</button>' +
+              '<button type="button" onclick="hapusPk(\'' + idPkJs + '\')" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Hapus</button>' +
             '</div>' +
           '</td>' +
         '</tr>';
@@ -12672,24 +12750,24 @@
           : (isGreenStatus ? 'map-dir-green' : 'map-dir-gray'));
 
       var btnFokus = item.hasCoord
-        ? '<button type="button" class="btn btn-sm btn-map" onclick="terbangKeTitikMap(\'' + item.id + '\')"><i class="fa-solid fa-location-crosshairs"></i> Fokus Peta</button>'
+        ? '<button type="button" class="btn btn-sm btn-map" onclick="terbangKeTitikMap(\'' + escJsAttr(item.id) + '\')"><i class="fa-solid fa-location-crosshairs"></i> Fokus Peta</button>'
         : '<span class="map-no-gps-pill"><i class="fa-solid fa-location-dot" style="opacity:0.5;"></i> Belum ada GPS</span>';
 
       rowsHtml +=
         '<tr class="map-dir-row ' + borderStatusClass + '">' +
           '<td data-label="No" class="map-dir-col-no">' + (i + 1) + '</td>' +
-          '<td data-label="Tipe" class="map-dir-col-tipe"><span class="tag ' + tipeTag + '">' + item.tipe + '</span></td>' +
+          '<td data-label="Tipe" class="map-dir-col-tipe"><span class="tag ' + tipeTag + '">' + escHtml(item.tipe) + '</span></td>' +
           '<td data-label="Nama / ID" class="map-dir-col-nama">' +
             '<div class="map-dir-card-top">' +
               '<div class="map-dir-title-wrap">' +
-                '<span class="tag ' + tipeTag + ' map-dir-mobile-tipe">' + item.tipe + '</span>' +
-                '<strong class="map-dir-name">' + item.nama + '</strong>' +
+                '<span class="tag ' + tipeTag + ' map-dir-mobile-tipe">' + escHtml(item.tipe) + '</span>' +
+                '<strong class="map-dir-name">' + escHtml(item.nama) + '</strong>' +
               '</div>' +
-              '<span class="tag ' + stTag + ' map-dir-mobile-st">' + item.status + '</span>' +
+              '<span class="tag ' + stTag + ' map-dir-mobile-st">' + escHtml(item.status) + '</span>' +
             '</div>' +
           '</td>' +
-          '<td data-label="Detail" class="map-dir-col-detail"><span class="map-dir-detail-text">' + item.detail + '</span></td>' +
-          '<td data-label="Status" class="map-dir-col-status"><span class="tag ' + stTag + '">' + item.status + '</span></td>' +
+          '<td data-label="Detail" class="map-dir-col-detail"><span class="map-dir-detail-text">' + escHtml(item.detail) + '</span></td>' +
+          '<td data-label="Status" class="map-dir-col-status"><span class="tag ' + stTag + '">' + escHtml(item.status) + '</span></td>' +
           '<td data-label="Navigasi" class="map-dir-col-nav">' + btnFokus + '</td>' +
         '</tr>';
     }
@@ -14129,29 +14207,31 @@
       var isGuest = String(u[3]).toLowerCase() === 'guest';
       var permsList = String(u[4] || '').split(',').filter(Boolean);
       var permBadges = permsList.map(function (p) {
-        return '<span class="tag tag-ODP" style="margin:2px; display:inline-block;">' + (LABEL_MENU_MAP[p.trim()] || p) + '</span>';
+        return '<span class="tag tag-ODP" style="margin:2px; display:inline-block;">' + escHtml(LABEL_MENU_MAP[p.trim()] || p) + '</span>';
       }).join('');
 
       var roleBadge = isGuest
         ? '<span class="tag tag-Freedom"><i class="fa-solid fa-eye"></i> Guest (Read-Only)</span>'
-        : '<span class="tag tag-VIP">' + u[3] + '</span>';
+        : '<span class="tag tag-VIP">' + escHtml(u[3]) + '</span>';
 
       var statusBadge = u[5] === 'Aktif'
         ? '<span class="tag tag-aktif">Aktif</span>'
         : '<span class="tag tag-danger">Nonaktif</span>';
 
+      var idUserJs = escJsAttr(u[0]);
+      var namaUserJs = escJsAttr(u[2]);
       var btnHapus = isSuper
         ? ''
-        : '<button type="button" class="btn btn-sm btn-danger" onclick="hapusUser(\'' + u[0] + '\', \'' + u[2] + '\')"><i class="fa-solid fa-trash"></i> Hapus</button>';
+        : '<button type="button" class="btn btn-sm btn-danger" onclick="hapusUser(\'' + idUserJs + '\', \'' + namaUserJs + '\')"><i class="fa-solid fa-trash"></i> Hapus</button>';
 
       html +=
         '<tr>' +
-        '<td data-label="Pegawai"><strong>' + u[2] + '</strong><br><code style="color:#0284c7;">@' + u[1] + '</code></td>' +
+        '<td data-label="Pegawai"><strong>' + escHtml(u[2]) + '</strong><br><code style="color:#0284c7;">@' + escHtml(u[1]) + '</code></td>' +
         '<td data-label="Role">' + roleBadge + '</td>' +
         '<td data-label="Permissions"><div style="max-width:340px;">' + (permBadges || '<span style="color:#94a3b8; font-size:12px;">Tidak ada akses menu</span>') + '</div></td>' +
         '<td data-label="Status">' + statusBadge + '</td>' +
         '<td data-label="Aksi"><div class="action-group">' +
-        '<button type="button" class="btn btn-sm btn-edit" onclick="editDataUser(\'' + u[0] + '\')"><i class="fa-solid fa-pen-to-square"></i> Edit & Atur Akses</button>' +
+        '<button type="button" class="btn btn-sm btn-edit" onclick="editDataUser(\'' + idUserJs + '\')"><i class="fa-solid fa-pen-to-square"></i> Edit & Atur Akses</button>' +
         btnHapus +
         '</div></td>' +
         '</tr>';
