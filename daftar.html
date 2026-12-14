@@ -144,10 +144,12 @@
 
     (function () {
       var params = new URLSearchParams(window.location.search);
-      var ticketId = params.get("ticket") || "";
-      document.getElementById("pub-id-tiket").value = ticketId;
+      // Link unik kini memakai token acak (?token=). Parameter lama ?ticket=
+      // tetap dibaca agar link yang sudah terlanjur dikirim tidak langsung mati.
+      var tokenAkses = params.get("token") || params.get("ticket") || "";
+      document.getElementById("pub-id-tiket").value = tokenAkses;
 
-      var initUrl = GAS_API_URL + "?api=getInitDaftar&t=" + Date.now() + (ticketId ? "&ticket=" + encodeURIComponent(ticketId) : "");
+      var initUrl = GAS_API_URL + "?api=getInitDaftar&t=" + Date.now() + (tokenAkses ? "&token=" + encodeURIComponent(tokenAkses) : "");
 
       fetch(initUrl, { method: "GET", credentials: "omit", cache: "no-store" })
         .then(function (r) { return r.json(); })
@@ -167,7 +169,7 @@
           if (res.ticket) {
             var badge = document.getElementById("pub-ticket-badge");
             badge.style.display = "inline-block";
-            badge.innerHTML = '<i class="fa-solid fa-ticket"></i> Melengkapi Tiket: ' + res.ticket.id_tiket;
+            badge.textContent = "Melengkapi Tiket: " + res.ticket.id_tiket;
             document.getElementById("pub-nama").value = res.ticket.nama_lengkap || "";
             document.getElementById("pub-wa").value = res.ticket.no_wa || "";
             document.getElementById("pub-alamat").value = res.ticket.alamat_lengkap || "";
@@ -222,7 +224,7 @@
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengirim Data...';
 
       var payload = {
-        id_tiket: document.getElementById("pub-id-tiket").value,
+        token_akses: document.getElementById("pub-id-tiket").value,
         nama_lengkap: document.getElementById("pub-nama").value,
         no_wa: document.getElementById("pub-wa").value,
         paket_internet: document.getElementById("pub-paket").value,
@@ -247,11 +249,13 @@
           if (!res.ok) throw new Error(res.error || "Gagal menyimpan pendaftaran");
           document.getElementById("formPublikDaftar").style.display = "none";
           document.getElementById("pub-success").style.display = "block";
-          var wifiLine = res.nama_wifi ? ("<br><b>Request Nama WiFi:</b> " + res.nama_wifi) : "";
-          document.getElementById("pub-receipt").innerHTML =
-            "<b>No. Tiket:</b> " + res.id_tiket + "<br>" +
-            "<b>Nama:</b> " + res.nama + "<br>" +
-            "<b>Paket Dipilih:</b> " + res.paket + wifiLine;
+          var wifiLine = res.nama_wifi ? (" • Request Nama WiFi: " + res.nama_wifi) : "";
+          var receipt = document.getElementById("pub-receipt");
+          receipt.style.whiteSpace = "pre-line";
+          receipt.textContent =
+            "No. Tiket: " + res.id_tiket + "\n" +
+            "Nama: " + res.nama + "\n" +
+            "Paket Dipilih: " + res.paket + wifiLine;
         })
         .catch(function (err) {
           btn.disabled = false;
