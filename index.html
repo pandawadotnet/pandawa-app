@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261214-064057";
+  var CURRENT_BUILD = "20261214-070328";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-064057">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-064057">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-070328">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-070328">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3174,7 +3174,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-064057" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-070328" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3219,7 +3219,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-064057" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-070328" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -5753,6 +5753,9 @@
             <i class="fa-solid fa-rotate-left"></i> Reset ke Default
           </button>
           <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-outline" onclick="diagnosaKoneksiMikrotikUi()">
+              <i class="fa-solid fa-stethoscope"></i> Diagnosa
+            </button>
             <button type="button" class="btn btn-outline" onclick="ujiKoneksiFormMikrotik()">
               <i class="fa-solid fa-plug"></i> Tes Koneksi
             </button>
@@ -5762,6 +5765,8 @@
           </div>
         </div>
       </form>
+
+      <div id="mt-diag-box" style="display:none; margin-top:14px; padding:12px; border-radius:8px; border:1px solid #e2e8f0; background:#f8fafc; font-size:12.5px;"></div>
     </div>
 
     <!-- PANEL PANDUAN SYARAT DI ROUTER & DETEKSI PROFILE -->
@@ -13424,6 +13429,51 @@
         if (!isSilent) alert('Error: ' + err.message);
       })
       .tesKoneksiMikrotikUi(payload);
+  }
+
+  function diagnosaKoneksiMikrotikUi() {
+    var box = document.getElementById('mt-diag-box');
+    var payload = {
+      host: document.getElementById('mt-inp-host').value.trim(),
+      user: document.getElementById('mt-inp-user').value.trim(),
+      pass: document.getElementById('mt-inp-pass').value.trim()
+    };
+
+    if (box) {
+      box.style.display = 'block';
+      box.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menjalankan diagnosa koneksi...';
+    }
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (!box) return;
+        var warna = res && res.ok ? '#16a34a' : '#dc2626';
+        var html = '<div style="font-weight:700; color:' + warna + '; margin-bottom:8px;">' +
+          (res && res.ok ? '<i class="fa-solid fa-circle-check"></i> Koneksi BERHASIL' : '<i class="fa-solid fa-circle-xmark"></i> Koneksi GAGAL') +
+          '</div>';
+
+        if (res && res.error) {
+          html += '<div style="color:#dc2626; margin-bottom:6px;"><b>Penyebab:</b> ' + res.error + '</div>';
+        }
+        if (res && res.saran) {
+          html += '<div style="color:#b45309; margin-bottom:10px;"><b>Saran:</b> ' + res.saran + '</div>';
+        }
+
+        html += '<table style="width:100%; border-collapse:collapse; font-size:12px;">';
+        (res && res.langkah ? res.langkah : []).forEach(function (l) {
+          html += '<tr><td style="padding:3px 6px; color:#64748b; vertical-align:top; white-space:nowrap;">' + l.nama + '</td>' +
+            '<td style="padding:3px 6px; color:#0f172a; word-break:break-all;">' + String(l.nilai).replace(/</g, '&lt;') + '</td></tr>';
+        });
+        html += '</table>';
+
+        box.innerHTML = html;
+      })
+      .withFailureHandler(function (err) {
+        if (!box) return;
+        box.style.display = 'block';
+        box.innerHTML = '<div style="color:#dc2626;"><b>Diagnosa gagal dijalankan:</b> ' + err.message + '</div>';
+      })
+      .diagnosaKoneksiMikrotik(payload);
   }
 
   function simpanFormMikrotik(e) {
