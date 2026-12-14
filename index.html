@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261214-071309";
+  var CURRENT_BUILD = "20261214-073237";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-071309">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-071309">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-073237">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-073237">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3174,7 +3174,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-071309" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-073237" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3219,7 +3219,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-071309" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261214-073237" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -13563,12 +13563,16 @@
       .withSuccessHandler(function (res) {
         if (res && res.terpasang) {
           el.innerHTML = '<i class="fa-solid fa-circle-check" style="color:#16a34a;"></i> Trigger harian <b>aktif</b> (pukul 01.00 WIB).';
+        } else if (res && res.error) {
+          el.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#d97706;"></i> Trigger <b>belum dapat dibaca</b>.<br>' +
+            '<span style="font-size:11.5px; color:#92400e;">' + String(res.error).replace(/</g, '&lt;') + '</span>';
         } else {
           el.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#d97706;"></i> Trigger harian <b>belum terpasang</b>. Auto-isolir tidak akan berjalan otomatis.';
         }
       })
-      .withFailureHandler(function () {
-        el.innerText = 'Status trigger tidak dapat dibaca.';
+      .withFailureHandler(function (err) {
+        el.innerHTML = '<i class="fa-solid fa-circle-xmark" style="color:#dc2626;"></i> Status trigger tidak dapat dibaca: ' +
+          String(err.message || '').replace(/</g, '&lt;');
       })
       .cekStatusTriggerAutoIsolir();
   }
@@ -13586,14 +13590,27 @@
           btn.innerHTML = '<i class="fa-solid fa-calendar-check"></i> Pasang Trigger Harian';
         }
         muatStatusTriggerHarian();
-        alert('Trigger harian berhasil dipasang. Auto-isolir akan berjalan setiap hari pukul 01.00 WIB.');
+        alert('Trigger harian berhasil dipasang. Auto-isolir berjalan setiap hari pukul 01.00 WIB.');
       })
       .withFailureHandler(function (err) {
         if (btn) {
           btn.disabled = false;
           btn.innerHTML = '<i class="fa-solid fa-calendar-check"></i> Pasang Trigger Harian';
         }
-        alert('Gagal memasang trigger: ' + err.message);
+        var pesan = String(err.message || '');
+        if (/authorization|permission|scope|script\.scriptapp|not have permission/i.test(pesan)) {
+          alert(
+            'Google menolak pembuatan trigger karena izin belum disetujui.\n\n' +
+            'Langkah perbaikan:\n' +
+            '1. Buka editor Apps Script.\n' +
+            '2. Pilih fungsi "pasangTriggerAutoIsolirDariEditor".\n' +
+            '3. Klik Run, lalu setujui (Allow) semua izin.\n' +
+            '4. Setelah itu deploy ulang aplikasi.\n\n' +
+            'Detail: ' + pesan
+          );
+          return;
+        }
+        alert('Gagal memasang trigger: ' + pesan);
       })
       .pasangTriggerAutoIsolir();
   }
