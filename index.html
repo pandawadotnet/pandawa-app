@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261216-040021";
+  var CURRENT_BUILD = "20261216-041751";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-040021">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-040021">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-041751">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-041751">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -801,7 +801,9 @@
     color: #7e22ce;
   }
 
-  .action-group {
+  .action-group,
+  .bill-action-bar,
+  .psb-action-bar {
     display: flex;
     gap: 5px;
     flex-wrap: nowrap;
@@ -1088,15 +1090,8 @@
     font-weight: 700;
   }
 
-  .plg-toolbar-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-
+  .plg-toolbar-top,
+  .keu-toolbar-top,
   .plg-toolbar-btns {
     display: flex;
     gap: 6px;
@@ -1141,13 +1136,9 @@
     accent-color: #0284c7;
   }
 
-  .plg-name-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
+  .plg-name-row,
+  .keu-kat-left,
+  .map-dir-title-wrap,
   .plg-name-full {
     font-weight: 700;
     font-size: 14px;
@@ -1329,7 +1320,11 @@
       display: none !important;
     }
 
-    .plg-card-top {
+    .plg-card-top,
+    .pk-card-top,
+    .map-dir-card-top,
+    .bill-card-top,
+    .psb-card-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
@@ -1468,15 +1463,6 @@
     box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
   }
 
-  .keu-toolbar-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-
   .keu-filter-grid {
     display: grid;
     grid-template-columns: 1.5fr 1fr 1fr;
@@ -1501,13 +1487,6 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-  }
-
-  .keu-kat-left {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
   }
 
   .keu-kat-title {
@@ -1763,13 +1742,6 @@
 
     .keu-table tbody td.pk-col-pihak::before {
       display: none !important;
-    }
-
-    .pk-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
     }
 
     .pk-mobile-status {
@@ -2472,20 +2444,6 @@
       display: none !important;
     }
 
-    .map-dir-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .map-dir-title-wrap {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
     .map-dir-mobile-tipe,
     .map-dir-mobile-st {
       display: inline-block;
@@ -2607,12 +2565,6 @@
     margin-top: 4px;
   }
 
-  .bill-action-bar {
-    display: flex;
-    gap: 5px;
-    flex-wrap: nowrap;
-  }
-
   @media (max-width: 768px) {
     .bill-stat-num {
       font-size: 16px !important;
@@ -2664,13 +2616,6 @@
 
     .bill-table tbody td.bill-col-plg::before {
       display: none !important;
-    }
-
-    .bill-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
     }
 
     .bill-mobile-status {
@@ -2911,15 +2856,6 @@
     margin-bottom: 14px;
   }
 
-  .hs-filter-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-
   .hs-filter-inputs {
     display: grid;
     grid-template-columns: 1.4fr 1fr;
@@ -3044,13 +2980,6 @@
     font-size: 13px;
   }
 
-  .psb-name-group {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
   .psb-name-title {
     font-size: 13.5px;
     color: #0f172a;
@@ -3103,12 +3032,6 @@
     color: #475569;
   }
 
-  .psb-action-bar {
-    display: flex;
-    gap: 5px;
-    flex-wrap: nowrap;
-  }
-
   @media (max-width: 768px) {
     .psb-toolbar-top {
       flex-direction: column;
@@ -3150,13 +3073,6 @@
 
     .psb-table tbody tr.psb-item-row.psb-row-nonaktif {
       border-left-color: #94a3b8;
-    }
-
-    .psb-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
     }
 
     .psb-mobile-status {
@@ -3657,7 +3573,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-040021" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-041751" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3744,7 +3660,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-040021" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-041751" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
