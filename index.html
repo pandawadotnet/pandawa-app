@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261216-004714";
+  var CURRENT_BUILD = "20261216-010235";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-004714">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-004714">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-010235">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-010235">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3174,7 +3174,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-004714" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-010235" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3261,7 +3261,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-004714" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-010235" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -5087,6 +5087,42 @@
           </tr>
         </tbody>
       </table>
+    </div>
+  </div>
+
+  <!-- MODAL KWITANSI -->
+  <style>
+    @media print {
+      @page { size: A5; margin: 10mm; }
+      body * { visibility: hidden !important; }
+      #kwitansi-print-area, #kwitansi-print-area * { visibility: visible !important; }
+      #kwitansi-print-area { position: absolute !important; left: 0; top: 0; width: 100%; background: #fff; color: #000; }
+      #modal-kwitansi { position: static !important; display: block !important; background: none !important; padding: 0 !important; }
+      .kwitansi-actions { display: none !important; }
+    }
+  </style>
+
+  <div id="modal-kwitansi"
+    style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.72); z-index:9999; align-items:flex-start; justify-content:center; padding:14px; overflow:auto;">
+    <div
+      style="background:#fff; border-radius:12px; width:100%; max-width:760px; padding:18px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.35);">
+      <div class="kwitansi-actions"
+        style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+        <strong style="font-size:15px;"><i class="fa-solid fa-receipt"></i> Kwitansi Pembayaran</strong>
+        <button type="button" class="btn btn-outline btn-sm" onclick="tutupKwitansi()"><i
+            class="fa-solid fa-xmark"></i> Tutup</button>
+      </div>
+      <div class="kwitansi-actions" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="cetakKwitansiPdf()"><i class="fa-solid fa-print"></i>
+          Cetak / Simpan PDF (A5)</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="unduhKwitansiJpg()"><i
+            class="fa-solid fa-image"></i> Unduh JPG (Termal 58mm)</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-bagikan-kwitansi" style="display:none;"
+          onclick="bagikanKwitansiJpg()"><i class="fa-solid fa-share-nodes"></i> Bagikan JPG</button>
+        <button type="button" class="btn btn-wa btn-sm" onclick="bukaWaKwitansi()"><i
+            class="fa-brands fa-whatsapp"></i> Buka WhatsApp</button>
+      </div>
+      <div id="kwitansi-print-area" style="color:#0f172a;"></div>
     </div>
   </div>
 </div>
@@ -10819,6 +10855,219 @@
     refreshBilling(false);
   }
 
+  // ==========================================
+  // KWITANSI: CETAK PDF (A5) & JPG TERMAL 58MM
+  // ==========================================
+  var KWITANSI_AKTIF = null;
+
+  function bukaKwitansi(idPsb) {
+    google.script.run
+      .withSuccessHandler(function (data) {
+        KWITANSI_AKTIF = data;
+        renderKwitansiPrint(data);
+        var modal = document.getElementById('modal-kwitansi');
+        if (modal) modal.style.display = 'flex';
+        var btnShare = document.getElementById('btn-bagikan-kwitansi');
+        if (btnShare && navigator.canShare) btnShare.style.display = 'inline-flex';
+      })
+      .withFailureHandler(function (err) {
+        alert('Gagal membuat kwitansi: ' + (err && err.message ? err.message : 'kesalahan server'));
+      })
+      .getDataKwitansi(idPsb);
+  }
+
+  function tutupKwitansi() {
+    var modal = document.getElementById('modal-kwitansi');
+    if (modal) modal.style.display = 'none';
+    KWITANSI_AKTIF = null;
+  }
+
+  function renderKwitansiPrint(d) {
+    var area = document.getElementById('kwitansi-print-area');
+    if (!area) return;
+    var tgl = d.bayar && d.bayar.tanggal ? d.bayar.tanggal : d.dicetak;
+    var noKw = d.bayar && d.bayar.id_trx ? d.bayar.id_trx : (d.trx_id !== '-' ? d.trx_id : d.id_psb);
+    var metode = d.bayar ? d.bayar.metode : '-';
+    var kasir = d.bayar ? d.bayar.pic : '-';
+    var nominalStr = 'Rp ' + Number(d.nominal || 0).toLocaleString('id-ID');
+
+    area.innerHTML =
+      '<div style="font-family:Arial,Helvetica,sans-serif; font-size:12px;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #0284c7; padding-bottom:8px; margin-bottom:10px;">' +
+          '<div>' +
+            '<div style="font-size:16px; font-weight:800; color:#0284c7;">PANDAWA NETWORK SOLUTION</div>' +
+            '<div style="color:#475569;">Internet Service Provider</div>' +
+          '</div>' +
+          '<div style="text-align:right;">' +
+            '<div style="font-size:14px; font-weight:800;">KWITANSI</div>' +
+            '<div>No: ' + escHtml(noKw) + '</div>' +
+            '<div>Tanggal: ' + escHtml(tgl) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:10px;">' +
+          '<tr><td style="width:110px; color:#64748b;">Nama Pelanggan</td><td style="font-weight:700;">' + escHtml(d.nama) + '</td></tr>' +
+          '<tr><td style="color:#64748b;">ID / Secret</td><td>' + escHtml(d.id_psb) + ' / ' + escHtml(d.id_secret) + '</td></tr>' +
+          '<tr><td style="color:#64748b;">ODP / Port</td><td>' + escHtml(d.odp) + ' / ' + escHtml(d.port) + '</td></tr>' +
+          '<tr><td style="color:#64748b;">Alamat</td><td>' + escHtml(d.alamat) + '</td></tr>' +
+        '</table>' +
+        '<table style="width:100%; border-collapse:collapse; font-size:12px;">' +
+          '<thead><tr style="background:#f1f5f9;">' +
+            '<th align="left" style="padding:7px; border:1px solid #e2e8f0;">Keterangan</th>' +
+            '<th align="right" style="padding:7px; border:1px solid #e2e8f0;">Jumlah</th>' +
+          '</tr></thead>' +
+          '<tbody>' +
+            '<tr><td style="padding:7px; border:1px solid #e2e8f0;">Pembayaran internet &ndash; ' + escHtml(d.paket) + '</td>' +
+              '<td align="right" style="padding:7px; border:1px solid #e2e8f0;">' + nominalStr + '</td></tr>' +
+            '<tr style="font-weight:800;"><td style="padding:7px; border:1px solid #e2e8f0;">TOTAL</td>' +
+              '<td align="right" style="padding:7px; border:1px solid #e2e8f0;">' + nominalStr + '</td></tr>' +
+          '</tbody>' +
+        '</table>' +
+        '<div style="margin-top:8px;">Metode: <b>' + escHtml(metode) + '</b> &bull; Status: <b style="color:#16a34a;">LUNAS</b></div>' +
+        '<div style="display:flex; justify-content:space-between; margin-top:26px;">' +
+          '<div style="font-size:11px; color:#64748b;">Dicetak: ' + escHtml(d.dicetak) + '</div>' +
+          '<div style="text-align:center;">' +
+            '<div>Diterima oleh,</div>' +
+            '<div style="margin-top:34px; border-top:1px solid #94a3b8; min-width:140px; padding-top:4px;">' + escHtml(kasir) + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function cetakKwitansiPdf() {
+    if (!KWITANSI_AKTIF) return;
+    renderKwitansiPrint(KWITANSI_AKTIF);
+    setTimeout(function () { window.print(); }, 120);
+  }
+
+  // Baris-baris struk termal 58mm.
+  function susunBarisTermal(d) {
+    var rows = [];
+    function add(t, o) {
+      rows.push({
+        t: String(t === null || t === undefined ? '' : t),
+        bold: !!(o && o.bold),
+        align: (o && o.align) || 'left',
+        size: (o && o.size) || 12
+      });
+    }
+    var garis = '--------------------------------';
+    add('PANDAWA NETWORK SOLUTION', { bold: true, align: 'center', size: 14 });
+    add('Internet Service Provider', { align: 'center' });
+    add('KWITANSI PEMBAYARAN', { bold: true, align: 'center' });
+    add(garis);
+    add('No   : ' + (d.bayar && d.bayar.id_trx ? d.bayar.id_trx : d.id_psb));
+    add('Tgl  : ' + (d.bayar && d.bayar.tanggal ? d.bayar.tanggal : d.dicetak));
+    add('Plg  : ' + d.nama);
+    add('ID   : ' + d.id_secret);
+    add('Odp  : ' + d.odp + ' / Port ' + d.port);
+    if (d.alamat && d.alamat !== '-') add('Almt : ' + d.alamat);
+    add('Pkt  : ' + d.paket);
+    add(garis);
+    add('TOTAL : Rp ' + Number(d.nominal || 0).toLocaleString('id-ID'), { bold: true, size: 14 });
+    if (d.bayar) {
+      add('Bayar : ' + d.bayar.metode);
+      add('Kasir : ' + d.bayar.pic);
+    }
+    add(garis);
+    add('LUNAS', { bold: true, align: 'center', size: 16 });
+    add('Terima kasih telah berlangganan.', { align: 'center' });
+    add('Simpan kwitansi ini sebagai', { align: 'center' });
+    add('bukti pembayaran yang sah.', { align: 'center' });
+    return rows;
+  }
+
+  // Render ke canvas lebar 384px (58mm @ 203dpi).
+  function renderCanvasTermal(rows) {
+    var W = 384, padX = 14, padY = 14, lineH = 20;
+    var tmp = document.createElement('canvas').getContext('2d');
+    var wrapped = [];
+
+    rows.forEach(function (r) {
+      tmp.font = (r.bold ? 'bold ' : '') + r.size + 'px "Courier New", monospace';
+      var maxW = W - padX * 2;
+      var kata = r.t.split(' ');
+      var line = '';
+      kata.forEach(function (w) {
+        var test = line ? line + ' ' + w : w;
+        if (tmp.measureText(test).width > maxW && line) {
+          wrapped.push({ t: line, bold: r.bold, align: r.align, size: r.size });
+          line = w;
+        } else {
+          line = test;
+        }
+      });
+      wrapped.push({ t: line, bold: r.bold, align: r.align, size: r.size });
+    });
+
+    var canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = padY * 2 + wrapped.length * lineH;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#000000';
+    ctx.textBaseline = 'top';
+
+    var y = padY;
+    wrapped.forEach(function (l) {
+      ctx.font = (l.bold ? 'bold ' : '') + l.size + 'px "Courier New", monospace';
+      var w = ctx.measureText(l.t).width;
+      var x = padX;
+      if (l.align === 'center') x = Math.round((W - w) / 2);
+      else if (l.align === 'right') x = W - padX - w;
+      ctx.fillText(l.t, x, y);
+      y += lineH;
+    });
+    return canvas;
+  }
+
+  function buatCanvasKwitansi() {
+    if (!KWITANSI_AKTIF) return null;
+    return renderCanvasTermal(susunBarisTermal(KWITANSI_AKTIF));
+  }
+
+  function unduhKwitansiJpg() {
+    var canvas = buatCanvasKwitansi();
+    if (!canvas) return;
+    var a = document.createElement('a');
+    a.href = canvas.toDataURL('image/jpeg', 0.95);
+    a.download = 'kwitansi-' + String(KWITANSI_AKTIF.id_psb || 'pelanggan') + '.jpg';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  function bagikanKwitansiJpg() {
+    var canvas = buatCanvasKwitansi();
+    if (!canvas) return;
+    var namaFile = 'kwitansi-' + String(KWITANSI_AKTIF.id_psb || 'pelanggan') + '.jpg';
+    canvas.toBlob(function (blob) {
+      if (!blob) return;
+      var file = new File([blob], namaFile, { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: 'Kwitansi Pembayaran' }).catch(function () {});
+      } else {
+        alert('Perangkat ini tidak mendukung bagikan langsung. Gunakan tombol Unduh JPG lalu kirim manual ke WhatsApp.');
+      }
+    }, 'image/jpeg', 0.95);
+  }
+
+  function bukaWaKwitansi() {
+    var d = KWITANSI_AKTIF;
+    if (!d) return;
+    var hp = String(d.no_hp || '').replace(/[^0-9]/g, '');
+    if (hp.indexOf('0') === 0) hp = '62' + hp.substring(1);
+    var teks = 'Kwitansi pembayaran internet ' + d.nama + ' sebesar Rp ' +
+      Number(d.nominal || 0).toLocaleString('id-ID') + ' sudah kami terima. Terima kasih. (Gambar kwitansi dikirim terpisah)';
+    var a = document.createElement('a');
+    a.href = 'https://wa.me/' + hp + '?text=' + encodeURIComponent(teks);
+    a.target = '_blank';
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
   function muatHalamanBilling() {
     pastikanOpsiNonaktifBilling();
     if (getSafeListTemplateBcBilling().length === 0 && typeof refreshBroadcast === 'function' && !flagLazyLoaded.broadcast) {
@@ -11355,6 +11604,10 @@
         ? '<button type="button" onclick="nonaktifkanKlienTerisolir(\'' + idPsbEsc + '\')" class="btn btn-sm" style="background:#334155; color:#fff;" title="Putus Langganan & Disable PPPoE MikroTik"><i class="fa-solid fa-user-slash"></i> Nonaktif</button>'
         : '';
 
+      var btnKwitansi = (isLunas && !isNonaktif)
+        ? '<button type="button" onclick="bukaKwitansi(\'' + idPsbEsc + '\')" class="btn btn-sm btn-outline" title="Cetak Kwitansi Pembayaran"><i class="fa-solid fa-receipt"></i> Kwitansi</button>'
+        : '';
+
       var rowStateClass = isNonaktif ? 'bill-row-gratis'
         : (r.is_gratis ? 'bill-row-gratis'
           : (isIsolir ? 'bill-row-isolir'
@@ -11395,6 +11648,7 @@
               btnLunasCepat +
               btnWaHtml +
               btnNonaktif +
+              btnKwitansi +
               '<button type="button" onclick="bukaEditBilling(\'' + idPsbEsc + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-sliders"></i> Atur</button>' +
             '</div>' +
           '</td>' +
