@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261215-235044";
+  var CURRENT_BUILD = "20261216-000634";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-235044">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-235044">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-000634">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-000634">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3174,7 +3174,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-235044" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-000634" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3261,7 +3261,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-235044" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-000634" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -7940,7 +7940,7 @@
             var htmlSrv = '<option value="all">all (Semua Server)</option>';
             for (var i = 0; i < stateHotspot.servers.length; i++) {
                 var sName = stateHotspot.servers[i].name;
-                if (sName) htmlSrv += '<option value="' + sName + '">' + sName + '</option>';
+                if (sName) htmlSrv += '<option value="' + escHtml(sName) + '">' + escHtml(sName) + '</option>';
             }
             selSrv.innerHTML = htmlSrv;
         }
@@ -7957,7 +7957,7 @@
                 if (infoM.validity) infoParts.push('Aktif: ' + infoM.validity);
                 if (infoM.lock_user === 'Enable') infoParts.push('Lock MAC');
                 var suffix = infoParts.length > 0 ? ' (' + infoParts.join(' | ') + ')' : '';
-                htmlPrf += '<option value="' + p.name + '">' + p.name + suffix + '</option>';
+                htmlPrf += '<option value="' + escHtml(p.name) + '">' + escHtml(p.name) + escHtml(suffix) + '</option>';
             }
             selPrf.innerHTML = htmlPrf || '<option value="default">default</option>';
         }
@@ -7975,8 +7975,8 @@
         var optBatch = '<option value="">Semua Batch Generate</option>';
         var optCetak = '';
         Object.keys(batchSet).forEach(function (b) {
-            optBatch += '<option value="' + b + '">' + b + ' (' + batchSet[b] + ')</option>';
-            optCetak += '<option value="' + b + '">' + b + ' (' + batchSet[b] + ')</option>';
+            optBatch += '<option value="' + escHtml(b) + '">' + escHtml(b) + ' (' + escHtml(batchSet[b]) + ')</option>';
+            optCetak += '<option value="' + escHtml(b) + '">' + escHtml(b) + ' (' + escHtml(batchSet[b]) + ')</option>';
         });
         if (selBatch) selBatch.innerHTML = optBatch;
         if (selCetak) selCetak.innerHTML = optCetak || '<option value="">Belum ada voucher</option>';
@@ -8665,7 +8665,7 @@
         if (iconRefresh) iconRefresh.classList.remove('fa-spin');
 
         if (tbody) {
-          tbody.innerHTML = '<tr><td colspan="7" class="tkt-empty-row" style="text-align:center; padding:20px; color:#dc2626;">Gagal memuat tiket: ' + err.message + '</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="7" class="tkt-empty-row" style="text-align:center; padding:20px; color:#dc2626;">Gagal memuat tiket: ' + escHtml(err.message) + '</td></tr>';
         }
       })
       .getDataTiketPsb();
@@ -8833,7 +8833,7 @@
     for (var portNum = 1; portNum <= kapasitas; portNum++) {
       var pStr = String(portNum);
       if (portTerpakaiMap[pStr]) {
-        optPort += '<option value="' + pStr + '" disabled style="color:#dc2626; background:#fef2f2;">❌ Port ' + pStr + ' (' + portTerpakaiMap[pStr] + ')</option>';
+        optPort += '<option value="' + pStr + '" disabled style="color:#dc2626; background:#fef2f2;">❌ Port ' + pStr + ' (' + escHtml(portTerpakaiMap[pStr]) + ')</option>';
       } else {
         jumlahTersedia++;
         optPort += '<option value="' + pStr + '" style="color:#15803d; font-weight:600;">✅ Port ' + pStr + ' (Tersedia)</option>';
@@ -8845,7 +8845,7 @@
       var cStr = portCadangan[c];
       var cKey = cStr.toLowerCase();
       if (portTerpakaiMap[cKey]) {
-        optPort += '<option value="' + cStr + '" disabled style="color:#dc2626; background:#fef2f2;">❌ ' + cStr + ' (' + portTerpakaiMap[cKey] + ')</option>';
+        optPort += '<option value="' + cStr + '" disabled style="color:#dc2626; background:#fef2f2;">❌ ' + cStr + ' (' + escHtml(portTerpakaiMap[cKey]) + ')</option>';
       } else {
         optPort += '<option value="' + cStr + '">' + cStr + ' (Slot Kosong / Transit)</option>';
       }
@@ -9161,7 +9161,7 @@
 
     var selPkt = document.getElementById('tkt-paket');
     if (r[9] && !Array.from(selPkt.options).some(function (o) { return o.value === r[9]; })) {
-      selPkt.innerHTML += '<option value="' + r[9] + '">' + r[9] + '</option>';
+      selPkt.innerHTML += '<option value="' + escHtml(r[9]) + '">' + escHtml(r[9]) + '</option>';
     }
     selPkt.value = r[9] || '';
 
@@ -9175,7 +9175,7 @@
       if (matchedOdpOpt) {
         selOdp.value = matchedOdpOpt.value;
       } else {
-        selOdp.innerHTML += '<option value="' + r[11] + '" data-kapasitas="' + cariKapasitasOdp(r[11], r[11]) + '">' + r[11] + '</option>';
+        selOdp.innerHTML += '<option value="' + escHtml(r[11]) + '" data-kapasitas="' + escHtml(cariKapasitasOdp(r[11], r[11])) + '">' + escHtml(r[11]) + '</option>';
         selOdp.value = r[11];
       }
     } else {
@@ -9620,7 +9620,7 @@
 
         if (p[5] === 'Aktif' && !isIsolir && !isHotspot) {
           var labelPkt = p[1] + ' (' + p[2] + ' - Rp ' + Number(p[3]).toLocaleString('id-ID') + ')';
-          optPkt += '<option value="' + labelPkt + '">' + labelPkt + '</option>';
+          optPkt += '<option value="' + escHtml(labelPkt) + '">' + escHtml(labelPkt) + '</option>';
         }
       }
       selPkt.innerHTML = optPkt;
@@ -9635,7 +9635,7 @@
         var inf = daftarInfra[j];
         if (inf[1] === 'ODP') {
           var valOdp = inf[2] + ' (' + inf[0] + ')';
-          optOdp += '<option value="' + valOdp + '" data-kapasitas="' + inf[6] + '">' + inf[2] + ' [' + inf[0] + ' - Kapasitas ' + inf[6] + ' Port]</option>';
+          optOdp += '<option value="' + escHtml(valOdp) + '" data-kapasitas="' + escHtml(inf[6]) + '">' + escHtml(inf[2]) + ' [' + escHtml(inf[0]) + ' - Kapasitas ' + escHtml(inf[6]) + ' Port]</option>';
         }
       }
       selOdp.innerHTML = optOdp;
@@ -9714,7 +9714,7 @@
     for (var portNum = 1; portNum <= kapasitas; portNum++) {
       var pStr = String(portNum);
       if (portTerpakaiMap[pStr]) {
-        optPort += '<option value="' + pStr + '" disabled>Port ' + pStr + ' (Terpakai: ' + portTerpakaiMap[pStr] + ')</option>';
+        optPort += '<option value="' + pStr + '" disabled>Port ' + pStr + ' (Terpakai: ' + escHtml(portTerpakaiMap[pStr]) + ')</option>';
       } else {
         optPort += '<option value="' + pStr + '">Port ' + pStr + ' (Tersedia)</option>';
       }
@@ -9724,7 +9724,7 @@
     for (var c = 0; c < portCadangan.length; c++) {
       var cStr = portCadangan[c];
       if (portTerpakaiMap[cStr]) {
-        optPort += '<option value="' + cStr + '" disabled>' + cStr + ' (Dipakai Transit: ' + portTerpakaiMap[cStr] + ')</option>';
+        optPort += '<option value="' + cStr + '" disabled>' + cStr + ' (Dipakai Transit: ' + escHtml(portTerpakaiMap[cStr]) + ')</option>';
       } else {
         optPort += '<option value="' + cStr + '">' + cStr + ' (Slot Kosong / Transit)</option>';
       }
@@ -9952,7 +9952,7 @@
         var kriteriaVal = (r[1] === 'Rumahan / Personal' || r[1] === 'Freedom' || !r[1]) ? 'Pelanggan' : String(r[1]).trim();
         var adaKriteria = Array.from(selKriteria.options || []).some(function (o) { return o.value === kriteriaVal; });
         if (!adaKriteria && kriteriaVal) {
-          selKriteria.innerHTML += '<option value="' + kriteriaVal + '">' + kriteriaVal + '</option>';
+          selKriteria.innerHTML += '<option value="' + escHtml(kriteriaVal) + '">' + escHtml(kriteriaVal) + '</option>';
         }
         selKriteria.value = kriteriaVal || 'Pelanggan';
       }
@@ -9993,7 +9993,7 @@
         if (matchedPktOpt) {
           selPkt.value = matchedPktOpt.value;
         } else if (pktRaw) {
-          selPkt.innerHTML += '<option value="' + pktRaw + '">' + pktRaw + '</option>';
+          selPkt.innerHTML += '<option value="' + escHtml(pktRaw) + '">' + escHtml(pktRaw) + '</option>';
           selPkt.value = pktRaw;
         }
       }
@@ -10009,7 +10009,7 @@
         if (matchedOdpOpt) {
           selOdp.value = matchedOdpOpt.value;
         } else if (odpRaw) {
-          selOdp.innerHTML += '<option value="' + odpRaw + '" data-kapasitas="8">' + odpRaw + '</option>';
+          selOdp.innerHTML += '<option value="' + escHtml(odpRaw) + '" data-kapasitas="8">' + escHtml(odpRaw) + '</option>';
           selOdp.value = odpRaw;
         }
       }
@@ -10024,7 +10024,7 @@
           var imgPrev = document.getElementById('img-preview-foto');
           var txtPrev = document.getElementById('txt-preview-foto');
           if (imgPrev) imgPrev.src = '';
-          if (txtPrev) txtPrev.innerHTML = 'Foto lama tersimpan (<a href="' + fotoUrl + '" target="_blank">Lihat Foto</a>).';
+          if (txtPrev) txtPrev.innerHTML = 'Foto lama tersimpan (<a href="' + escUrl(fotoUrl) + '" target="_blank">Lihat Foto</a>).';
           boxPreview.style.display = 'flex';
         } else {
           boxPreview.style.display = 'none';
@@ -10316,10 +10316,11 @@
 
     var html = '<option value="ALL">-- Semua ODP (' + listPsb.length + ' Klien) --</option>';
     Object.keys(counts).sort().forEach(function (odpKey) {
-      html += '<option value="' + odpKey + '">' + odpKey + ' (' + counts[odpKey] + ' Klien)</option>';
+      html += '<option value="' + escHtml(odpKey) + '">' + escHtml(odpKey) + ' (' + counts[odpKey] + ' Klien)</option>';
     });
     sel.innerHTML = html;
-    if (sel.querySelector('option[value="' + prev + '"]')) {
+    var adaPrev = Array.from(sel.options || []).some(function (o) { return o.value === prev; });
+    if (adaPrev) {
       sel.value = prev;
     }
   }
@@ -10809,7 +10810,7 @@
     var keys = Object.keys(odpMap).sort();
     sel.innerHTML = '<option value="ALL">Semua ODP</option>';
     for (var j = 0; j < keys.length; j++) {
-      sel.innerHTML += '<option value="' + keys[j] + '">' + keys[j] + '</option>';
+      sel.innerHTML += '<option value="' + escHtml(keys[j]) + '">' + escHtml(keys[j]) + '</option>';
     }
     if (cur && (cur === 'ALL' || odpMap[cur])) sel.value = cur;
   }
@@ -11662,11 +11663,11 @@
     var list = kategoriCashflowMap[jenis] || [];
     sel.innerHTML = '';
     for (var i = 0; i < list.length; i++) {
-      sel.innerHTML += '<option value="' + list[i] + '">' + list[i] + '</option>';
+      sel.innerHTML += '<option value="' + escHtml(list[i]) + '">' + escHtml(list[i]) + '</option>';
     }
     if (selectedKat) {
       if (list.indexOf(selectedKat) === -1) {
-        sel.innerHTML += '<option value="' + selectedKat + '">' + selectedKat + '</option>';
+        sel.innerHTML += '<option value="' + escHtml(selectedKat) + '">' + escHtml(selectedKat) + '</option>';
       }
       sel.value = selectedKat;
     }
@@ -12825,7 +12826,7 @@
       console.error('Error renderUlangPeta:', err);
       var tbErr = document.getElementById('tabel-direktori-map');
       if (tbErr) {
-        tbErr.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#dc2626; padding:20px;">Gagal memuat peta: ' + err.message + '</td></tr>';
+        tbErr.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#dc2626; padding:20px;">Gagal memuat peta: ' + escHtml(err.message) + '</td></tr>';
       }
     }
   }
@@ -13627,10 +13628,10 @@
         if (res && res.ok) {
           if (banner) banner.style.borderLeftColor = '#16a34a';
           if (titleEl) {
-            titleEl.innerHTML = '<i class="fa-solid fa-circle-check" style="color:#16a34a;"></i> Terhubung ke ' + res.identity + ' (' + res.board + ')';
+            titleEl.innerHTML = '<i class="fa-solid fa-circle-check" style="color:#16a34a;"></i> Terhubung ke ' + escHtml(res.identity) + ' (' + escHtml(res.board) + ')';
           }
           if (detailEl) {
-            detailEl.innerHTML = 'RouterOS <b>v' + res.version + '</b> • Uptime: <b>' + res.uptime + '</b> • CPU: <b>' + res.cpuLoad + '%</b> • RAM: <b>' + res.ramUsedMB + '/' + res.ramTotalMB + ' MB</b>';
+            detailEl.innerHTML = 'RouterOS <b>v' + escHtml(res.version) + '</b> • Uptime: <b>' + escHtml(res.uptime) + '</b> • CPU: <b>' + escHtml(res.cpuLoad) + '%</b> • RAM: <b>' + escHtml(res.ramUsedMB) + '/' + escHtml(res.ramTotalMB) + ' MB</b>';
           }
           if (badgesEl) {
             badgesEl.innerHTML =
@@ -13644,7 +13645,7 @@
               for (var i = 0; i < res.profiles.length; i++) {
                 var pName = res.profiles[i];
                 var safeName = pName.replace(/'/g, "\\'");
-                chips += '<button type="button" class="btn btn-sm btn-outline" style="font-size:12px;" onclick="pilihProfileIsolirDariChip(\'' + safeName + '\')">' + pName + '</button>';
+                chips += '<button type="button" class="btn btn-sm btn-outline" style="font-size:12px;" onclick="pilihProfileIsolirDariChip(\'' + safeName + '\')">' + escHtml(pName) + '</button>';
               }
               profBox.innerHTML = chips;
             } else {
@@ -13696,16 +13697,16 @@
           '</div>';
 
         if (res && res.error) {
-          html += '<div style="color:#dc2626; margin-bottom:6px;"><b>Penyebab:</b> ' + res.error + '</div>';
+          html += '<div style="color:#dc2626; margin-bottom:6px;"><b>Penyebab:</b> ' + escHtml(res.error) + '</div>';
         }
         if (res && res.saran) {
-          html += '<div style="color:#b45309; margin-bottom:10px;"><b>Saran:</b> ' + res.saran + '</div>';
+          html += '<div style="color:#b45309; margin-bottom:10px;"><b>Saran:</b> ' + escHtml(res.saran) + '</div>';
         }
 
         html += '<table style="width:100%; border-collapse:collapse; font-size:12px;">';
         (res && res.langkah ? res.langkah : []).forEach(function (l) {
-          html += '<tr><td style="padding:3px 6px; color:#64748b; vertical-align:top; white-space:nowrap;">' + l.nama + '</td>' +
-            '<td style="padding:3px 6px; color:#0f172a; word-break:break-all;">' + String(l.nilai).replace(/</g, '&lt;') + '</td></tr>';
+          html += '<tr><td style="padding:3px 6px; color:#64748b; vertical-align:top; white-space:nowrap;">' + escHtml(l.nama) + '</td>' +
+            '<td style="padding:3px 6px; color:#0f172a; word-break:break-all;">' + escHtml(l.nilai) + '</td></tr>';
         });
         html += '</table>';
 
@@ -14218,8 +14219,8 @@
         ? '<div style="display:inline-block; margin-top:4px; padding:2px 7px; border-radius:999px; background:#fef3c7; color:#92400e; font-size:10px; font-weight:700;"><i class="fa-solid fa-eye"></i> MODE HANYA LIHAT</div>'
         : '';
       infoBox.innerHTML =
-        '<div style="font-weight:700; color:#0f172a; font-size:13px;"><i class="fa-solid fa-circle-user" style="color:#0284c7; margin-right:5px;"></i>' + userObj.nama + '</div>' +
-        '<div style="font-size:11px; color:#0284c7; margin-top:2px;">Role: ' + userObj.role + '</div>' +
+        '<div style="font-weight:700; color:#0f172a; font-size:13px;"><i class="fa-solid fa-circle-user" style="color:#0284c7; margin-right:5px;"></i>' + escHtml(userObj.nama) + '</div>' +
+        '<div style="font-size:11px; color:#0284c7; margin-top:2px;">Role: ' + escHtml(userObj.role) + '</div>' +
         badgeGuest;
     }
 
