@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261215-215240";
+  var CURRENT_BUILD = "20261215-221018";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-215240">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-215240">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-221018">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-221018">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3174,7 +3174,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-215240" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-221018" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3219,7 +3219,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-215240" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-221018" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -4467,6 +4467,24 @@
       <button type="button" class="btn btn-primary" onclick="bukaFormPsb()"><i class="fa-solid fa-plus"></i> Tambah
         PSB</button>
     </div>
+  </div>
+
+  <!-- PENGATURAN PSB -->
+  <div class="card" id="box-pengaturan-psb" style="border-top: 4px solid #f59e0b; margin-bottom: 14px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+      <strong style="color:#b45309; font-size:14px;"><i class="fa-solid fa-gear"></i> Pengaturan PSB</strong>
+      <span id="badge-pass-psb" class="tag" style="background:#fef3c7; color:#b45309;">Wajib diisi pertama kali</span>
+    </div>
+    <div class="form-grid" style="margin-top:10px; align-items:end;">
+      <div class="form-group" style="margin:0;">
+        <label>Password Default PPPoE</label>
+        <input type="text" id="psb-default-password" placeholder="Dipakai bila kolom password di form PSB dikosongkan">
+      </div>
+      <div class="form-group" style="margin:0;">
+        <button type="button" class="btn btn-primary" onclick="simpanPengaturanPsb(event)"><i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan</button>
+      </div>
+    </div>
+    <small style="color:#64748b; font-size:11px;">Tersimpan sebagai Script Property <code>PSB_DEFAULT_PASSWORD</code>. Jangan dibagikan ke klien.</small>
   </div>
 
   <!-- FORM DATA PSB -->
@@ -9283,6 +9301,7 @@
   var psbSatLayer = null;
   var isCoordEditablePsb = false;
   var psbEditFp = '';
+  var _pengaturanPsbDimuat = false;
 
   function setValPsbSafe(id, val) {
     var el = document.getElementById(id);
@@ -9290,6 +9309,61 @@
       el.value = (val !== undefined && val !== null) ? val : '';
     }
     return el;
+  }
+
+  // ==========================================
+  // PENGATURAN PSB (PASSWORD DEFAULT PPPoE)
+  // ==========================================
+  function perbaruiBadgePsb(terkonfigurasi, pesanGagal) {
+    var badge = document.getElementById('badge-pass-psb');
+    if (!badge) return;
+    if (pesanGagal) {
+      badge.textContent = 'Gagal memuat pengaturan';
+      badge.style.background = '#fee2e2';
+      badge.style.color = '#dc2626';
+      return;
+    }
+    if (terkonfigurasi) {
+      badge.textContent = 'Terkonfigurasi';
+      badge.style.background = '#dcfce7';
+      badge.style.color = '#15803d';
+    } else {
+      badge.textContent = 'Wajib diisi pertama kali';
+      badge.style.background = '#fef3c7';
+      badge.style.color = '#b45309';
+    }
+  }
+
+  function muatPengaturanPsb() {
+    google.script.run
+      .withSuccessHandler(function (res) {
+        var inp = document.getElementById('psb-default-password');
+        if (inp && document.activeElement !== inp) {
+          inp.value = res && res.defaultPassword ? String(res.defaultPassword) : '';
+        }
+        perbaruiBadgePsb(!!(res && res.terkonfigurasi));
+      })
+      .withFailureHandler(function (err) {
+        perbaruiBadgePsb(false, (err && err.message) ? err.message : 'gagal');
+      })
+      .getPengaturanPsbUi();
+  }
+
+  function simpanPengaturanPsb(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    var inp = document.getElementById('psb-default-password');
+    var val = inp ? inp.value.trim() : '';
+    if (!val) return alert('Password default PSB wajib diisi.');
+    if (!confirm('Simpan password default PSB?')) return;
+    google.script.run
+      .withSuccessHandler(function () {
+        perbaruiBadgePsb(true);
+        alert('Pengaturan PSB berhasil disimpan.');
+      })
+      .withFailureHandler(function (err) {
+        alert('Gagal menyimpan pengaturan PSB: ' + (err && err.message ? err.message : 'kesalahan server'));
+      })
+      .simpanPengaturanPsbUi({ defaultPassword: val });
   }
 
   function resetDropdownStatusPsb(statusSaatIni) {
@@ -10056,6 +10130,10 @@
         window.listPsb = listPsb;
         isiDropdownFilterOdpPsb();
         renderTabelPsb();
+        if (!_pengaturanPsbDimuat && typeof muatPengaturanPsb === 'function') {
+          _pengaturanPsbDimuat = true;
+          muatPengaturanPsb();
+        }
         if (typeof muatHalamanPelanggan === 'function') muatHalamanPelanggan();
         if (typeof renderTabelBilling === 'function') renderTabelBilling();
         if (typeof renderDashboard === 'function') renderDashboard();
