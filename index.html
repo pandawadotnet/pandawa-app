@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261215-231740";
+  var CURRENT_BUILD = "20261215-235044";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-231740">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-231740">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-235044">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-235044">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3174,7 +3174,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-231740" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-235044" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3207,6 +3207,48 @@
     </div>
   </div>
 
+  <!-- LAYAR WAJIB GANTI PASSWORD -->
+  <div id="ganti-pass-overlay"
+    style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.88); z-index:100000; align-items:center; justify-content:center; padding:16px;">
+    <div
+      style="background:#ffffff; width:100%; max-width:400px; border-radius:14px; padding:26px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
+      <div style="text-align:center; margin-bottom:16px;">
+        <div style="font-size:30px; color:#b45309; margin-bottom:6px;"><i class="fa-solid fa-key"></i></div>
+        <h2 style="margin:0; font-size:19px; color:#0f172a;">Wajib Ganti Password</h2>
+        <p style="margin:6px 0 0; font-size:12.5px; color:#64748b;">Anda masih memakai password default.
+          Ganti dulu sebelum memakai aplikasi.</p>
+      </div>
+
+      <div id="ganti-pass-error"
+        style="display:none; background:#fef2f2; color:#dc2626; border:1px solid #fecaca; padding:10px; border-radius:8px; font-size:12px; margin-bottom:14px; text-align:center;">
+      </div>
+
+      <form id="formGantiPass" onsubmit="prosesGantiPasswordWajib(event)">
+        <div class="form-group" style="margin-bottom:12px;">
+          <label style="font-size:13px; font-weight:600; color:#334155;">Password Saat Ini</label>
+          <input type="password" id="ganti-pass-lama" placeholder="Password default yang sedang dipakai" required
+            autocomplete="current-password">
+        </div>
+        <div class="form-group" style="margin-bottom:12px;">
+          <label style="font-size:13px; font-weight:600; color:#334155;">Password Baru (min. 8 karakter)</label>
+          <input type="password" id="ganti-pass-baru" placeholder="Password baru..." required minlength="8"
+            autocomplete="new-password">
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label style="font-size:13px; font-weight:600; color:#334155;">Ulangi Password Baru</label>
+          <input type="password" id="ganti-pass-ulang" placeholder="Ulangi password baru..." required minlength="8"
+            autocomplete="new-password">
+        </div>
+        <button type="submit" id="btn-ganti-pass" class="btn btn-primary"
+          style="width:100%; padding:11px; font-size:14px; font-weight:600;">
+          <i class="fa-solid fa-floppy-disk"></i> Simpan Password Baru
+        </button>
+      </form>
+      <button type="button" class="btn btn-outline btn-sm" style="width:100%; margin-top:8px;"
+        onclick="logoutAplikasi()">Keluar</button>
+    </div>
+  </div>
+
   <!-- HEADER MOBILE (TANPA LOGO, HANYA TOMBOL HAMBURGER) -->
   <div class="mobile-header" style="justify-content:flex-end;">
     <button type="button" class="btn-hamburger" onclick="toggleSidebar(true)"><i class="fa-solid fa-bars"></i>
@@ -3219,7 +3261,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-231740" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-235044" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -14018,6 +14060,7 @@
             .withSuccessHandler(function (sesi) {
               currentUserSession = sesi;
               localStorage.setItem('pandawa_user_session', JSON.stringify(sesi));
+              if (sesi && sesi.mustChangePassword) tampilkanWajibGantiPassword();
             })
             .withFailureHandler(function (err) {
               var pesan = err && err.message ? String(err.message) : '';
@@ -14039,6 +14082,70 @@
     if (overlay) overlay.style.display = 'flex';
   }
 
+  // ==========================================
+  // WAJIB GANTI PASSWORD SAAT LOGIN PERTAMA
+  // ==========================================
+  function tampilkanWajibGantiPassword() {
+    var overlay = document.getElementById('ganti-pass-overlay');
+    if (overlay) overlay.style.display = 'flex';
+    var errBox = document.getElementById('ganti-pass-error');
+    if (errBox) errBox.style.display = 'none';
+    ['ganti-pass-lama', 'ganti-pass-baru', 'ganti-pass-ulang'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+  }
+
+  function prosesGantiPasswordWajib(e) {
+    e.preventDefault();
+    var errBox = document.getElementById('ganti-pass-error');
+    var btn = document.getElementById('btn-ganti-pass');
+    var lama = document.getElementById('ganti-pass-lama').value;
+    var baru = document.getElementById('ganti-pass-baru').value;
+    var ulang = document.getElementById('ganti-pass-ulang').value;
+
+    function tampilkanError(pesan) {
+      if (errBox) {
+        errBox.textContent = pesan;
+        errBox.style.display = 'block';
+      } else {
+        alert(pesan);
+      }
+    }
+
+    if (baru.length < 8) return tampilkanError('Password baru minimal 8 karakter.');
+    if (baru !== ulang) return tampilkanError('Ulangi password baru tidak sama.');
+    if (baru === lama) return tampilkanError('Password baru harus berbeda dari password saat ini.');
+
+    if (errBox) errBox.style.display = 'none';
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Password Baru';
+        if (currentUserSession) {
+          currentUserSession.mustChangePassword = false;
+          if (res && res.token) {
+            currentUserSession.token = res.token;
+            currentUserSession.expiresAt = res.expiresAt;
+          }
+          localStorage.setItem('pandawa_user_session', JSON.stringify(currentUserSession));
+        }
+        var overlay = document.getElementById('ganti-pass-overlay');
+        if (overlay) overlay.style.display = 'none';
+        alert('Password berhasil diganti.');
+        bukaKunciAplikasi(currentUserSession);
+      })
+      .withFailureHandler(function (err) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Password Baru';
+        tampilkanError(err && err.message ? err.message : 'Gagal menyimpan password.');
+      })
+      .gantiPasswordSendiri({ passwordLama: lama, passwordBaru: baru });
+  }
+
   function prosesFormLogin(e) {
     e.preventDefault();
     var u = document.getElementById('login-username').value.trim();
@@ -14057,6 +14164,10 @@
         currentUserSession = userObj;
         localStorage.setItem('pandawa_user_session', JSON.stringify(userObj));
         document.getElementById('formLoginApp').reset();
+        if (userObj && userObj.mustChangePassword) {
+          tampilkanWajibGantiPassword();
+          return;
+        }
         bukaKunciAplikasi(userObj);
       })
       .withFailureHandler(function (err) {
@@ -14078,6 +14189,8 @@
     }
     localStorage.removeItem('pandawa_user_session');
     currentUserSession = null;
+    var gantiOverlay = document.getElementById('ganti-pass-overlay');
+    if (gantiOverlay) gantiOverlay.style.display = 'none';
     if (typeof window.pwBersihkanCache === 'function') {
       try { window.pwBersihkanCache(); } catch (e) {}
     }
@@ -14089,14 +14202,14 @@
     var overlay = document.getElementById('auth-login-overlay');
     if (overlay) overlay.style.display = 'none';
 
+    // Wajib ganti password default sebelum aplikasi bisa dipakai.
+    if (userObj && userObj.mustChangePassword) {
+      tampilkanWajibGantiPassword();
+      return;
+    }
+
     var guestMode = isGuestReadOnly();
     terapkanModeReadOnlyGuest(guestMode);
-
-    if (userObj && userObj.mustChangePassword) {
-      setTimeout(function () {
-        alert('PERHATIAN KEAMANAN:\n\nAnda masih menggunakan password default "superadmin".\nSegera ganti password melalui menu "User & Role" agar sistem tidak dapat diakses pihak lain.');
-      }, 400);
-    }
 
     // Tampilkan info user aktif di sidebar
     var infoBox = document.getElementById('sidebar-user-info');
