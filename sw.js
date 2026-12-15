@@ -1,4 +1,4 @@
-const CACHE_NAME = "pandawa-pwa-20261216-013151";
+const CACHE_NAME = "pandawa-pwa-20261216-013945";
 const STATIC_ASSETS = [
   "/pandawa-app/manifest.json",
   "/pandawa-app/logo.png"
