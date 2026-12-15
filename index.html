@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261215-183613";
+  var CURRENT_BUILD = "20261215-215240";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-183613">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-183613">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-215240">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-215240">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3174,7 +3174,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-183613" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-215240" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3219,7 +3219,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-183613" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261215-215240" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -4413,7 +4413,7 @@
           </div>
           <div class="form-group" style="margin:0;">
             <label>Password PPPoE</label>
-            <input type="text" id="tkt-pass" placeholder="Kosong = default pandawa2026">
+            <input type="text" id="tkt-pass" placeholder="Kosong = pakai password default dari pengaturan PSB">
           </div>
         </div>
 
@@ -4497,7 +4497,7 @@
 
         <div class="form-group">
           <label>Password Secret (PPPoE) <span id="req-pass-psb" class="req">*</span></label>
-          <input type="text" id="psb-password" value="pandawa2026" placeholder="Masukkan password PPPoE" required>
+          <input type="text" id="psb-password" placeholder="Kosongkan = pakai password default dari pengaturan PSB">
           <small id="hint-pass-psb" style="color:#64748b; font-size:11px; display:none;">Kosongkan jika tidak ingin
             mengubah password lama di MikroTik.</small>
         </div>
@@ -9282,7 +9282,6 @@
   var psbStreetLayer = null;
   var psbSatLayer = null;
   var isCoordEditablePsb = false;
-  var DEFAULT_PASSWORD_PSB = 'pandawa2026';
   var psbEditFp = '';
 
   function setValPsbSafe(id, val) {
@@ -9653,14 +9652,17 @@
 
     var elPass = document.getElementById('psb-password');
     if (elPass) {
-      elPass.value = DEFAULT_PASSWORD_PSB;
-      elPass.required = true;
-      elPass.placeholder = 'Masukkan password PPPoE';
+      elPass.value = '';
+      elPass.required = false;
+      elPass.placeholder = 'Kosongkan = pakai password default dari pengaturan PSB';
     }
     var reqPass = document.getElementById('req-pass-psb');
     var hintPass = document.getElementById('hint-pass-psb');
-    if (reqPass) reqPass.style.display = 'inline';
-    if (hintPass) hintPass.style.display = 'none';
+    if (reqPass) reqPass.style.display = 'none';
+    if (hintPass) {
+      hintPass.textContent = 'Kosongkan untuk memakai password default dari pengaturan PSB.';
+      hintPass.style.display = 'block';
+    }
 
     if (isCoordEditablePsb) toggleEditKoordinatPsb();
     setValPsbSafe('psb-tgl', new Date().toISOString().split('T')[0]);
@@ -9686,7 +9688,7 @@
     var form = document.getElementById('formPsb');
     if (form) form.reset();
     setValPsbSafe('edit-id-psb', '');
-    setValPsbSafe('psb-password', DEFAULT_PASSWORD_PSB);
+    setValPsbSafe('psb-password', '');
     resetDropdownStatusPsb('Aktif');
     var boxPreview = document.getElementById('box-preview-foto');
     if (boxPreview) boxPreview.style.display = 'none';
@@ -9843,15 +9845,18 @@
 
       var elPass = document.getElementById('psb-password');
       if (elPass) {
-        var savedPass = (r[19] && r[19] !== '-') ? String(r[19]).trim() : DEFAULT_PASSWORD_PSB;
+        var savedPass = (r[19] && r[19] !== '-') ? String(r[19]).trim() : '';
         elPass.value = savedPass;
         elPass.required = false;
-        elPass.placeholder = 'Biarkan kosong jika tidak diganti (Default awal: ' + DEFAULT_PASSWORD_PSB + ')';
+        elPass.placeholder = 'Biarkan kosong jika tidak diganti';
       }
       var reqPass = document.getElementById('req-pass-psb');
       var hintPass = document.getElementById('hint-pass-psb');
       if (reqPass) reqPass.style.display = 'none';
-      if (hintPass) hintPass.style.display = 'block';
+      if (hintPass) {
+        hintPass.textContent = 'Kosongkan jika tidak ingin mengubah password lama di MikroTik.';
+        hintPass.style.display = 'block';
+      }
 
       setValPsbSafe('psb-nama', namaUpper);
       setValPsbSafe('psb-hp', r[4] || '');
@@ -9949,9 +9954,6 @@
     var editId = (document.getElementById('edit-id-psb') || {}).value || '';
     var elPass = document.getElementById('psb-password');
     var passVal = elPass ? elPass.value.trim() : '';
-    if (!editId && !passVal) {
-      passVal = DEFAULT_PASSWORD_PSB;
-    }
 
     var namaUpper = ((document.getElementById('psb-nama') || {}).value || '').trim().toUpperCase();
     var statusDipilih = (document.getElementById('psb-status') || {}).value || 'Aktif';
