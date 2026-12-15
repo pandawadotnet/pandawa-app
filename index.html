@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261216-041751";
+  var CURRENT_BUILD = "20261216-043651";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-041751">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-041751">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-043651">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-043651">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3573,7 +3573,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-041751" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-043651" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3660,7 +3660,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-041751" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-043651" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -5501,8 +5501,22 @@
       @page { size: A5; margin: 10mm; }
       body * { visibility: hidden !important; }
       #kwitansi-print-area, #kwitansi-print-area * { visibility: visible !important; }
-      #kwitansi-print-area { position: absolute !important; left: 0; top: 0; width: 100%; background: #fff; color: #000; }
-      #modal-kwitansi { position: static !important; display: block !important; background: none !important; padding: 0 !important; }
+      #modal-kwitansi {
+        position: static !important;
+        display: block !important;
+        background: none !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      #modal-kwitansi .modal-box {
+        max-height: none !important;
+        overflow: visible !important;
+        max-width: 100% !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      #kwitansi-print-area { position: static !important; width: 100%; background: #fff; color: #000; }
       .kwitansi-actions { display: none !important; }
     }
   </style>
@@ -5522,8 +5536,8 @@
             class="fa-solid fa-image"></i> Unduh JPG (Termal 58mm)</button>
         <button type="button" class="btn btn-outline btn-sm" id="btn-bagikan-kwitansi" style="display:none;"
           onclick="bagikanKwitansiJpg()"><i class="fa-solid fa-share-nodes"></i> Bagikan JPG</button>
-        <button type="button" class="btn btn-wa btn-sm" onclick="bukaWaKwitansi()"><i
-            class="fa-brands fa-whatsapp"></i> Buka WhatsApp</button>
+        <button type="button" id="btn-kirim-wa-kwitansi" class="btn btn-wa btn-sm" onclick="kirimKwitansiWa()"><i
+            class="fa-brands fa-whatsapp"></i> Kirim WA (JPG)</button>
       </div>
       <div id="kwitansi-print-area" style="color:#0f172a;"></div>
     </div>
@@ -11603,6 +11617,28 @@
   function cetakKwitansiPdf() {
     if (!KWITANSI_AKTIF) return;
     renderKwitansiPrint(KWITANSI_AKTIF);
+    var area = document.getElementById('kwitansi-print-area');
+    var isi = area ? area.innerHTML : '';
+
+    // Di HP, mencetak dari halaman utama (sandbox iframe) sering kosong.
+    // Prioritas: jendela cetak khusus yang hanya berisi kwitansi.
+    var win = null;
+    try { win = window.open('', '_blank'); } catch (e) { win = null; }
+
+    if (win && win.document) {
+      win.document.open();
+      win.document.write(
+        '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Kwitansi</title>' +
+        '<style>@page{size:A5;margin:10mm;} body{font-family:Arial,Helvetica,sans-serif;color:#000;background:#fff;margin:0;} img{max-width:100%;}</style>' +
+        '</head><body>' + isi + '</body></html>'
+      );
+      win.document.close();
+      win.focus();
+      setTimeout(function () { try { win.print(); } catch (e) {} }, 400);
+      return;
+    }
+
+    // Fallback: cetak halaman ini dengan CSS @media print.
     setTimeout(function () { window.print(); }, 120);
   }
 
@@ -11726,20 +11762,40 @@
     }, 'image/jpeg', 0.95);
   }
 
-  function bukaWaKwitansi() {
+  function kirimKwitansiWa() {
     var d = KWITANSI_AKTIF;
     if (!d) return;
-    var hp = String(d.no_hp || '').replace(/[^0-9]/g, '');
-    if (hp.indexOf('0') === 0) hp = '62' + hp.substring(1);
-    var teks = 'Kwitansi pembayaran internet ' + d.nama + ' sebesar Rp ' +
-      Number(d.nominal || 0).toLocaleString('id-ID') + ' sudah kami terima. Terima kasih. (Gambar kwitansi dikirim terpisah)';
-    var a = document.createElement('a');
-    a.href = 'https://wa.me/' + hp + '?text=' + encodeURIComponent(teks);
-    a.target = '_blank';
-    a.rel = 'noopener';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    var canvas = buatCanvasKwitansi();
+    if (!canvas) return;
+    var base64 = canvas.toDataURL('image/jpeg', 0.92).split(',')[1] || '';
+    if (!base64) return alert('Gagal membuat gambar kwitansi.');
+
+    var btn = document.getElementById('btn-kirim-wa-kwitansi');
+    var asli = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengirim...';
+    }
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (btn) { btn.disabled = false; btn.innerHTML = asli; }
+        if (res && res.mode === 'gambar') {
+          alert('Kwitansi JPG berhasil dikirim via WhatsApp.');
+        } else {
+          alert('Provider tidak menerima gambar, sehingga ringkasan teks kwitansi yang dikirim.' +
+            (res && res.catatan ? '\n\nDetail: ' + res.catatan : ''));
+        }
+      })
+      .withFailureHandler(function (err) {
+        if (btn) { btn.disabled = false; btn.innerHTML = asli; }
+        var pesan = err && err.message ? err.message : 'kesalahan server';
+        var saran = /belum dikonfigurasi|gateway wa/i.test(pesan)
+          ? '\n\nGateway WA belum diatur. Gunakan tombol "Unduh JPG" atau "Bagikan JPG" lalu kirim manual lewat WhatsApp.'
+          : '';
+        alert('Gagal mengirim kwitansi WA: ' + pesan + saran);
+      })
+      .kirimKwitansiWa(d.id_psb, base64);
   }
 
   function muatHalamanBilling() {
