@@ -59,6 +59,12 @@
         <div id="pub-ticket-badge" class="badge-ticket" style="display:none;"></div>
         <input type="hidden" id="pub-id-tiket">
 
+        <!-- Honeypot anti-bot: disembunyikan dari pengguna asli -->
+        <div style="position:absolute; left:-9999px; top:-9999px;" aria-hidden="true">
+          <label>Jangan diisi</label>
+          <input type="text" id="pub-hp" tabindex="-1" autocomplete="off">
+        </div>
+
         <div class="form-group">
           <label>Nama Lengkap (Sesuai KTP) <span class="req">*</span></label>
           <input type="text" id="pub-nama" placeholder="Contoh: Budi Santoso" required>
@@ -234,7 +240,8 @@
         maps: document.getElementById("pub-maps").value,
         nama_wifi: document.getElementById("pub-nama-wifi").value,
         password_wifi: passWifi,
-        catatan: document.getElementById("pub-catatan").value
+        catatan: document.getElementById("pub-catatan").value,
+        hp_konfirmasi: document.getElementById("pub-hp").value
       };
 
       fetch(GAS_API_URL, {
