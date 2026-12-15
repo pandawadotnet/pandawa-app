@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261216-013945";
+  var CURRENT_BUILD = "20261216-020305";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-013945">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-013945">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-020305">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-020305">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3174,7 +3174,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-013945" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-020305" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3261,7 +3261,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-013945" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-020305" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -3295,6 +3295,9 @@
         class="fa-solid fa-microchip fa-fw"></i> MikroTik API</a>
     <a class="menu-item" onclick="pindahHalaman('sec-users', this)"><i class="fa-solid fa-user-shield fa-fw"></i> User &
       Role</a>
+    <a class="menu-item"
+      onclick="pindahHalaman('sec-pengaturan', this); if(typeof muatHalamanPengaturan==='function') muatHalamanPengaturan();"><i
+        class="fa-solid fa-gear fa-fw"></i> Pengaturan</a>
 
     <div style="margin-top:auto; padding:12px; border-top:1px solid rgba(255,255,255,0.1);">
       <div id="sidebar-user-info" style="margin-bottom:10px;"></div>
@@ -6126,6 +6129,12 @@
               style="width:16px; height:16px; min-width:16px; margin:0; accent-color:#0284c7; cursor:pointer; flex-shrink:0;">
             <span>12. Manajemen User & Role</span>
           </label>
+          <label
+            style="display:flex; align-items:center; gap:10px; background:#fff; padding:8px 12px; border:1px solid #e2e8f0; border-radius:6px; cursor:pointer; font-size:13px; margin:0;">
+            <input type="checkbox" class="chk-perm-menu" value="sec-pengaturan"
+              style="width:16px; height:16px; min-width:16px; margin:0; accent-color:#0284c7; cursor:pointer; flex-shrink:0;">
+            <span>13. Pengaturan Perusahaan</span>
+          </label>
         </div>
       </div>
 
@@ -6195,6 +6204,142 @@
     </div>
   </div>
 </div>
+    <!-- ============================================================ -->
+<!-- FILE: View_Pengaturan.html                                  -->
+<!-- ============================================================ -->
+
+<div id="sec-pengaturan" class="page-section">
+  <div class="header-bar">
+    <div>
+      <h2>Pengaturan Perusahaan</h2>
+      <span style="color:#64748b; font-size:13px;">Profil usaha, pembayaran, aturan billing &amp; template pesan WA</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-outline" onclick="muatHalamanPengaturan()"><i class="fa-solid fa-arrows-rotate"></i>
+        Refresh</button>
+    </div>
+  </div>
+
+  <!-- 1. PROFIL PERUSAHAAN -->
+  <div class="card" style="border-left:4px solid #0284c7; margin-bottom:16px;">
+    <div style="display:flex; align-items:center; gap:10px; padding-bottom:10px; margin-bottom:14px; border-bottom:1px solid #f1f5f9;">
+      <i class="fa-solid fa-building" style="color:#0284c7;"></i>
+      <strong style="font-size:15px;">Profil Perusahaan</strong>
+    </div>
+    <div class="form-grid" style="grid-template-columns: repeat(2, 1fr); gap:14px;">
+      <div class="form-group" style="margin:0;">
+        <label style="font-weight:600; font-size:13px;">Nama Perusahaan <span style="color:#dc2626;">*</span></label>
+        <input type="text" id="set-peng-nama" placeholder="Contoh: PANDAWA NETWORK SOLUTION">
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label style="font-weight:600; font-size:13px;">Telepon / WhatsApp</label>
+        <input type="text" id="set-peng-telepon" placeholder="Contoh: 081234567890">
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label style="font-weight:600; font-size:13px;">Email</label>
+        <input type="email" id="set-peng-email" placeholder="admin@contoh.net" data-no-capitalize>
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label style="font-weight:600; font-size:13px;">Website</label>
+        <input type="text" id="set-peng-website" placeholder="https://contoh.net" data-no-capitalize>
+      </div>
+      <div class="form-group" style="grid-column:1/-1; margin:0;">
+        <label style="font-weight:600; font-size:13px;">Alamat</label>
+        <textarea id="set-peng-alamat" rows="2" placeholder="Alamat kantor / lokasi usaha"></textarea>
+      </div>
+      <div class="form-group" style="grid-column:1/-1; margin:0;">
+        <label style="font-weight:600; font-size:13px;">Logo Perusahaan</label>
+        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+          <img id="set-peng-logo-preview" alt="Logo" style="display:none; max-height:56px; max-width:180px; object-fit:contain; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:6px;">
+          <input type="file" id="set-peng-logo-file" accept="image/png,image/jpeg" onchange="pilihFileLogoPengaturan(this)" style="max-width:260px;">
+        </div>
+        <small style="color:#64748b; display:block; margin-top:4px;">PNG/JPG, maksimal 1 MB. Dipakai di kwitansi dan struk.</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. PEMBAYARAN -->
+  <div class="card" style="border-left:4px solid #16a34a; margin-bottom:16px;">
+    <div style="display:flex; align-items:center; gap:10px; padding-bottom:10px; margin-bottom:14px; border-bottom:1px solid #f1f5f9;">
+      <i class="fa-solid fa-wallet" style="color:#16a34a;"></i>
+      <strong style="font-size:15px;">Rekening Pembayaran</strong>
+    </div>
+    <div class="form-grid" style="grid-template-columns: repeat(3, 1fr); gap:14px;">
+      <div class="form-group" style="margin:0;">
+        <label style="font-weight:600; font-size:13px;">Bank / E-Wallet</label>
+        <input type="text" id="set-peng-bank" placeholder="Contoh: BCA">
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label style="font-weight:600; font-size:13px;">Nomor Rekening</label>
+        <input type="text" id="set-peng-nomor-rek" placeholder="1234567890" data-no-capitalize>
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label style="font-weight:600; font-size:13px;">Atas Nama</label>
+        <input type="text" id="set-peng-nama-rek" placeholder="Nama pemilik rekening">
+      </div>
+      <div class="form-group" style="grid-column:1/-1; margin:0;">
+        <label style="font-weight:600; font-size:13px;">URL Gambar QRIS (opsional)</label>
+        <input type="text" id="set-peng-qris" placeholder="https://drive.google.com/... atau URL gambar QRIS" data-no-capitalize>
+        <small style="color:#64748b; display:block; margin-top:4px;">Rekening ini otomatis muncul di kwitansi dan pesan pengingat WA.</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. ATURAN BILLING -->
+  <div class="card" style="border-left:4px solid #f59e0b; margin-bottom:16px;">
+    <div style="display:flex; align-items:center; gap:10px; padding-bottom:10px; margin-bottom:14px; border-bottom:1px solid #f1f5f9;">
+      <i class="fa-solid fa-calendar-day" style="color:#f59e0b;"></i>
+      <strong style="font-size:15px;">Aturan Billing</strong>
+    </div>
+    <div class="form-group" style="max-width:280px; margin:0;">
+      <label style="font-weight:600; font-size:13px;">Grace Period Isolir (hari)</label>
+      <input type="number" id="set-peng-grace" min="1" max="30" placeholder="1">
+      <small style="color:#64748b; display:block; margin-top:4px;">Jumlah hari setelah jatuh tempo sebelum layanan otomatis diisolir. Default 1 (H+1).</small>
+    </div>
+  </div>
+
+  <!-- 4. TEMPLATE WA -->
+  <div class="card" style="border-left:4px solid #7e22ce; margin-bottom:16px;">
+    <div style="display:flex; align-items:center; gap:10px; padding-bottom:10px; margin-bottom:14px; border-bottom:1px solid #f1f5f9;">
+      <i class="fa-brands fa-whatsapp" style="color:#7e22ce;"></i>
+      <strong style="font-size:15px;">Template Pesan WA Otomatis</strong>
+    </div>
+    <div class="form-group">
+      <label style="font-weight:600; font-size:13px;">Pengingat H-3</label>
+      <textarea id="set-peng-tpl-h3" rows="4" placeholder="Kosongkan untuk memakai template bawaan"></textarea>
+    </div>
+    <div class="form-group">
+      <label style="font-weight:600; font-size:13px;">Notifikasi Isolir</label>
+      <textarea id="set-peng-tpl-isolir" rows="4" placeholder="Kosongkan untuk memakai template bawaan"></textarea>
+    </div>
+    <small style="color:#64748b; display:block;">Placeholder: <code>{nama}</code> <code>{paket}</code> <code>{harga}</code>
+      <code>{jatuh_tempo}</code> <code>{secret}</code> <code>{id}</code> <code>{rekening}</code> <code>{perusahaan}</code></small>
+  </div>
+
+  <!-- 5. KWITANSI -->
+  <div class="card" style="border-left:4px solid #64748b; margin-bottom:16px;">
+    <div style="display:flex; align-items:center; gap:10px; padding-bottom:10px; margin-bottom:14px; border-bottom:1px solid #f1f5f9;">
+      <i class="fa-solid fa-receipt" style="color:#64748b;"></i>
+      <strong style="font-size:15px;">Kwitansi</strong>
+    </div>
+    <div class="form-grid" style="grid-template-columns: repeat(2, 1fr); gap:14px;">
+      <div class="form-group" style="margin:0;">
+        <label style="font-weight:600; font-size:13px;">Nama Penanda Tangan</label>
+        <input type="text" id="set-peng-ttd" placeholder="Kosongkan = pakai nama kasir transaksi">
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label style="font-weight:600; font-size:13px;">Teks Footer Kwitansi</label>
+        <input type="text" id="set-peng-footer" placeholder="Terima kasih telah berlangganan.">
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="display:flex; justify-content:flex-end; gap:8px;">
+    <button type="button" id="btn-simpan-pengaturan" class="btn btn-primary" onclick="simpanPengaturanPerusahaan()">
+      <i class="fa-solid fa-floppy-disk"></i> Simpan Semua Pengaturan</button>
+  </div>
+</div>
+
   </div>
 
   <!-- SCRIPT MODULAR -->
@@ -6666,6 +6811,8 @@
       muatHalamanMikrotik();
     } else if (sectionId === 'sec-users' && typeof muatHalamanUsers === 'function') {
       muatHalamanUsers();
+    } else if (sectionId === 'sec-pengaturan' && typeof muatHalamanPengaturan === 'function') {
+      muatHalamanPengaturan();
     }
 
     if (!pwSedangMembukaFormEdit()) {
@@ -10958,13 +11105,27 @@
     var metode = d.bayar ? d.bayar.metode : '-';
     var kasir = d.bayar ? d.bayar.pic : '-';
     var nominalStr = 'Rp ' + Number(d.nominal || 0).toLocaleString('id-ID');
+    var peng = d.perusahaan || {};
+    var namaUsaha = peng.nama_perusahaan || 'PANDAWA NETWORK SOLUTION';
+    var kontakUsaha = [peng.telepon, peng.email, peng.website].filter(Boolean).join(' • ');
+    var rekeningTeks = [peng.rekening_bank, peng.rekening_nomor].filter(Boolean).join(' ');
+    var rekeningHtml = (peng.rekening_bank || peng.rekening_nomor)
+      ? '<div style="margin-top:6px;">Pembayaran: <b>' + escHtml(rekeningTeks) + '</b>' +
+        (peng.rekening_nama ? ' a.n. ' + escHtml(peng.rekening_nama) : '') + '</div>'
+      : '';
+    var ttdNama = peng.penanda_tangan || kasir;
 
     area.innerHTML =
       '<div style="font-family:Arial,Helvetica,sans-serif; font-size:12px;">' +
         '<div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #0284c7; padding-bottom:8px; margin-bottom:10px;">' +
-          '<div>' +
-            '<div style="font-size:16px; font-weight:800; color:#0284c7;">PANDAWA NETWORK SOLUTION</div>' +
-            '<div style="color:#475569;">Internet Service Provider</div>' +
+          '<div style="display:flex; gap:10px; align-items:flex-start;">' +
+            (peng.logo_url ? '<img src="' + escUrl(peng.logo_url) + '" alt="Logo" style="max-height:44px; max-width:120px; object-fit:contain;">' : '') +
+            '<div>' +
+              '<div style="font-size:16px; font-weight:800; color:#0284c7;">' + escHtml(namaUsaha) + '</div>' +
+              '<div style="color:#475569;">Internet Service Provider</div>' +
+              (peng.alamat ? '<div style="color:#64748b; font-size:11px;">' + escHtml(peng.alamat) + '</div>' : '') +
+              (kontakUsaha ? '<div style="color:#64748b; font-size:11px;">' + escHtml(kontakUsaha) + '</div>' : '') +
+            '</div>' +
           '</div>' +
           '<div style="text-align:right;">' +
             '<div style="font-size:14px; font-weight:800;">KWITANSI</div>' +
@@ -10991,11 +11152,15 @@
           '</tbody>' +
         '</table>' +
         '<div style="margin-top:8px;">Metode: <b>' + escHtml(metode) + '</b> &bull; Status: <b style="color:#16a34a;">LUNAS</b></div>' +
+        rekeningHtml +
         '<div style="display:flex; justify-content:space-between; margin-top:26px;">' +
-          '<div style="font-size:11px; color:#64748b;">Dicetak: ' + escHtml(d.dicetak) + '</div>' +
+          '<div style="font-size:11px; color:#64748b;">' +
+            'Dicetak: ' + escHtml(d.dicetak) +
+            (peng.footer_kwitansi ? '<br>' + escHtml(peng.footer_kwitansi) : '') +
+          '</div>' +
           '<div style="text-align:center;">' +
             '<div>Diterima oleh,</div>' +
-            '<div style="margin-top:34px; border-top:1px solid #94a3b8; min-width:140px; padding-top:4px;">' + escHtml(kasir) + '</div>' +
+            '<div style="margin-top:34px; border-top:1px solid #94a3b8; min-width:140px; padding-top:4px;">' + escHtml(ttdNama) + '</div>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -11019,7 +11184,9 @@
       });
     }
     var garis = '--------------------------------';
-    add('PANDAWA NETWORK SOLUTION', { bold: true, align: 'center', size: 14 });
+    var peng = d.perusahaan || {};
+    var namaUsaha = peng.nama_perusahaan || 'PANDAWA NETWORK SOLUTION';
+    add(namaUsaha, { bold: true, align: 'center', size: 14 });
     add('Internet Service Provider', { align: 'center' });
     add('KWITANSI PEMBAYARAN', { bold: true, align: 'center' });
     add(garis);
@@ -11038,7 +11205,12 @@
     }
     add(garis);
     add('LUNAS', { bold: true, align: 'center', size: 16 });
-    add('Terima kasih telah berlangganan.', { align: 'center' });
+    if (peng.rekening_bank || peng.rekening_nomor) {
+      add('Transfer ke:', { bold: true, align: 'center' });
+      add([peng.rekening_bank, peng.rekening_nomor].filter(Boolean).join(' '), { align: 'center' });
+      if (peng.rekening_nama) add('a.n. ' + peng.rekening_nama, { align: 'center' });
+    }
+    add(peng.footer_kwitansi || 'Terima kasih telah berlangganan.', { align: 'center' });
     add('Simpan kwitansi ini sebagai', { align: 'center' });
     add('bukti pembayaran yang sah.', { align: 'center' });
     return rows;
@@ -14387,7 +14559,8 @@
   var ALL_MENU_IDS = [
     'sec-dashboard', 'sec-infra', 'sec-paket', 'sec-hotspot',
     'sec-ticketing', 'sec-psb', 'sec-pelanggan', 'sec-billing',
-    'sec-keuangan', 'sec-mapping', 'sec-broadcast', 'sec-mikrotik', 'sec-users'
+    'sec-keuangan', 'sec-mapping', 'sec-broadcast', 'sec-mikrotik', 'sec-users',
+    'sec-pengaturan'
   ];
 
   var ROLE_PRESETS = {
@@ -14411,7 +14584,8 @@
     'sec-mapping': 'Mapping',
     'sec-broadcast': 'Broadcast',
     'sec-mikrotik': 'MikroTik API',
-    'sec-users': 'User & Role'
+    'sec-users': 'User & Role',
+    'sec-pengaturan': 'Pengaturan'
   };
 
   function isGuestReadOnly() {
@@ -14922,6 +15096,135 @@
     inisialisasiAuthSystem();
   });
 </script>
+  <!-- ============================================================ -->
+<!-- FILE: JS_Pengaturan.html                                   -->
+<!-- ============================================================ -->
+<script>
+  var LOGO_PENGATURAN_BASE64 = "";
+  var LOGO_PENGATURAN_MIME = "";
+
+  function muatHalamanPengaturan() {
+    google.script.run
+      .withSuccessHandler(function (cfg) {
+        isiFormPengaturan(cfg || {});
+      })
+      .withFailureHandler(function (err) {
+        alert('Gagal memuat pengaturan: ' + (err && err.message ? err.message : 'kesalahan server'));
+      })
+      .getPengaturanPerusahaanUi();
+  }
+
+  function isiFormPengaturan(cfg) {
+    function set(id, val) {
+      var el = document.getElementById(id);
+      if (el) el.value = (val === undefined || val === null) ? '' : val;
+    }
+    set('set-peng-nama', cfg.nama_perusahaan);
+    set('set-peng-alamat', cfg.alamat);
+    set('set-peng-telepon', cfg.telepon);
+    set('set-peng-email', cfg.email);
+    set('set-peng-website', cfg.website);
+    set('set-peng-bank', cfg.rekening_bank);
+    set('set-peng-nomor-rek', cfg.rekening_nomor);
+    set('set-peng-nama-rek', cfg.rekening_nama);
+    set('set-peng-qris', cfg.qris_url);
+    set('set-peng-grace', cfg.grace_hari || 1);
+    set('set-peng-tpl-h3', cfg.tpl_h3);
+    set('set-peng-tpl-isolir', cfg.tpl_isolir);
+    set('set-peng-ttd', cfg.penanda_tangan);
+    set('set-peng-footer', cfg.footer_kwitansi);
+
+    var img = document.getElementById('set-peng-logo-preview');
+    if (img) {
+      if (cfg.logo_url) {
+        img.src = cfg.logo_url;
+        img.style.display = 'block';
+      } else {
+        img.removeAttribute('src');
+        img.style.display = 'none';
+      }
+    }
+    var fileInput = document.getElementById('set-peng-logo-file');
+    if (fileInput) fileInput.value = '';
+    LOGO_PENGATURAN_BASE64 = "";
+    LOGO_PENGATURAN_MIME = "";
+  }
+
+  function pilihFileLogoPengaturan(input) {
+    var file = input && input.files && input.files[0];
+    if (!file) return;
+    if (file.size > 1024 * 1024) {
+      input.value = '';
+      return alert('Ukuran logo maksimal 1 MB.');
+    }
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var hasil = String(e.target.result || '');
+      var koma = hasil.indexOf(',');
+      LOGO_PENGATURAN_MIME = hasil.substring(5, koma).split(';')[0] || file.type || 'image/png';
+      LOGO_PENGATURAN_BASE64 = koma !== -1 ? hasil.substring(koma + 1) : hasil;
+      var img = document.getElementById('set-peng-logo-preview');
+      if (img) {
+        img.src = hasil;
+        img.style.display = 'block';
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function simpanPengaturanPerusahaan() {
+    function val(id) {
+      var el = document.getElementById(id);
+      return el ? el.value : '';
+    }
+
+    var payload = {
+      nama_perusahaan: val('set-peng-nama').trim(),
+      alamat: val('set-peng-alamat').trim(),
+      telepon: val('set-peng-telepon').trim(),
+      email: val('set-peng-email').trim(),
+      website: val('set-peng-website').trim(),
+      rekening_bank: val('set-peng-bank').trim(),
+      rekening_nomor: val('set-peng-nomor-rek').trim(),
+      rekening_nama: val('set-peng-nama-rek').trim(),
+      qris_url: val('set-peng-qris').trim(),
+      grace_hari: val('set-peng-grace'),
+      tpl_h3: val('set-peng-tpl-h3'),
+      tpl_isolir: val('set-peng-tpl-isolir'),
+      penanda_tangan: val('set-peng-ttd').trim(),
+      footer_kwitansi: val('set-peng-footer').trim(),
+      logo_base64: LOGO_PENGATURAN_BASE64,
+      logo_mime: LOGO_PENGATURAN_MIME
+    };
+
+    if (!payload.nama_perusahaan) return alert('Nama perusahaan wajib diisi.');
+
+    var btn = document.getElementById('btn-simpan-pengaturan');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+    }
+
+    google.script.run
+      .withSuccessHandler(function (cfg) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Semua Pengaturan';
+        }
+        isiFormPengaturan(cfg || {});
+        alert('Pengaturan perusahaan tersimpan.');
+      })
+      .withFailureHandler(function (err) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Semua Pengaturan';
+        }
+        alert('Gagal menyimpan: ' + (err && err.message ? err.message : 'kesalahan server'));
+      })
+      .simpanPengaturanPerusahaanUi(payload);
+  }
+</script>
+
 
   <!-- REGISTRASI SERVICE WORKER & INSTALASI PWA -->
   <script>
