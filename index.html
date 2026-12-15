@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261216-010235";
+  var CURRENT_BUILD = "20261216-013151";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-010235">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-010235">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-013151">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-013151">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3174,7 +3174,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-010235" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-013151" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3261,7 +3261,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-010235" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-013151" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -5590,6 +5590,49 @@
       <button type="button" class="btn btn-outline" onclick="muatUlangTemplatePandawa()"><i class="fa-solid fa-wand-magic-sparkles"></i> Muat Template Pandawa</button>
       <button type="button" class="btn btn-outline" onclick="refreshBroadcast()"><i class="fa-solid fa-arrows-rotate"></i> Refresh</button>
     </div>
+  </div>
+
+  <!-- PENGATURAN GATEWAY WA -->
+  <div class="card" style="border-top:4px solid #16a34a;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+      <strong style="font-size:15px;"><i class="fa-brands fa-whatsapp"></i> Gateway WhatsApp</strong>
+      <span id="badge-wa-status" class="tag" style="background:#fef3c7; color:#b45309;">Belum dikonfigurasi</span>
+    </div>
+    <div class="form-grid" style="grid-template-columns: repeat(2, 1fr);">
+      <div class="form-group">
+        <label>Provider</label>
+        <select id="wa-provider" onchange="aturFieldWa()">
+          <option value="fonnte">Fonnte</option>
+          <option value="wablas">Wablas</option>
+          <option value="cloud">WhatsApp Cloud API (Meta)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>API Key / Token</label>
+        <input type="password" id="wa-api-key" placeholder="Token dari provider" autocomplete="off">
+      </div>
+      <div class="form-group" id="box-wa-base-url" style="display:none;">
+        <label>Base URL Wablas</label>
+        <input type="text" id="wa-base-url" placeholder="https://connect.wablas.com">
+      </div>
+      <div class="form-group" id="box-wa-phone-id" style="display:none;">
+        <label>Phone Number ID (Cloud API)</label>
+        <input type="text" id="wa-phone-id" placeholder="1234567890">
+      </div>
+      <div class="form-group" style="display:flex; align-items:center; gap:8px; padding-top:24px;">
+        <input type="checkbox" id="wa-auto-reminder" style="width:16px; height:16px; accent-color:#16a34a;">
+        <label style="margin:0;">Kirim pengingat H-3 &amp; notifikasi isolir otomatis</label>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:6px;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="simpanPengaturanWa()"><i
+          class="fa-solid fa-floppy-disk"></i> Simpan Gateway</button>
+      <input type="text" id="wa-tes-nomor" placeholder="Nomor tes, mis. 0812..." style="max-width:200px;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="tesKirimPesanWa()"><i
+          class="fa-solid fa-paper-plane"></i> Kirim Tes</button>
+    </div>
+    <small style="color:#64748b; font-size:11px;">Token disimpan di Script Properties. Pengingat otomatis berjalan lewat
+      trigger harian (menu MikroTik &rarr; Pasang Trigger Harian).</small>
   </div>
 
   <!-- NAVIGASI SUB-TAB BROADCAST -->
@@ -13322,6 +13365,83 @@
     isiDropdownOdpBroadcast();
     isiDropdownTemplateBroadcast();
     pilihTemplateDiBlast();
+    muatPengaturanWa();
+  }
+
+  // ==========================================
+  // GATEWAY WHATSAPP
+  // ==========================================
+  function aturFieldWa() {
+    var provider = (document.getElementById('wa-provider') || {}).value || 'fonnte';
+    var boxUrl = document.getElementById('box-wa-base-url');
+    var boxPhone = document.getElementById('box-wa-phone-id');
+    if (boxUrl) boxUrl.style.display = provider === 'wablas' ? 'block' : 'none';
+    if (boxPhone) boxPhone.style.display = provider === 'cloud' ? 'block' : 'none';
+  }
+
+  function perbaruiBadgeWa(cfg) {
+    var badge = document.getElementById('badge-wa-status');
+    if (!badge) return;
+    var aktif = !!(cfg && cfg.aktif);
+    badge.textContent = aktif
+      ? ('Aktif: ' + String(cfg.provider || '').toUpperCase() + (cfg.autoReminder ? ' + pengingat' : ''))
+      : 'Belum dikonfigurasi';
+    badge.style.background = aktif ? '#dcfce7' : '#fef3c7';
+    badge.style.color = aktif ? '#15803d' : '#b45309';
+  }
+
+  function muatPengaturanWa() {
+    google.script.run
+      .withSuccessHandler(function (cfg) {
+        if (!cfg) return;
+        var elProv = document.getElementById('wa-provider');
+        if (elProv) elProv.value = cfg.provider || 'fonnte';
+        var elKey = document.getElementById('wa-api-key');
+        if (elKey) elKey.value = cfg.apiKey || '';
+        var elUrl = document.getElementById('wa-base-url');
+        if (elUrl) elUrl.value = cfg.baseUrl || '';
+        var elPhone = document.getElementById('wa-phone-id');
+        if (elPhone) elPhone.value = cfg.phoneNumberId || '';
+        var elAuto = document.getElementById('wa-auto-reminder');
+        if (elAuto) elAuto.checked = !!cfg.autoReminder;
+        aturFieldWa();
+        perbaruiBadgeWa(cfg);
+      })
+      .withFailureHandler(function () {})
+      .getPengaturanWaUi();
+  }
+
+  function simpanPengaturanWa() {
+    var payload = {
+      provider: (document.getElementById('wa-provider') || {}).value || 'fonnte',
+      apiKey: ((document.getElementById('wa-api-key') || {}).value || '').trim(),
+      baseUrl: ((document.getElementById('wa-base-url') || {}).value || '').trim(),
+      phoneNumberId: ((document.getElementById('wa-phone-id') || {}).value || '').trim(),
+      autoReminder: !!((document.getElementById('wa-auto-reminder') || {}).checked)
+    };
+    if (!payload.apiKey) return alert('API key / token wajib diisi.');
+    google.script.run
+      .withSuccessHandler(function (cfg) {
+        perbaruiBadgeWa(cfg);
+        alert('Pengaturan gateway WA tersimpan.');
+      })
+      .withFailureHandler(function (err) {
+        alert('Gagal menyimpan: ' + (err && err.message ? err.message : 'kesalahan server'));
+      })
+      .simpanPengaturanWaUi(payload);
+  }
+
+  function tesKirimPesanWa() {
+    var nomor = ((document.getElementById('wa-tes-nomor') || {}).value || '').trim();
+    if (!nomor) return alert('Isi nomor WhatsApp untuk tes.');
+    google.script.run
+      .withSuccessHandler(function () {
+        alert('Pesan tes terkirim. Periksa WhatsApp di nomor tujuan.');
+      })
+      .withFailureHandler(function (err) {
+        alert('Gagal mengirim tes: ' + (err && err.message ? err.message : 'kesalahan server'));
+      })
+      .tesKirimWa(nomor);
   }
 
   function pindahTabBroadcast(tab) {
