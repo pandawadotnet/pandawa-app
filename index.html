@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261216-020305";
+  var CURRENT_BUILD = "20261216-040021";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-020305">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-020305">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-040021">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-040021">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -319,6 +319,14 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // Terapkan tema lebih awal agar tidak berkedip saat halaman dimuat.
+    try {
+      if (localStorage.getItem('pandawa_theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  </script>
   <style>
   * {
     box-sizing: border-box;
@@ -543,8 +551,10 @@
     color: #dc2626;
   }
 
+  /* FORM: satu dasar untuk input, select, textarea */
   input,
-  select {
+  select,
+  textarea {
     padding: 9px 11px;
     border: 1px solid #cbd5e1;
     border-radius: 8px;
@@ -552,6 +562,12 @@
     width: 100%;
     background: #fff;
     min-height: 40px;
+    font-family: inherit;
+    color: inherit;
+  }
+
+  textarea {
+    resize: vertical;
   }
 
   input[type="file"] {
@@ -560,10 +576,20 @@
   }
 
   input:focus,
-  select:focus {
+  select:focus,
+  textarea:focus {
     outline: none;
     border-color: #0284c7;
     background: #f8fafc;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+  }
+
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
+    background: #f1f5f9;
+    color: #94a3b8;
+    cursor: not-allowed;
   }
 
   .gps-row {
@@ -606,6 +632,13 @@
     justify-content: center;
     gap: 6px;
     min-height: 40px;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, filter 0.15s ease;
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
   }
 
   .btn i {
@@ -619,11 +652,6 @@
 
   .btn-primary:hover {
     background: #0369a1;
-  }
-
-  .btn-primary:disabled {
-    background: #94a3b8;
-    cursor: not-allowed;
   }
 
   .btn-warning {
@@ -668,19 +696,25 @@
   .btn-map {
     background: #e0f2fe;
     color: #0369a1;
-    text-decoration: none;
   }
 
   .btn-foto {
     background: #f3e8ff;
     color: #7e22ce;
-    text-decoration: none;
   }
 
   .btn-wa {
     background: #dcfce7;
     color: #15803d;
-    text-decoration: none;
+  }
+
+  /* Varian lembut: satu efek hover untuk semuanya */
+  .btn-danger:hover,
+  .btn-edit:hover,
+  .btn-map:hover,
+  .btn-foto:hover,
+  .btn-wa:hover {
+    filter: brightness(0.95);
   }
 
   /* TABLE DESKTOP */
@@ -715,50 +749,53 @@
     background: #f8fafc;
   }
 
+  /* ==========================================
+     BADGE / TAG: satu struktur + varian semantik
+     ========================================== */
   .tag {
+    display: inline-block;
     padding: 3px 8px;
     border-radius: 4px;
     font-size: 11px;
     font-weight: 700;
-    display: inline-block;
+    line-height: 1.4;
   }
 
-  .tag-SERVER {
-    background: #dbeafe;
-    color: #1d4ed8;
-  }
-
-  .tag-ODC {
-    background: #e0f2fe;
-    color: #0369a1;
-  }
-
-  .tag-ODP {
-    background: #dcfce7;
-    color: #15803d;
-  }
-
-  .tag-aktif {
-    background: #dcfce7;
-    color: #15803d;
-  }
-
-  .tag-nonaktif {
-    background: #f1f5f9;
-    color: #475569;
-  }
-
+  /* Varian semantik; nama lama tetap berfungsi sebagai alias */
+  .tag--info,
+  .tag-SERVER,
+  .tag-ODC,
   .tag-Pelanggan {
     background: #e0f2fe;
     color: #0369a1;
   }
 
+  .tag--success,
+  .tag-ODP,
+  .tag-aktif {
+    background: #dcfce7;
+    color: #15803d;
+  }
+
+  .tag--warning,
   .tag-VIP {
     background: #fef3c7;
     color: #b45309;
-    border: 1px solid #fde68a;
   }
 
+  .tag--danger,
+  .tag-danger {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+
+  .tag--muted,
+  .tag-nonaktif {
+    background: #f1f5f9;
+    color: #475569;
+  }
+
+  .tag--accent,
   .tag-purple {
     background: #f3e8ff;
     color: #7e22ce;
@@ -855,6 +892,24 @@
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
     }
 
+    /* SATU GAYA DASAR UNTUK SEMUA KARTU BARIS TABEL DI HP.
+       Modul cukup mengatur tata letak dan warna border kiri status. */
+    .plg-table tbody tr.plg-item-row,
+    .keu-table tbody tr.keu-item-row,
+    .keu-table tbody tr.pk-item-row,
+    .map-dir-table tbody tr.map-dir-row,
+    .bill-table tbody tr.bill-item-row,
+    .hs-table tbody tr.hs-item-row,
+    .psb-table tbody tr.psb-item-row {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #0284c7;
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
     tbody td {
       border: none;
       padding: 4px 0;
@@ -929,11 +984,6 @@
 
   .btn-excel:hover {
     background: #15803d;
-  }
-
-  .btn-excel:disabled {
-    background: #94a3b8;
-    cursor: not-allowed;
   }
 
   .excel-dropdown-menu {
@@ -1036,11 +1086,6 @@
     font-size: 20px;
     color: #0f172a;
     font-weight: 700;
-  }
-
-  .tag-danger {
-    background: #fee2e2;
-    color: #dc2626;
   }
 
   .plg-toolbar-top {
@@ -1230,13 +1275,6 @@
       grid-template-columns: 28px 1fr;
       column-gap: 10px;
       row-gap: 6px;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-left: 4px solid #0284c7;
-      border-radius: 12px;
-      padding: 13px 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
@@ -1588,13 +1626,6 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-left: 4px solid #0284c7;
-      border-radius: 12px;
-      padding: 13px 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
 
     .keu-table tbody tr.keu-item-row.keu-row-in {
@@ -1707,13 +1738,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-left: 4px solid #7e22ce;
-      border-radius: 12px;
-      padding: 13px 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      border-left-color: #7e22ce;
     }
 
     .keu-table tbody tr.pk-item-row.pk-row-lunas {
@@ -2411,13 +2436,6 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-left: 4px solid #0284c7;
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04);
     }
 
     .map-dir-table tbody tr.map-dir-row.map-dir-green {
@@ -2616,18 +2634,11 @@
       grid-template-columns: 1fr 1fr;
       column-gap: 8px;
       row-gap: 8px;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-left: 4px solid #f59e0b;
-      border-radius: 12px;
-      padding: 13px 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      border-left-color: #f59e0b;
     }
 
     .bill-table tbody tr.bill-item-row.bill-row-isolir {
       border-left-color: #dc2626;
-      background: #fffafa !important;
     }
 
     .bill-table tbody tr.bill-item-row.bill-row-lunas {
@@ -2767,26 +2778,59 @@
     line-height: 1.55;
   }
 
+  /* ==========================================
+     MODAL: satu komponen bersama
+     Nama lama (wa-modal-*) tetap didukung.
+     ========================================== */
+  .modal-backdrop,
   .wa-modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.55);
-    z-index: 2000;
+    background: rgba(15, 23, 42, 0.6);
+    z-index: 9999;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 16px;
   }
 
+  .modal-box,
   .wa-modal-box {
-    background: #ffffff;
+    background: var(--pw-surface, #ffffff);
+    color: var(--pw-text, #1e293b);
     width: 100%;
     max-width: 560px;
     border-radius: 12px;
     padding: 20px;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
     max-height: 90vh;
     overflow-y: auto;
+    border: 1px solid var(--pw-border, #e2e8f0);
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--pw-border, #e2e8f0);
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .modal-title {
+    margin: 0;
+    font-size: 17px;
+    color: var(--pw-heading, #0f172a);
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    color: var(--pw-muted, #64748b);
   }
 
   @media (max-width: 768px) {
@@ -2932,9 +2976,7 @@
     }
 
     .hs-table tbody tr.hs-item-row {
-      border-left: 4px solid #0284c7;
-      border-radius: 12px;
-      padding: 13px 14px;
+      border-left-color: #0284c7;
     }
 
     .hs-table tbody tr.hs-item-row.hs-row-online {
@@ -3099,13 +3141,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-left: 4px solid #16a34a;
-      border-radius: 12px;
-      padding: 13px 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      border-left-color: #16a34a;
     }
 
     .psb-table tbody tr.psb-item-row.psb-row-isolir {
@@ -3163,6 +3199,453 @@
       border-radius: 8px;
     }
   }
+  /* ============================================================
+     THEME LAYER: TOKEN WARNA, SURFACE & DARK MODE
+     Lapisan ini sengaja ditaruh paling akhir agar menimpa warna
+     dasar tanpa mengubah tata letak. Hanya warna/surface.
+     ============================================================ */
+  :root {
+    --pw-bg: #f1f5f9;
+    --pw-surface: #ffffff;
+    --pw-surface-2: #f8fafc;
+    --pw-text: #1e293b;
+    --pw-heading: #0f172a;
+    --pw-muted: #64748b;
+    --pw-border: #e2e8f0;
+    --pw-accent: #0284c7;
+    --pw-accent-soft: #eff6ff;
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --pw-bg: #0b1220;
+    --pw-surface: #111a2b;
+    --pw-surface-2: #16213a;
+    --pw-text: #e2e8f0;
+    --pw-heading: #f8fafc;
+    --pw-muted: #94a3b8;
+    --pw-border: #24324a;
+    --pw-accent: #38bdf8;
+    --pw-accent-soft: #0c2135;
+    --pw-hover: #1b2740;
+  }
+
+  body {
+    background: var(--pw-bg);
+    color: var(--pw-text);
+  }
+
+  /* Permukaan utama */
+  html[data-theme="dark"] .mobile-header,
+  html[data-theme="dark"] .sidebar,
+  html[data-theme="dark"] .card,
+  html[data-theme="dark"] .table-wrap,
+  html[data-theme="dark"] .stat-card {
+    background: var(--pw-surface) !important;
+    border-color: var(--pw-border) !important;
+  }
+
+  html[data-theme="dark"] h1,
+  html[data-theme="dark"] h2,
+  html[data-theme="dark"] h3,
+  html[data-theme="dark"] h4 {
+    color: var(--pw-heading);
+  }
+
+  /* Sidebar & menu */
+  html[data-theme="dark"] .menu-item {
+    color: #cbd5e1;
+  }
+  html[data-theme="dark"] .menu-item:hover {
+    background: var(--pw-surface-2);
+    color: var(--pw-accent);
+  }
+  html[data-theme="dark"] .menu-item.active {
+    background: var(--pw-accent-soft);
+    color: var(--pw-accent);
+    border-left-color: var(--pw-accent);
+  }
+  html[data-theme="dark"] .brand {
+    border-bottom-color: var(--pw-border);
+  }
+
+  /* Tabel */
+  html[data-theme="dark"] table {
+    color: var(--pw-text);
+  }
+  html[data-theme="dark"] th {
+    background: var(--pw-surface-2) !important;
+    color: #cbd5e1 !important;
+    border-color: var(--pw-border) !important;
+  }
+  html[data-theme="dark"] td {
+    border-color: var(--pw-border) !important;
+  }
+
+  /* Form */
+  html[data-theme="dark"] input,
+  html[data-theme="dark"] select,
+  html[data-theme="dark"] textarea {
+    background: var(--pw-surface-2) !important;
+    color: var(--pw-text) !important;
+    border-color: var(--pw-border) !important;
+  }
+  html[data-theme="dark"] input::placeholder,
+  html[data-theme="dark"] textarea::placeholder {
+    color: #64748b;
+  }
+  html[data-theme="dark"] option {
+    background: var(--pw-surface-2);
+    color: var(--pw-text);
+  }
+  html[data-theme="dark"] .form-group label {
+    color: #cbd5e1;
+  }
+  html[data-theme="dark"] .section-divider {
+    border-bottom-color: var(--pw-border);
+  }
+
+  /* Tombol outline */
+  html[data-theme="dark"] .btn-outline {
+    color: #e2e8f0;
+    border-color: #334155;
+    background: transparent;
+  }
+  html[data-theme="dark"] .btn-outline:hover {
+    background: var(--pw-surface-2);
+    border-color: var(--pw-accent);
+    color: var(--pw-accent);
+  }
+
+  /* Elevasi bayangan dibuat lebih lembut di dark mode */
+  html[data-theme="dark"] .card,
+  html[data-theme="dark"] .mobile-header {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+
+  /* Penyesuaian elemen dengan warna inline yang umum (surface terang) */
+  html[data-theme="dark"] [style*="background:#fff"],
+  html[data-theme="dark"] [style*="background: #fff"],
+  html[data-theme="dark"] [style*="background:#ffffff"],
+  html[data-theme="dark"] [style*="background: #ffffff"] {
+    background: var(--pw-surface) !important;
+  }
+  html[data-theme="dark"] [style*="background:#f8fafc"],
+  html[data-theme="dark"] [style*="background: #f8fafc"],
+  html[data-theme="dark"] [style*="background:#f1f5f9"],
+  html[data-theme="dark"] [style*="background: #f1f5f9"] {
+    background: var(--pw-surface-2) !important;
+  }
+  html[data-theme="dark"] [style*="color:#0f172a"]:not([style*="border-color:#0f172a"]),
+  html[data-theme="dark"] [style*="color: #0f172a"]:not([style*="border-color: #0f172a"]),
+  html[data-theme="dark"] [style*="color:#1e293b"]:not([style*="border-color:#1e293b"]),
+  html[data-theme="dark"] [style*="color: #1e293b"]:not([style*="border-color: #1e293b"]) {
+    color: var(--pw-heading) !important;
+  }
+  html[data-theme="dark"] [style*="color:#64748b"]:not([style*="border-color:#64748b"]),
+  html[data-theme="dark"] [style*="color: #64748b"]:not([style*="border-color: #64748b"]),
+  html[data-theme="dark"] [style*="color:#475569"]:not([style*="border-color:#475569"]),
+  html[data-theme="dark"] [style*="color: #475569"]:not([style*="border-color: #475569"]),
+  html[data-theme="dark"] [style*="color:#334155"]:not([style*="border-color:#334155"]),
+  html[data-theme="dark"] [style*="color: #334155"]:not([style*="border-color: #334155"]) {
+    color: var(--pw-muted) !important;
+  }
+
+  html[data-theme="dark"] [style*="color:#0284c7"]:not([style*="border-color:#0284c7"]),
+  html[data-theme="dark"] [style*="color: #0284c7"]:not([style*="border-color: #0284c7"]) {
+    color: var(--pw-accent) !important;
+  }
+
+  html[data-theme="dark"] ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  html[data-theme="dark"] ::-webkit-scrollbar-track {
+    background: var(--pw-bg);
+  }
+  html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 8px;
+  }
+
+  /* Input "polos" (mis. bilah link tiket) tidak boleh diberi surface tambahan */
+  html[data-theme="dark"] input[style*="background:transparent"],
+  html[data-theme="dark"] input[style*="background: transparent"] {
+    background: transparent !important;
+    border: none !important;
+    min-height: 0 !important;
+    color: var(--pw-text) !important;
+  }
+  html[data-theme="dark"] .tkt-url-wrap {
+    overflow: hidden;
+  }
+  html[data-theme="dark"] .tkt-url-wrap input {
+    min-width: 0;
+  }
+
+  /* Kartu tabel Ticketing pada layar HP */
+  @media (max-width: 768px) {
+    html[data-theme="dark"] #sec-ticketing .data-table tbody tr {
+      background: var(--pw-surface) !important;
+    }
+    html[data-theme="dark"] #sec-ticketing .data-table tbody td {
+      border-bottom-color: var(--pw-border) !important;
+    }
+    html[data-theme="dark"] #sec-ticketing .data-table tbody td:last-child {
+      background: var(--pw-surface-2) !important;
+    }
+    html[data-theme="dark"] #sec-ticketing .data-table tbody td .tkt-cell-val {
+      color: var(--pw-text);
+    }
+  }
+
+  /* Hover baris tabel: lembut, tidak menyilaukan */
+  html[data-theme="dark"] tr:hover,
+  html[data-theme="dark"] tbody tr:hover {
+    background: var(--pw-hover) !important;
+  }
+
+  /* Teks dasar di dalam tabel */
+  html[data-theme="dark"] table td,
+  html[data-theme="dark"] table td b,
+  html[data-theme="dark"] table td strong,
+  html[data-theme="dark"] table td small,
+  html[data-theme="dark"] table td p,
+  html[data-theme="dark"] table td li {
+    color: var(--pw-text);
+  }
+
+  /* Kelas teks gelap yang ditetapkan lewat CSS (bukan inline) */
+  html[data-theme="dark"] .stat-value,
+  html[data-theme="dark"] .plg-name-full,
+  html[data-theme="dark"] .keu-tgl-main,
+  html[data-theme="dark"] .keu-uraian-text,
+  html[data-theme="dark"] .pk-nom-box strong,
+  html[data-theme="dark"] .map-dir-name,
+  html[data-theme="dark"] .bill-nom-text,
+  html[data-theme="dark"] .excel-menu-item {
+    color: var(--pw-text) !important;
+  }
+
+  /* Chip & dropdown yang berlatar putih via kelas */
+  html[data-theme="dark"] .noc-chip {
+    background: var(--pw-surface) !important;
+    border-color: var(--pw-border) !important;
+    color: var(--pw-text) !important;
+  }
+  html[data-theme="dark"] .noc-chip.active {
+    background: var(--pw-surface-2) !important;
+    border-color: var(--pw-accent) !important;
+    color: var(--pw-text) !important;
+  }
+  html[data-theme="dark"] .excel-dropdown-menu {
+    background: var(--pw-surface) !important;
+    border-color: var(--pw-border) !important;
+  }
+  html[data-theme="dark"] .excel-menu-item {
+    border-bottom-color: var(--pw-border);
+  }
+
+  /* Kartu baris tabel pada tampilan HP */
+  @media (max-width: 768px) {
+    html[data-theme="dark"] tbody tr {
+      background: var(--pw-surface);
+      border-top-color: var(--pw-border);
+      border-right-color: var(--pw-border);
+      border-bottom-color: var(--pw-border);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+    html[data-theme="dark"] tbody td {
+      border-color: var(--pw-border);
+    }
+
+    /* Kartu per modul (masing-masing punya aturan latar putih sendiri) */
+    html[data-theme="dark"] .plg-table tbody tr.plg-item-row,
+    html[data-theme="dark"] .keu-table tbody tr.keu-item-row,
+    html[data-theme="dark"] .keu-table tbody tr.pk-item-row,
+    html[data-theme="dark"] .map-dir-table tbody tr.map-dir-row,
+    html[data-theme="dark"] .bill-table tbody tr.bill-item-row,
+    html[data-theme="dark"] .hs-table tbody tr.hs-item-row,
+    html[data-theme="dark"] .psb-table tbody tr.psb-item-row,
+    html[data-theme="dark"] #sec-ticketing .data-table tbody tr {
+      background: var(--pw-surface) !important;
+      border-top-color: var(--pw-border) !important;
+      border-right-color: var(--pw-border) !important;
+      border-bottom-color: var(--pw-border) !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  /* Teks sekunder (abu) yang ditetapkan lewat kelas CSS */
+  html[data-theme="dark"] tbody td::before,
+  html[data-theme="dark"] .btn-close-sidebar,
+  html[data-theme="dark"] .section-divider.opt,
+  html[data-theme="dark"] .excel-menu-item small,
+  html[data-theme="dark"] .stat-label,
+  html[data-theme="dark"] .plg-sub-info,
+  html[data-theme="dark"] .plg-port-pill,
+  html[data-theme="dark"] .plg-alamat-text,
+  html[data-theme="dark"] .plg-opm-text,
+  html[data-theme="dark"] .keu-tab-btn,
+  html[data-theme="dark"] .keu-id-sub,
+  html[data-theme="dark"] .keu-kat-title,
+  html[data-theme="dark"] .keu-meta-chip,
+  html[data-theme="dark"] .pk-dates-row,
+  html[data-theme="dark"] .pk-nom-box span,
+  html[data-theme="dark"] .dash-sub,
+  html[data-theme="dark"] .bar-label,
+  html[data-theme="dark"] .map-mode-btn,
+  html[data-theme="dark"] .map-floating-cable,
+  html[data-theme="dark"] .noc-row-title,
+  html[data-theme="dark"] .noc-chip,
+  html[data-theme="dark"] .map-dir-detail-text,
+  html[data-theme="dark"] .bill-komposisi-pill,
+  html[data-theme="dark"] .bill-sub-note,
+  html[data-theme="dark"] .bill-mobile-lbl,
+  html[data-theme="dark"] .bc-msg-preview,
+  html[data-theme="dark"] .dt-pagination-bar,
+  html[data-theme="dark"] .dt-page-dots,
+  html[data-theme="dark"] .psb-sub-meta,
+  html[data-theme="dark"] .psb-alamat-box,
+  html[data-theme="dark"] .psb-wilayah,
+  html[data-theme="dark"] .psb-teknis-box,
+  html[data-theme="dark"] .psb-opm-row {
+    color: #94a3b8 !important;
+  }
+
+  /* Teks utama yang ditetapkan lewat kelas CSS */
+  html[data-theme="dark"] #sidebar-user-info div:first-child,
+  html[data-theme="dark"] .keu-tgl-main,
+  html[data-theme="dark"] .keu-uraian-text,
+  html[data-theme="dark"] .pk-nom-box strong,
+  html[data-theme="dark"] .noc-chip.active,
+  html[data-theme="dark"] .map-dir-name,
+  html[data-theme="dark"] .bill-nom-text,
+  html[data-theme="dark"] .psb-name-title {
+    color: var(--pw-text) !important;
+  }
+
+  /* Kotak terang berbasis kelas di modul Billing */
+  html[data-theme="dark"] .bill-komposisi-pill {
+    background: var(--pw-surface-2) !important;
+    border-color: var(--pw-border) !important;
+    color: var(--pw-muted) !important;
+  }
+
+  html[data-theme="dark"] .bill-row-isolir {
+    background: rgba(220, 38, 38, 0.12) !important;
+  }
+
+  @media (max-width: 768px) {
+    html[data-theme="dark"] .bill-table tbody td.bill-col-nom,
+    html[data-theme="dark"] .bill-table tbody td.bill-col-tempo {
+      background: var(--pw-surface-2) !important;
+      border-color: var(--pw-border) !important;
+    }
+  }
+
+  /* Kotak terang berbasis kelas di modul lain */
+  html[data-theme="dark"] .keu-tab-btn {
+    background: var(--pw-surface) !important;
+    border-color: var(--pw-border) !important;
+    color: var(--pw-muted) !important;
+  }
+
+  html[data-theme="dark"] .keu-tab-btn.active {
+    background: var(--pw-accent-soft) !important;
+    border-color: var(--pw-accent) !important;
+    color: var(--pw-accent) !important;
+  }
+
+  html[data-theme="dark"] .plg-secret-code,
+  html[data-theme="dark"] .plg-port-pill,
+  html[data-theme="dark"] .keu-ref-pill,
+  html[data-theme="dark"] .pk-nom-grid,
+  html[data-theme="dark"] .foto-preview-box,
+  html[data-theme="dark"] .stacked-bar {
+    background: var(--pw-surface-2) !important;
+    border-color: var(--pw-border) !important;
+  }
+
+  html[data-theme="dark"] .plg-row-selected,
+  html[data-theme="dark"] .plg-table tbody tr.plg-item-row.plg-row-selected {
+    background: var(--pw-accent-soft) !important;
+  }
+
+  html[data-theme="dark"] .bc-msg-preview {
+    background: rgba(22, 163, 74, 0.12) !important;
+  }
+
+  html[data-theme="dark"] .excel-menu-item:hover {
+    background: var(--pw-surface-2) !important;
+  }
+
+  /* Kotak terang berbasis kelas di modul Mapping / NOC */
+  html[data-theme="dark"] .map-floating-switcher,
+  html[data-theme="dark"] .map-mode-btn,
+  html[data-theme="dark"] .noc-live-counts span {
+    background: var(--pw-surface) !important;
+    border-color: var(--pw-border) !important;
+    color: var(--pw-text) !important;
+  }
+
+  html[data-theme="dark"] .map-mode-btn.active {
+    background: var(--pw-accent) !important;
+    color: #0b1220 !important;
+  }
+
+  html[data-theme="dark"] .map-floating-cable {
+    background: rgba(17, 26, 43, 0.95) !important;
+    border-color: var(--pw-border) !important;
+    color: var(--pw-text) !important;
+  }
+
+  html[data-theme="dark"] .noc-live-box {
+    background: var(--pw-surface-2) !important;
+    border-color: var(--pw-border) !important;
+  }
+
+  /* Pagination & tombol menu HP */
+  html[data-theme="dark"] .dt-page-btn {
+    background: var(--pw-surface-2) !important;
+    border-color: var(--pw-border) !important;
+    color: var(--pw-accent) !important;
+  }
+
+  html[data-theme="dark"] .dt-page-btn:hover:not(:disabled):not(.active) {
+    background: var(--pw-hover) !important;
+    border-color: var(--pw-accent) !important;
+  }
+
+  html[data-theme="dark"] .dt-page-btn.active {
+    background: var(--pw-accent) !important;
+    border-color: var(--pw-accent) !important;
+    color: #0b1220 !important;
+  }
+
+  html[data-theme="dark"] .dt-page-btn:disabled {
+    background: var(--pw-surface) !important;
+    color: var(--pw-muted) !important;
+  }
+
+  html[data-theme="dark"] .btn-hamburger {
+    background: var(--pw-accent-soft) !important;
+    border-color: var(--pw-border) !important;
+    color: var(--pw-accent) !important;
+  }
+
+  /* Cetak selalu terang */
+  @media print {
+    html[data-theme="dark"] body,
+    html[data-theme="dark"] .card {
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+  }
 </style>
 </head>
 
@@ -3174,7 +3657,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-020305" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-040021" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3261,7 +3744,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-020305" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-040021" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -3301,6 +3784,10 @@
 
     <div style="margin-top:auto; padding:12px; border-top:1px solid rgba(255,255,255,0.1);">
       <div id="sidebar-user-info" style="margin-bottom:10px;"></div>
+      <button type="button" id="btn-tema-app" onclick="toggleTemaAplikasi()" class="btn btn-outline btn-sm"
+        style="width:100%; margin-bottom:8px;">
+        <i class="fa-solid fa-moon"></i> <span id="label-tema-app">Mode Gelap</span>
+      </button>
       <button type="button" onclick="logoutAplikasi()" class="btn btn-danger btn-sm" style="width:100%;">
         <i class="fa-solid fa-right-from-bracket"></i> Keluar (Logout)
       </button>
@@ -4109,10 +4596,9 @@
     </div>
 
     <!-- MODAL PREVIEW & CETAK VOUCHER -->
-    <div id="modal-cetak-voucher"
-        style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.75); z-index:9999; align-items:center; justify-content:center; padding:16px;">
-        <div
-            style="background:#ffffff; width:100%; max-width:860px; max-height:90vh; border-radius:12px; display:flex; flex-direction:column; overflow:hidden;">
+    <div id="modal-cetak-voucher" class="modal-backdrop" style="display:none;">
+        <div class="modal-box"
+            style="max-width:860px; padding:0; display:flex; flex-direction:column; overflow:hidden;">
             <div
                 style="padding:14px 18px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                 <strong style="font-size:15px; color:#0f172a;"><i class="fa-solid fa-print"></i> Cetak Kartu Voucher
@@ -4358,11 +4844,11 @@
   </div>
 
   <!-- MODAL BUAT / LENGKAPI TIKET -->
-  <div id="modal-tiket" class="modal-backdrop" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.6); z-index:9999; align-items:center; justify-content:center; padding:12px;">
-    <div class="card" style="width:100%; max-width:640px; max-height:92vh; overflow-y:auto; margin:0; position:relative;">
-      <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid #e2e8f0; margin-bottom:16px;">
-        <h3 id="modal-tiket-title" style="margin:0; font-size:17px; color:#0f172a;">Buat Tiket Pemasangan Baru</h3>
-        <button type="button" onclick="tutupModalTiket()" style="background:none; border:none; font-size:18px; cursor:pointer; color:#64748b;"><i class="fa-solid fa-xmark"></i></button>
+  <div id="modal-tiket" class="modal-backdrop" style="display:none;">
+    <div class="modal-box" style="max-width:640px;">
+      <div class="modal-header">
+        <h3 id="modal-tiket-title" class="modal-title">Buat Tiket Pemasangan Baru</h3>
+        <button type="button" class="modal-close" onclick="tutupModalTiket()"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
       <form id="formTiketAdmin" onsubmit="simpanFormTiketAdmin(event)">
@@ -5105,10 +5591,8 @@
     }
   </style>
 
-  <div id="modal-kwitansi"
-    style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.72); z-index:9999; align-items:flex-start; justify-content:center; padding:14px; overflow:auto;">
-    <div
-      style="background:#fff; border-radius:12px; width:100%; max-width:760px; padding:18px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.35);">
+  <div id="modal-kwitansi" class="modal-backdrop" style="display:none;">
+    <div class="modal-box" style="max-width:760px;">
       <div class="kwitansi-actions"
         style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
         <strong style="font-size:15px;"><i class="fa-solid fa-receipt"></i> Kwitansi Pembayaran</strong>
@@ -6354,6 +6838,40 @@
   window.listCashflow = window.listCashflow || [];
   window.listPiutang = window.listPiutang || [];
   window.listTemplateBc = window.listTemplateBc || [];
+
+  // ==========================================
+  // TEMA TERANG / GELAP
+  // ==========================================
+  function pwTemaAktif() {
+    try { return localStorage.getItem('pandawa_theme') === 'dark'; } catch (e) { return false; }
+  }
+
+  function pwTerapkanTema(aktif) {
+    try {
+      if (aktif) document.documentElement.setAttribute('data-theme', 'dark');
+      else document.documentElement.removeAttribute('data-theme');
+    } catch (e) {}
+    try {
+      var metaWarna = document.querySelector('meta[name="theme-color"]');
+      if (metaWarna) metaWarna.setAttribute('content', aktif ? '#0b1220' : '#0284c7');
+    } catch (e) {}
+    var label = document.getElementById('label-tema-app');
+    var ikon = document.querySelector('#btn-tema-app i');
+    if (label) label.textContent = aktif ? 'Mode Terang' : 'Mode Gelap';
+    if (ikon) ikon.className = aktif ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+  }
+
+  function toggleTemaAplikasi() {
+    var baru = !pwTemaAktif();
+    try { localStorage.setItem('pandawa_theme', baru ? 'dark' : 'light'); } catch (e) {}
+    pwTerapkanTema(baru);
+  }
+
+  (function () {
+    function initTema() { pwTerapkanTema(pwTemaAktif()); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initTema);
+    else initTema();
+  })();
 
   // ==========================================
   // TOKEN SESI SERVER-SIDE (ANTI PEMALSUAN ROLE)
