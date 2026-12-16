@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261216-043651";
+  var CURRENT_BUILD = "20261216-121002";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-043651">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-043651">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-121002">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-121002">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3573,7 +3573,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-043651" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-121002" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3660,7 +3660,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-043651" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261216-121002" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -4689,21 +4689,27 @@
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <span id="tkt-url-badge" style="font-size:11.5px; font-weight:700; color:#0369a1; background:#e0f2fe; border:1px solid #bae6fd; padding:3px 9px; border-radius:5px; text-transform:uppercase; letter-spacing:0.3px;">
-          <i class="fa-solid fa-globe"></i> Link Formulir Umum (Semua Klien)
+          <i class="fa-solid fa-link"></i> Belum Ada Link Dipilih
         </span>
-        <span id="tkt-url-subinfo" style="font-size:12px; color:#64748b;">Satu link untuk pendaftaran mandiri calon pelanggan baru</span>
+        <span id="tkt-url-subinfo" style="font-size:12px; color:#64748b;">Klik Generate Link untuk membuat link pendaftaran unik bagi calon pelanggan.</span>
       </div>
     </div>
 
     <div class="tkt-toolbar-row" style="display:flex; align-items:stretch; gap:8px; flex-wrap:wrap;">
       <div class="tkt-url-wrap" style="flex:1; min-width:260px; display:flex; align-items:center; background:#ffffff; border:1px solid #cbd5e1; border-radius:7px; padding:0 12px; height:38px; box-sizing:border-box;">
         <i class="fa-solid fa-link" style="color:#64748b; font-size:13px; margin-right:8px; flex-shrink:0;"></i>
-        <input type="text" id="tkt-public-url" readonly placeholder="Klik 'Link Unik' pada tabel atau gunakan link umum..."
+        <input type="text" id="tkt-public-url" readonly placeholder="Klik Generate Link untuk membuat link unik pelanggan..."
           style="border:none; outline:none; background:transparent; width:100%; height:100%; padding:0; margin:0; font-size:12.5px; font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color:#0f172a;">
       </div>
 
       <div class="tkt-toolbar-btns" style="display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;">
-        <button type="button" id="btn-salin-link-tkt" class="btn btn-primary"
+        <button type="button" id="btn-buat-link-tkt" class="btn btn-primary"
+          style="height:38px; padding:0 14px; display:inline-flex; align-items:center; justify-content:center; gap:6px; font-size:13px; font-weight:600; white-space:nowrap; margin:0;"
+          onclick="buatLinkPendaftaranBaru()">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> <span>Generate Link</span>
+        </button>
+
+        <button type="button" id="btn-salin-link-tkt" class="btn btn-outline"
           style="height:38px; padding:0 14px; display:inline-flex; align-items:center; justify-content:center; gap:6px; font-size:13px; font-weight:600; white-space:nowrap; margin:0;"
           onclick="salinLinkAktifTiket()">
           <i class="fa-regular fa-copy"></i> <span>Salin Link</span>
@@ -9407,16 +9413,54 @@
     var badge = document.getElementById('tkt-url-badge');
     var sub = document.getElementById('tkt-url-subinfo');
 
-    if (inpUrl) inpUrl.value = buildUrlFormDaftar('');
+    if (inpUrl) inpUrl.value = '';
     if (badge) {
       badge.style.background = '#e0f2fe';
       badge.style.color = '#0369a1';
       badge.style.borderColor = '#bae6fd';
-      badge.innerHTML = '<i class="fa-solid fa-globe"></i> Link Formulir Umum (Semua Klien)';
+      badge.innerHTML = '<i class="fa-solid fa-link"></i> Belum Ada Link Dipilih';
     }
     if (sub) {
-      sub.textContent = 'Satu link untuk pendaftaran mandiri calon pelanggan baru';
+      sub.textContent = 'Klik Generate Link untuk membuat link pendaftaran unik bagi calon pelanggan.';
     }
+  }
+
+  function buatLinkPendaftaranBaru() {
+    var btn = document.getElementById('btn-buat-link-tkt');
+    var asli = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Membuat...';
+    }
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (btn) { btn.disabled = false; btn.innerHTML = asli; }
+        if (!res || !res.url) return alert('Gagal membuat link pendaftaran.');
+
+        ACTIVE_UNIQUE_TICKET_ID = '';
+        var inpUrl = document.getElementById('tkt-public-url');
+        if (inpUrl) inpUrl.value = res.url;
+
+        var badge = document.getElementById('tkt-url-badge');
+        if (badge) {
+          badge.style.background = '#dcfce7';
+          badge.style.color = '#15803d';
+          badge.style.borderColor = '#bbf7d0';
+          badge.innerHTML = '<i class="fa-solid fa-link"></i> Link Pendaftaran Baru';
+        }
+        var sub = document.getElementById('tkt-url-subinfo');
+        if (sub) sub.textContent = 'Link unik untuk satu calon pelanggan. Setelah form dikirim, link ini menjadi link tiket pelanggan tersebut.';
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(res.url).catch(function () {});
+        }
+      })
+      .withFailureHandler(function (err) {
+        if (btn) { btn.disabled = false; btn.innerHTML = asli; }
+        alert('Gagal membuat link: ' + (err && err.message ? err.message : 'kesalahan server'));
+      })
+      .buatTokenPendaftaran();
   }
 
   function cariKapasitasOdp(odpVal, labelText) {
@@ -9705,6 +9749,25 @@
       var ePassWifi = escHtml(passWifi);
       var idTiketJs = escJsAttr(idTiket);
 
+      // Badge PSB (bila tiket sudah dikonversi) + status layanan PSB terkini.
+      var psbInfo = '';
+      if (status === 'Diproses PSB' && idPsb && idPsb !== '-') {
+        var daftarPsb = Array.isArray(window.listPsb) ? window.listPsb : [];
+        var rowPsb = null;
+        for (var q = 0; q < daftarPsb.length; q++) {
+          if (String(daftarPsb[q][0]).trim() === String(idPsb).trim()) { rowPsb = daftarPsb[q]; break; }
+        }
+        var stPsb = rowPsb ? String(rowPsb[18] || 'Aktif').trim() : '';
+        var styleSt = stPsb === 'Aktif' ? 'background:#dcfce7; color:#15803d'
+          : (stPsb === 'Isolir' ? 'background:#fee2e2; color:#dc2626'
+            : (stPsb === 'Nonaktif' ? 'background:#f1f5f9; color:#475569' : 'display:none;'));
+        psbInfo = '<div style="margin-top:5px;">' +
+          '<button type="button" class="btn btn-sm btn-outline" style="height:auto; padding:3px 8px; font-size:11px;" onclick="bukaPsbDariTiket(\'' + escJsAttr(idPsb) + '\')" title="Buka data PSB pelanggan ini">' +
+          '<i class="fa-solid fa-link"></i> ' + escHtml(idPsb) +
+          (stPsb ? ' <span class="tag" style="' + styleSt + '; font-size:10px;">' + escHtml(stPsb) + '</span>' : '') +
+          '</button></div>';
+      }
+
       var paketDanWifi = '<b>' + ePaket + '</b>';
       if (namaWifi || passWifi) {
         paketDanWifi += '<br><small style="color:#0369a1;"><i class="fa-solid fa-wifi"></i> ' + (eNamaWifi || '-') + ' / ' + (ePassWifi || '-') + '</small>';
@@ -9732,7 +9795,7 @@
         '<td data-label="Alamat"><div class="tkt-cell-val">' + eAlamat + (desa || kec ? '<br><small style="color:#64748b;">' + escHtml([desa, kec].filter(Boolean).join(', ')) + '</small>' : '') + (maps && maps !== '-' ? '<br><small style="color:#0284c7;"><i class="fa-solid fa-location-dot"></i> ' + eMaps + '</small>' : '') + (catatan ? '<br><small style="color:#b45309;">Note: ' + eCatatan + '</small>' : '') + '</div></td>' +
         '<td data-label="Paket & WiFi"><div class="tkt-cell-val">' + paketDanWifi + '</div></td>' +
         '<td data-label="Teknis ODP"><div class="tkt-cell-val">' + teknisInfo + '</div></td>' +
-        '<td data-label="Status"><div class="tkt-cell-val"><span style="display:inline-block; padding:4px 8px; border-radius:6px; font-size:11.5px; font-weight:700; background:' + badgeColor + ';">' + eStatus + '</span></div></td>' +
+        '<td data-label="Status"><div class="tkt-cell-val"><span style="display:inline-block; padding:4px 8px; border-radius:6px; font-size:11.5px; font-weight:700; background:' + badgeColor + ';">' + eStatus + '</span>' + psbInfo + '</div></td>' +
         '<td data-label="Aksi" style="text-align:right; white-space:nowrap;"><div class="tkt-cell-val">' + aksiBtn + '</div></td>' +
       '</tr>';
     });
@@ -9754,12 +9817,114 @@
     }, 2000);
   }
 
+  function bukaPsbDariTiket(idPsb) {
+    var menu = null;
+    var menus = document.getElementsByClassName('menu-item');
+    for (var i = 0; i < menus.length; i++) {
+      if (String(menus[i].getAttribute('onclick') || '').indexOf("pindahHalaman('sec-psb'") !== -1) {
+        menu = menus[i];
+        break;
+      }
+    }
+    if (typeof pindahHalaman === 'function') pindahHalaman('sec-psb', menu);
+    setTimeout(function () {
+      var cari = document.getElementById('psb-search');
+      if (cari) {
+        cari.value = idPsb;
+        if (typeof renderTabelPsb === 'function') renderTabelPsb();
+      }
+    }, 150);
+  }
+
+  // ==========================================
+  // NOTIFIKASI TIKET BARU (POLLING + SUARA)
+  // ==========================================
+  var _notifSejak = '';
+  var _notifSudahDilihat = {};
+
+  function pwBunyiNotifikasi() {
+    try {
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.setValueAtTime(1175, ctx.currentTime + 0.15);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.45);
+      setTimeout(function () { try { ctx.close(); } catch (e) {} }, 800);
+    } catch (e) {}
+  }
+
+  function pwCekNotifTiket() {
+    if (document.hidden) return;
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (!res || !res.boleh || !Array.isArray(res.items) || !res.items.length) return;
+
+        var baru = res.items.filter(function (r) {
+          return r.id && !_notifSudahDilihat[r.id];
+        });
+        if (!baru.length) return;
+
+        // Pola kirim WAKTU terakhir menjadi acuan periode berikutnya.
+        _notifSejak = res.now || _notifSejak;
+
+        var daftarBaru = [];
+        var daftarPending = [];
+        res.items.forEach(function (r) {
+          if (!_notifSudahDilihat[r.id]) {
+            daftarBaru.push(r);
+            if (r.status === 'Menunggu Review') daftarPending.push(r);
+          }
+          _notifSudahDilihat[r.id] = true;
+        });
+
+        if (!daftarPending.length) return;
+
+        pwBunyiNotifikasi();
+        var nama = daftarPending.slice(0, 3).map(function (r) { return r.nama; }).join(', ');
+        var sisa = daftarPending.length > 3 ? ' (+' + (daftarPending.length - 3) + ' lainnya)' : '';
+        var pesan = 'Pendaftaran baru: ' + nama + sisa;
+        if (typeof window.pwToast === 'function') {
+          window.pwToast(pesan, 'ok');
+        } else {
+          alert(pesan);
+        }
+      })
+      .withFailureHandler(function () {})
+      .getNotifTiketBaru(_notifSejak);
+  }
+
+  (function () {
+    function mulai() {
+      if (window.__pwNotifTiketInit) return;
+      window.__pwNotifTiketInit = true;
+      google.script.run
+        .withSuccessHandler(function (res) {
+          (res && res.items ? res.items : []).forEach(function (r) {
+            if (r && r.id) _notifSudahDilihat[r.id] = true;
+          });
+          _notifSejak = res && res.now ? res.now : '';
+        })
+        .withFailureHandler(function () {})
+        .getNotifTiketBaru('');
+      setInterval(pwCekNotifTiket, 30000);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mulai);
+    else mulai();
+  })();
+
   function salinLinkAktifTiket() {
     var inpUrl = document.getElementById('tkt-public-url');
-    var url = inpUrl && inpUrl.value ? inpUrl.value.trim() : buildUrlFormDaftar('');
-    if (!inpUrl.value) {
-      setTampilanLinkUmum();
-      url = inpUrl.value;
+    var url = inpUrl && inpUrl.value ? inpUrl.value.trim() : '';
+    if (!url) {
+      return alert('Belum ada link. Klik "Generate Link" terlebih dahulu.');
     }
     navigator.clipboard.writeText(url).then(function () {
       beriEfekTombolTersalin();
@@ -10561,10 +10726,11 @@
       var odpRaw = String(r[11] || '-').trim();
       var matchOdp = (fOdp === 'ALL' || odpRaw === fOdp);
       var namaStr = String(r[3] || '').toLowerCase();
+      var idStr = String(r[0] || '').toLowerCase();
       var secretStr = String(r[2] || '').toLowerCase();
       var desaStr = String(r[7] || '').toLowerCase();
       var odpStr = odpRaw.toLowerCase();
-      var matchKey = !key || namaStr.indexOf(key) !== -1 || secretStr.indexOf(key) !== -1 || desaStr.indexOf(key) !== -1 || odpStr.indexOf(key) !== -1;
+      var matchKey = !key || namaStr.indexOf(key) !== -1 || idStr.indexOf(key) !== -1 || secretStr.indexOf(key) !== -1 || desaStr.indexOf(key) !== -1 || odpStr.indexOf(key) !== -1;
       return matchKriteria && matchOdp && matchKey;
     });
 
@@ -11014,6 +11180,27 @@
     renderTabelPelanggan();
   }
 
+  function salinLinkPortalPelanggan(idPlg) {
+    google.script.run
+      .withSuccessHandler(function (res) {
+        var url = res && res.url ? String(res.url) : '';
+        if (!url) return alert('Gagal membuat link portal.');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () {
+            alert('Link portal disalin:\n' + url);
+          }).catch(function () {
+            prompt('Link portal (salin manual):', url);
+          });
+        } else {
+          prompt('Link portal (salin manual):', url);
+        }
+      })
+      .withFailureHandler(function (err) {
+        alert('Gagal membuat link portal: ' + (err && err.message ? err.message : 'kesalahan server'));
+      })
+      .buatLinkPortalPelanggan(idPlg);
+  }
+
   function muatHalamanPelanggan() {
     pastikanOpsiSortirTerbaru();
     isiDropdownOdpPelanggan();
@@ -11287,6 +11474,7 @@
           '<td class="plg-col-actions">' +
             '<div class="plg-action-bar">' +
               '<button type="button" class="btn btn-sm btn-wa" onclick="bukaModalWaPelanggan(\'' + idPlgJs + '\')"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>' +
+              '<button type="button" class="btn btn-sm btn-outline" onclick="salinLinkPortalPelanggan(\'' + idPlgJs + '\')" title="Salin link portal pelanggan"><i class="fa-solid fa-user-lock"></i> Portal</button>' +
               btnMaps +
             '</div>' +
           '</td>' +
