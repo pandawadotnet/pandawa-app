@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261219-223225";
+  var CURRENT_BUILD = "20261220-021937";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-223225">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-223225">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-021937">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-021937">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3937,7 +3937,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-223225" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-021937" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -4024,7 +4024,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-223225" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-021937" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -7078,6 +7078,9 @@
         <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
           <img id="set-peng-logo-preview" alt="Logo" style="display:none; max-height:56px; max-width:180px; object-fit:contain; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:6px;">
           <input type="file" id="set-peng-logo-file" accept="image/png,image/jpeg" onchange="pilihFileLogoPengaturan(this)" style="max-width:260px;">
+          <button type="button" id="btn-hapus-logo" class="btn btn-sm btn-danger" style="display:none;" onclick="hapusLogoPengaturan()">
+            <i class="fa-solid fa-trash"></i> Hapus Logo
+          </button>
         </div>
         <small style="color:#64748b; display:block; margin-top:4px;">PNG/JPG, maksimal 1 MB. Dipakai di kwitansi dan struk.</small>
       </div>
@@ -16667,6 +16670,7 @@
 <script>
   var LOGO_PENGATURAN_BASE64 = "";
   var LOGO_PENGATURAN_MIME = "";
+  var LOGO_PENGATURAN_HAPUS = false;
 
   function muatHalamanPengaturan() {
     google.script.run
@@ -16700,6 +16704,7 @@
     set('set-peng-footer', cfg.footer_kwitansi);
 
     var img = document.getElementById('set-peng-logo-preview');
+    var btnHapus = document.getElementById('btn-hapus-logo');
     if (img) {
       if (cfg.logo_url) {
         img.onerror = function () {
@@ -16719,10 +16724,28 @@
         img.style.display = 'none';
       }
     }
+    if (btnHapus) btnHapus.style.display = (cfg.logo_url ? 'inline-flex' : 'none');
     var fileInput = document.getElementById('set-peng-logo-file');
     if (fileInput) fileInput.value = '';
     LOGO_PENGATURAN_BASE64 = "";
     LOGO_PENGATURAN_MIME = "";
+    LOGO_PENGATURAN_HAPUS = false;
+  }
+
+  // Hapus logo dari pengaturan (tautan Drive lama tidak ikut dihapus).
+  function hapusLogoPengaturan() {
+    if (!confirm('Hapus logo perusahaan dari pengaturan?\n\nFile di Drive tidak dihapus, hanya tautannya yang dilepas.')) return;
+
+    LOGO_PENGATURAN_BASE64 = "";
+    LOGO_PENGATURAN_MIME = "";
+    LOGO_PENGATURAN_HAPUS = true;
+
+    var img = document.getElementById('set-peng-logo-preview');
+    if (img) { img.removeAttribute('src'); img.style.display = 'none'; }
+    var btnHapus = document.getElementById('btn-hapus-logo');
+    if (btnHapus) btnHapus.style.display = 'none';
+    var fileInput = document.getElementById('set-peng-logo-file');
+    if (fileInput) fileInput.value = '';
   }
 
   function pilihFileLogoPengaturan(input) {
@@ -16769,7 +16792,8 @@
       penanda_tangan: val('set-peng-ttd').trim(),
       footer_kwitansi: val('set-peng-footer').trim(),
       logo_base64: LOGO_PENGATURAN_BASE64,
-      logo_mime: LOGO_PENGATURAN_MIME
+      logo_mime: LOGO_PENGATURAN_MIME,
+      logo_hapus: LOGO_PENGATURAN_HAPUS
     };
 
     if (!payload.nama_perusahaan) return alert('Nama perusahaan wajib diisi.');
