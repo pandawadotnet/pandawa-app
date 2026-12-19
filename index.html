@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261219-132017";
+  var CURRENT_BUILD = "20261219-141743";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-132017">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-132017">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-141743">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-141743">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -804,12 +804,18 @@
     color: #7e22ce;
   }
 
-  .action-group,
+  .action-group {
+    display: flex;
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+
+  /* Tombol aksi Billing & PSB boleh turun baris agar tidak terpotong di HP kecil */
   .bill-action-bar,
   .psb-action-bar {
     display: flex;
     gap: 5px;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
   }
 
   /* RESPONSIVE MOBILE (< 768px) */
@@ -874,6 +880,14 @@
       width: 100%;
     }
 
+
+  }
+
+  /* ============================================================ */
+  /* TABEL -> KARTU RESPONSIF (<=1280px)                           */
+  /* Berlaku untuk semua modul agar tabel tidak pernah terpotong.  */
+  /* ============================================================ */
+  @media (max-width: 1280px) {
     table,
     thead,
     tbody,
@@ -966,6 +980,33 @@
       flex: 1;
       padding: 8px 6px;
       font-size: 12px;
+    }
+
+    html[data-theme="dark"] tbody tr {
+      background: var(--pw-surface);
+      border-top-color: var(--pw-border);
+      border-right-color: var(--pw-border);
+      border-bottom-color: var(--pw-border);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    html[data-theme="dark"] tbody td {
+      border-color: var(--pw-border);
+    }
+
+    html[data-theme="dark"] .plg-table tbody tr.plg-item-row,
+    html[data-theme="dark"] .keu-table tbody tr.keu-item-row,
+    html[data-theme="dark"] .keu-table tbody tr.pk-item-row,
+    html[data-theme="dark"] .map-dir-table tbody tr.map-dir-row,
+    html[data-theme="dark"] .bill-table tbody tr.bill-item-row,
+    html[data-theme="dark"] .hs-table tbody tr.hs-item-row,
+    html[data-theme="dark"] .psb-table tbody tr.psb-item-row,
+    html[data-theme="dark"] #sec-ticketing .data-table tbody tr {
+      background: var(--pw-surface) !important;
+      border-top-color: var(--pw-border) !important;
+      border-right-color: var(--pw-border) !important;
+      border-bottom-color: var(--pw-border) !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
     }
   }
 
@@ -1593,17 +1634,6 @@
     white-space: nowrap;
   }
 
-  /* Tabel Keuangan: jaga kolom tetap terbaca, scroll horizontal seperti Billing */
-  @media (min-width: 769px) {
-    .keu-table {
-      min-width: 860px;
-    }
-
-    #panel-keu-piutang .keu-table {
-      min-width: 980px;
-    }
-  }
-
   .keu-tgl-main,
   .keu-table td.keu-col-nom strong {
     white-space: nowrap;
@@ -1648,6 +1678,90 @@
     .keu-filter-grid {
       grid-template-columns: 1fr;
       gap: 10px;
+    }
+
+
+  }
+
+  /* ============================================================ */
+  /* TABEL KEUANGAN: KARTU RESPONSIF (<=1280px)                   */
+  /* Beralih ke kartu sebelum kolom tabel mulai terpotong.         */
+  /* ============================================================ */
+  @media (max-width: 1280px) {
+    #sec-keuangan .keu-table,
+    #sec-keuangan .keu-table thead,
+    #sec-keuangan .keu-table tbody,
+    #sec-keuangan .keu-table th,
+    #sec-keuangan .keu-table td,
+    #sec-keuangan .keu-table tr {
+      display: block;
+      width: 100%;
+    }
+
+    #sec-keuangan .keu-table thead {
+      display: none;
+    }
+
+    #sec-keuangan .keu-table tbody tr {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      padding: 12px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    #sec-keuangan .keu-table tbody tr.keu-item-row,
+    #sec-keuangan .keu-table tbody tr.pk-item-row {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #0284c7;
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    #sec-keuangan .keu-table tbody td {
+      border: none;
+      padding: 4px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      text-align: right;
+      gap: 10px;
+    }
+
+    #sec-keuangan .keu-table tbody td::before {
+      content: attr(data-label);
+      font-weight: 600;
+      color: #64748b;
+      font-size: 12px;
+      text-align: left;
+      flex-shrink: 0;
+    }
+
+    #sec-keuangan .keu-table tbody td:first-child {
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 8px;
+      margin-bottom: 6px;
+      text-align: left;
+      display: block;
+    }
+
+    #sec-keuangan .keu-table tbody td:first-child::before {
+      display: none;
+    }
+
+    #sec-keuangan .keu-table tbody td:last-child {
+      border-top: 1px solid #f1f5f9;
+      padding-top: 10px;
+      margin-top: 6px;
+      display: block;
+    }
+
+    #sec-keuangan .keu-table tbody td:last-child::before {
+      display: none;
     }
 
     /* KARTU CASHFLOW MOBILE */
@@ -1869,6 +1983,19 @@
       flex: 1 1 45%;
       min-height: 36px;
       font-size: 12px;
+    }
+
+    html[data-theme="dark"] #sec-keuangan .keu-table tbody tr.keu-item-row,
+    html[data-theme="dark"] #sec-keuangan .keu-table tbody tr.pk-item-row {
+      background: var(--pw-surface) !important;
+      border-top-color: var(--pw-border) !important;
+      border-right-color: var(--pw-border) !important;
+      border-bottom-color: var(--pw-border) !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    html[data-theme="dark"] #sec-keuangan .keu-table tbody td {
+      border-color: var(--pw-border);
     }
   }
 
@@ -3759,7 +3886,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-132017" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-141743" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3846,7 +3973,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-132017" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-141743" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
