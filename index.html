@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261217-005308";
+  var CURRENT_BUILD = "20261219-102017";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261217-005308">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261217-005308">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-102017">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-102017">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3651,7 +3651,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261217-005308" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-102017" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3738,7 +3738,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261217-005308" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-102017" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -11689,6 +11689,9 @@
   var isolirSyncRunning = false;
   var billingEditUpdatedAt = '';
   var lastBillingFetchTime = 0;
+  // Penanda aksi cepat yang sedang berjalan (anti klik ganda).
+  // Dideklarasikan di awal agar tersedia untuk semua handler.
+  var aksiCepatBerjalan = {};
 
   function getSafeListPsbBilling() {
     if (typeof listPsb !== 'undefined' && Array.isArray(listPsb)) return listPsb;
@@ -12262,7 +12265,9 @@
       .replace(/\{\s*(?:tgl[\s_]*isolir|tanggal[\s_]*isolir)\s*\}/gi, tglAutoIsolir || '-');
   }
 
-  function kirimWaBillingDariBroadcast(jenisAksi, idPsb) {
+  function kirimWaBillingDariBroadcast(jenisAksi, idPsb, btnEl) {
+    if (aksiCepatBerjalan[String(idPsb)]) return;
+
     var allData = getMergedBillingData();
     var r = allData.find(function (x) { return String(x.id_psb) === String(idPsb); });
     if (!r) return;
@@ -12298,6 +12303,27 @@
     }
 
     window.open('https://wa.me/' + waNum + '?text=' + encodeURIComponent(pesanFinal), '_blank');
+
+    // Kunci singkat agar klik beruntun tidak membuka banyak tab WA
+    // (double-click = dua pesan terkirim ke pelanggan).
+    if (btnEl) {
+      if (btnEl.dataset.labelAsli) {
+        // sudah terkunci sebelumnya, abaikan
+      } else {
+        btnEl.dataset.labelAsli = btnEl.innerHTML;
+        btnEl.disabled = true;
+        btnEl.style.opacity = '0.65';
+        btnEl.style.cursor = 'not-allowed';
+        btnEl.innerHTML = '<i class="fa-solid fa-check"></i> Terkirim';
+        setTimeout(function () {
+          btnEl.disabled = false;
+          btnEl.style.opacity = '';
+          btnEl.style.cursor = '';
+          btnEl.innerHTML = btnEl.dataset.labelAsli;
+          delete btnEl.dataset.labelAsli;
+        }, 3000);
+      }
+    }
   }
 
   function getMergedBillingData() {
@@ -12563,19 +12589,19 @@
 
       var btnWaHtml = '';
       if (!isNonaktif && !r.is_gratis && isLunas) {
-        btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'LUNAS\', \'' + idPsbEsc + '\')" class="btn btn-sm btn-wa"><i class="fa-brands fa-whatsapp"></i> Kirim WA</button>';
+        btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'LUNAS\', \'' + idPsbEsc + '\', this)" class="btn btn-sm btn-wa"><i class="fa-brands fa-whatsapp"></i> Kirim WA</button>';
       } else if (!isNonaktif && !r.is_gratis && (isIsolir || r.hari_telat >= 1)) {
-        btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'ISOLIR\', \'' + idPsbEsc + '\')" class="btn btn-sm btn-danger"><i class="fa-brands fa-whatsapp"></i> WA Isolir</button>';
+        btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'ISOLIR\', \'' + idPsbEsc + '\', this)" class="btn btn-sm btn-danger"><i class="fa-brands fa-whatsapp"></i> WA Isolir</button>';
       } else if (!isNonaktif && !r.is_gratis && (r.hari_telat === -1 || r.hari_telat === 0)) {
-        btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'TAGIH\', \'' + idPsbEsc + '\')" class="btn btn-sm btn-map"><i class="fa-brands fa-whatsapp"></i> Tagih WA</button>';
+        btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'TAGIH\', \'' + idPsbEsc + '\', this)" class="btn btn-sm btn-map"><i class="fa-brands fa-whatsapp"></i> Tagih WA</button>';
       }
 
       var btnLunasCepat = (!isNonaktif && !r.is_gratis && !isLunas)
-        ? '<button type="button" onclick="tandaiLunasCepat(\'' + idPsbEsc + '\')" class="btn btn-sm btn-wa" title="Tandai Lunas & Catat ke Keuangan"><i class="fa-solid fa-check"></i> Lunas</button>'
+        ? '<button type="button" onclick="tandaiLunasCepat(\'' + idPsbEsc + '\', this)" class="btn btn-sm btn-wa" title="Tandai Lunas & Catat ke Keuangan"><i class="fa-solid fa-check"></i> Lunas</button>'
         : '';
 
       var btnNonaktif = (!isNonaktif && isIsolir)
-        ? '<button type="button" onclick="nonaktifkanKlienTerisolir(\'' + idPsbEsc + '\')" class="btn btn-sm" style="background:#334155; color:#fff;" title="Putus Langganan & Disable PPPoE MikroTik"><i class="fa-solid fa-user-slash"></i> Nonaktif</button>'
+        ? '<button type="button" onclick="nonaktifkanKlienTerisolir(\'' + idPsbEsc + '\', this)" class="btn btn-sm" style="background:#334155; color:#fff;" title="Putus Langganan & Disable PPPoE MikroTik"><i class="fa-solid fa-user-slash"></i> Nonaktif</button>'
         : '';
 
       var btnKwitansi = (isLunas && !isNonaktif)
@@ -12728,7 +12754,9 @@
       .simpanAtauUpdateBilling(payload);
   }
 
-  function nonaktifkanKlienTerisolir(idPsb) {
+  function nonaktifkanKlienTerisolir(idPsb, btnEl) {
+    if (aksiCepatBerjalan[String(idPsb)]) return;
+
     var allData = getMergedBillingData();
     var r = allData.find(function (x) { return String(x.id_psb) === String(idPsb); });
     if (!r) return;
@@ -12742,23 +12770,90 @@
     );
     if (!konfirmasi) return;
 
+    if (!kunciAksiCepat(idPsb, btnEl)) return;
+
     google.script.run
       .withSuccessHandler(function (res) {
-        terapkanHasilSimpanBilling(res);
         if (res && res.conflict) {
+          bukaKunciAksiCepat(idPsb, btnEl);
+          terapkanHasilSimpanBilling(res);
           alert(res.message);
+          return;
         }
+        terapkanHasilSimpanBilling(res);
       })
       .withFailureHandler(function (err) {
+        bukaKunciAksiCepat(idPsb, btnEl);
         alert('Gagal menonaktifkan pelanggan di server / MikroTik:\n' + err.message);
       })
       .nonaktifkanPelangganDariBilling(r.id_psb, r.updated_at || '');
   }
 
-  function tandaiLunasCepat(idPsb) {
+  // ============================================================
+  // PROTEKSI KLIK GANDA PADA AKSI CEPAT
+  // Menonaktifkan tombol & baris pelanggan selama request berjalan,
+  // sehingga klik berulang tidak memicu request kedua.
+  // ============================================================
+  function kunciAksiCepat(idPsb, tombol) {
+    var kunci = String(idPsb || '');
+    if (aksiCepatBerjalan[kunci]) return false;
+    aksiCepatBerjalan[kunci] = true;
+
+    if (tombol) {
+      tombol.dataset.labelAsli = tombol.innerHTML;
+      tombol.disabled = true;
+      tombol.style.opacity = '0.65';
+      tombol.style.cursor = 'not-allowed';
+      tombol.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Proses...';
+    }
+
+    var row = document.getElementById('row-bill-' + kunci) ||
+      (tombol ? tombol.closest('tr') : null);
+    if (row) {
+      var semua = row.querySelectorAll('button');
+      for (var i = 0; i < semua.length; i++) {
+        if (semua[i] !== tombol) {
+          semua[i].disabled = true;
+          semua[i].style.opacity = '0.5';
+        }
+      }
+    }
+    return true;
+  }
+
+  function bukaKunciAksiCepat(idPsb, tombol) {
+    var kunci = String(idPsb || '');
+    delete aksiCepatBerjalan[kunci];
+
+    if (tombol) {
+      tombol.disabled = false;
+      tombol.style.opacity = '';
+      tombol.style.cursor = '';
+      if (tombol.dataset.labelAsli) tombol.innerHTML = tombol.dataset.labelAsli;
+    }
+
+    var row = tombol ? tombol.closest('tr') : null;
+    if (row) {
+      var semua = row.querySelectorAll('button');
+      for (var i = 0; i < semua.length; i++) {
+        semua[i].disabled = false;
+        semua[i].style.opacity = '';
+      }
+    }
+  }
+
+  function tandaiLunasCepat(idPsb, btnEl) {
+    if (aksiCepatBerjalan[String(idPsb)]) return;
+
     var allData = getMergedBillingData();
     var r = allData.find(function (x) { return String(x.id_psb) === String(idPsb); });
     if (!r) return;
+
+    // Sudah Lunas? Jangan proses lagi (penjaga tambahan sebelum request).
+    if (r.status_bayar === 'Lunas') {
+      alert('Tagihan ' + r.nama + ' sudah berstatus LUNAS.');
+      return;
+    }
 
     var nextAnniv = r.tgl_anniversary;
     var todayIso = getTodayLocalIsoBilling();
@@ -12781,6 +12876,9 @@
       if (!confirm('Tandai tagihan ' + r.nama + ' (Rp ' + r.nominal.toLocaleString('id-ID') + ') menjadi LUNAS, catat ke Keuangan, dan aktifkan layanan?')) return;
     }
 
+    // Kunci tombol & baris sebelum request dikirim
+    if (!kunciAksiCepat(idPsb, btnEl)) return;
+
     var payload = {
       id_psb: r.id_psb,
       tipe_billing: r.tipe_billing,
@@ -12795,12 +12893,16 @@
 
     google.script.run
       .withSuccessHandler(function (res) {
-        terapkanHasilSimpanBilling(res);
         if (res && res.conflict) {
+          bukaKunciAksiCepat(idPsb, btnEl);
+          terapkanHasilSimpanBilling(res);
           alert(res.message);
+          return;
         }
+        terapkanHasilSimpanBilling(res);
       })
       .withFailureHandler(function (err) {
+        bukaKunciAksiCepat(idPsb, btnEl);
         alert('Gagal memproses pelunasan / buka isolir MikroTik:\n' + err.message);
       })
       .simpanAtauUpdateBilling(payload);
@@ -13192,7 +13294,7 @@
       }
 
       var btnLunasHtml = !isLunas
-        ? '<button type="button" onclick="lunasiPiutangCepat(\'' + escJsAttr(r[0]) + '\')" class="btn btn-sm btn-map"><i class="fa-solid fa-check"></i> Lunasi</button>'
+        ? '<button type="button" onclick="lunasiPiutangCepat(\'' + escJsAttr(r[0]) + '\', this)" class="btn btn-sm btn-map"><i class="fa-solid fa-check"></i> Lunasi</button>'
         : '';
       var idPkJs = escJsAttr(r[0]);
 
@@ -13312,10 +13414,28 @@
       })[fn](payload);
   }
 
-  function lunasiPiutangCepat(id) {
+  var piutangProses = {};
+
+  function lunasiPiutangCepat(id, btnEl) {
     var r = listPiutang.find(function (x) { return x[0] === id; });
     if (!r) return;
+
+    if (piutangProses[String(id)]) return;
+    if (Number(r[7]) === 0) {
+      alert('Catatan ' + id + ' sudah LUNAS.');
+      return;
+    }
     if (!confirm('Tandai LUNAS untuk ' + r[2] + ' (Sisa Rp ' + Number(r[7]).toLocaleString('id-ID') + ')?')) return;
+
+    piutangProses[String(id)] = true;
+    var labelAsli = '';
+    if (btnEl) {
+      labelAsli = btnEl.innerHTML;
+      btnEl.disabled = true;
+      btnEl.style.opacity = '0.65';
+      btnEl.style.cursor = 'not-allowed';
+      btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Proses...';
+    }
 
     var payload = {
       id_pk: r[0],
@@ -13331,6 +13451,7 @@
     };
 
     google.script.run.withSuccessHandler(function (res) {
+      delete piutangProses[String(id)];
       if (res && res.conflict) {
         listPiutang = res.list || [];
         updateStatistikKeuangan();
@@ -13341,6 +13462,15 @@
       listPiutang = res || [];
       updateStatistikKeuangan();
       renderTabelPiutang();
+    }).withFailureHandler(function (err) {
+      delete piutangProses[String(id)];
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.style.opacity = '';
+        btnEl.style.cursor = '';
+        btnEl.innerHTML = labelAsli;
+      }
+      alert('Gagal melunasi piutang: ' + err.message);
     }).updateDataPiutang(payload);
   }
 
