@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261220-021937";
+  var CURRENT_BUILD = "20261220-022950";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-021937">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-021937">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-022950">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-022950">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3937,7 +3937,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-021937" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-022950" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -4024,7 +4024,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-021937" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-022950" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -12337,6 +12337,22 @@
       : '';
     var ttdNama = peng.penanda_tangan || kasir;
 
+    // QRIS: hanya ditampilkan bila URL gambar valid (sudah dinormalisasi server).
+    var qrisUrl = String(peng.qris_url || '').trim();
+    var qrisHtml = '';
+    if (/^https:\/\//i.test(qrisUrl)) {
+      qrisHtml =
+        '<div style="margin-top:10px; display:flex; align-items:center; gap:10px;">' +
+          '<img src="' + escUrl(qrisUrl) + '" alt="QRIS" ' +
+            'style="width:78px; height:78px; object-fit:contain; border:1px solid #e2e8f0; border-radius:6px; padding:3px; background:#fff;">' +
+          '<div style="font-size:11px; color:#475569;">' +
+            '<div style="font-weight:700; color:#0f172a; margin-bottom:2px;">Bayar via QRIS</div>' +
+            '<div>Scan QR untuk pembayaran.</div>' +
+            '<div style="color:#64748b;">a.n. ' + escHtml(peng.rekening_nama || namaUsaha) + '</div>' +
+          '</div>' +
+        '</div>';
+    }
+
     area.innerHTML =
       '<div style="font-family:Arial,Helvetica,sans-serif; font-size:12px;">' +
         '<div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #0284c7; padding-bottom:8px; margin-bottom:10px;">' +
@@ -12375,6 +12391,7 @@
         '</table>' +
         '<div style="margin-top:8px;">Metode: <b>' + escHtml(metode) + '</b> &bull; Status: <b style="color:#16a34a;">LUNAS</b></div>' +
         rekeningHtml +
+        qrisHtml +
         '<div style="display:flex; justify-content:space-between; margin-top:26px;">' +
           '<div style="font-size:11px; color:#64748b;">' +
             'Dicetak: ' + escHtml(d.dicetak) +
@@ -12453,6 +12470,10 @@
       add('Transfer ke:', { bold: true, align: 'center' });
       add([peng.rekening_bank, peng.rekening_nomor].filter(Boolean).join(' '), { align: 'center' });
       if (peng.rekening_nama) add('a.n. ' + peng.rekening_nama, { align: 'center' });
+    }
+    // Struk termal 58mm tidak memuat gambar QRIS dari URL; beri petunjuk.
+    if (/^https:\/\//i.test(String(peng.qris_url || '').trim())) {
+      add('Atau scan QRIS di kwitansi digital', { align: 'center' });
     }
     add(peng.footer_kwitansi || 'Terima kasih telah berlangganan.', { align: 'center' });
     add('Simpan kwitansi ini sebagai', { align: 'center' });
@@ -12573,14 +12594,19 @@
   }
 
   function muatHalamanBilling() {
-    pastikanOpsiNonaktifBilling();
-    if (getSafeListTemplateBcBilling().length === 0 && typeof refreshBroadcast === 'function' && !flagLazyLoaded.broadcast) {
-      flagLazyLoaded.broadcast = true;
-      refreshBroadcast();
+pastikanOpsiNonaktifBilling();
+      if (getSafeListTemplateBcBilling().length === 0 && typeof refreshBroadcast === 'function' && !flagLazyLoaded.broadcast) {
+        flagLazyLoaded.broadcast = true;
+        refreshBroadcast();
+      }
+      isiDropdownOdpBilling();
+      renderTabelBilling();
+      // Ambil grace period terbaru dari menu Pengaturan (sekali per halaman).
+      if (!muatAturanBilling.__sudah) {
+        muatAturanBilling.__sudah = true;
+        muatAturanBilling();
+      }
     }
-    isiDropdownOdpBilling();
-    renderTabelBilling();
-  }
 
   function isiDropdownOdpBilling() {
     var sel = document.getElementById('bill-filter-odp');
@@ -12651,6 +12677,26 @@
     if (d > maxDay) d = maxDay;
 
     return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+  }
+
+  // Grace period dari menu Pengaturan. Diisi saat halaman Billing dimuat;
+  // default 1 agar perilaku lama tetap sama bila gagal dimuat.
+  var GRACE_HARI_BILLING = 1;
+
+  function muatAturanBilling() {
+    if (typeof google === 'undefined' || !google.script || !google.script.run) return;
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (res && res.ok) {
+          var g = Number(res.grace_hari) || 1;
+          GRACE_HARI_BILLING = Math.max(1, Math.min(30, g));
+          if (typeof muatHalamanBilling === 'function') {
+            try { muatHalamanBilling(); } catch (e) {}
+          }
+        }
+      })
+      .withFailureHandler(function () {})
+      .getAturanBillingUi();
   }
 
   function hitungHariTelat(tipeBilling, tglFixed, tglAnniv) {
@@ -12889,9 +12935,9 @@
       var finalStatus = isNonaktif ? 'Nonaktif' : (isGratis ? 'Lunas' : savedStatus);
 
       if (!isNonaktif && !isGratis && savedStatus !== 'Lunas') {
-        if (hariTelat > 1 || savedStatus === 'Isolir') {
+        if (hariTelat > GRACE_HARI_BILLING || savedStatus === 'Isolir') {
           finalStatus = 'Isolir';
-          kenaIsolirOtomatis = (hariTelat > 1);
+          kenaIsolirOtomatis = (hariTelat > GRACE_HARI_BILLING);
         }
       }
 
@@ -13098,8 +13144,8 @@
         infoTelat = '<span style="font-size:11px; color:#15803d;">Layanan Aktif</span>';
       } else if (isIsolir) {
         stBadge = '<span class="tag tag-danger">ISOLIR</span>';
-        infoTelat = r.hari_telat > 1
-          ? '<span style="font-size:11px; color:#dc2626; font-weight:600;">Lewat ' + r.hari_telat + ' hari dari tempo</span>'
+        infoTelat = r.hari_telat > GRACE_HARI_BILLING
+          ? '<span style="font-size:11px; color:#dc2626; font-weight:600;">Lewat ' + r.hari_telat + ' hari dari tempo (grace ' + GRACE_HARI_BILLING + ' hari)</span>'
           : '<span style="font-size:11px; color:#dc2626;">Diisolir Manual</span>';
       } else {
         stBadge = '<span class="tag tag-VIP">Belum Bayar</span>';
