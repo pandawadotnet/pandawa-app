@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261219-102017";
+  var CURRENT_BUILD = "20261219-104439";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-102017">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-102017">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-104439">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-104439">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3651,7 +3651,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-102017" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-104439" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3738,7 +3738,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-102017" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-104439" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -7399,6 +7399,88 @@
     return escHtml(s);
   }
 
+  // ============================================================
+  // KOMPRESI GAMBAR DI BROWSER (SEBELUM UPLOAD)
+  // Foto kamera HP 3-8 MB -> base64 membengkak ~1,37x -> upload GAS
+  // lambat / timeout. Fungsi ini mengecilkan foto lewat canvas
+  // (sisi terpanjang maks 1280px, JPEG 0.72) menjadi ~150-300 KB.
+  // ============================================================
+  function pwKompresGambarBase64(file, opts) {
+    var opsi = opts || {};
+    var maksSisi = opsi.maksSisi || 1280;
+    var kualitas = opsi.kualitas || 0.72;
+    var maksInputBytes = opsi.maksInputBytes || (10 * 1024 * 1024);
+
+    return new Promise(function (resolve, reject) {
+      if (!file) { reject(new Error('File kosong.')); return; }
+      if (file.size > maksInputBytes) {
+        reject(new Error('Ukuran foto melebihi 10 MB. Pilih foto yang lebih kecil.'));
+        return;
+      }
+
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error('Gagal membaca file foto.')); };
+      reader.onload = function (ev) {
+        var dataUrlAsli = String(ev.target.result || '');
+        if (!dataUrlAsli) { reject(new Error('File foto tidak dapat dibaca.')); return; }
+
+        var img = new Image();
+        img.onerror = function () {
+          // Format tidak bisa di-decode canvas (mis. HEIC) -> kirim asli
+          // selama masih di bawah batas.
+          if (file.size <= 2 * 1024 * 1024) {
+            resolve({ dataUrl: dataUrlAsli, ukuranKB: Math.round(file.size / 1024), lebar: 0, tinggi: 0, dikompres: false });
+          } else {
+            reject(new Error('Format foto tidak didukung. Gunakan JPG/PNG atau foto ulang dari kamera.'));
+          }
+        };
+        img.onload = function () {
+          try {
+            var w = img.naturalWidth || img.width;
+            var h = img.naturalHeight || img.height;
+            var skala = Math.min(1, maksSisi / Math.max(w, h));
+            var wBaru = Math.max(1, Math.round(w * skala));
+            var hBaru = Math.max(1, Math.round(h * skala));
+
+            var canvas = document.createElement('canvas');
+            canvas.width = wBaru;
+            canvas.height = hBaru;
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, wBaru, hBaru);
+            ctx.drawImage(img, 0, 0, wBaru, hBaru);
+
+            var hasil = canvas.toDataURL('image/jpeg', kualitas);
+            if (!hasil || hasil.indexOf('data:image/jpeg') !== 0) {
+              resolve({ dataUrl: dataUrlAsli, ukuranKB: Math.round(file.size / 1024), lebar: w, tinggi: h, dikompres: false });
+              return;
+            }
+            resolve({
+              dataUrl: hasil,
+              ukuranKB: Math.round((hasil.length * 3) / 4 / 1024),
+              lebar: wBaru,
+              tinggi: hBaru,
+              dikompres: true
+            });
+          } catch (e) {
+            resolve({ dataUrl: dataUrlAsli, ukuranKB: Math.round(file.size / 1024), lebar: 0, tinggi: 0, dikompres: false });
+          }
+        };
+        img.src = dataUrlAsli;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // Normalisasi URL Drive menjadi bentuk yang bisa dipakai <img src>.
+  function pwUrlGambarDrive(url) {
+    var u = String(url || '').trim();
+    if (!u || u === '-') return '';
+    var m = u.match(/\/d\/([a-zA-Z0-9_-]+)/) || u.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    if (m) return 'https://lh3.googleusercontent.com/d/' + m[1];
+    return u;
+  }
+
   function formatRupiah(angka) {
     var num = Number(angka) || 0;
     return 'Rp ' + num.toLocaleString('id-ID');
@@ -10317,6 +10399,10 @@
   var isCoordEditablePsb = false;
   var psbEditFp = '';
   var _pengaturanPsbDimuat = false;
+  // Foto rumah yang sudah dikompres (data URL siap kirim). Kosong = tidak diubah.
+  var psbFotoBase64 = '';
+  var psbFotoUkuranKB = 0;
+  var psbFotoDikompres = false;
 
   function setValPsbSafe(id, val) {
     var el = document.getElementById(id);
@@ -10324,6 +10410,66 @@
       el.value = (val !== undefined && val !== null) ? val : '';
     }
     return el;
+  }
+
+  // ============================================================
+  // FOTO RUMAH PELANGGAN (KOMPRESI + PREVIEW)
+  // ============================================================
+  function resetFotoPsb() {
+    psbFotoBase64 = '';
+    psbFotoUkuranKB = 0;
+    psbFotoDikompres = false;
+
+    var fileInput = document.getElementById('psb-foto-file');
+    if (fileInput) fileInput.value = '';
+
+    var boxPreview = document.getElementById('box-preview-foto');
+    if (boxPreview) boxPreview.style.display = 'none';
+    var imgPrev = document.getElementById('img-preview-foto');
+    if (imgPrev) imgPrev.src = '';
+    var txtPrev = document.getElementById('txt-preview-foto');
+    if (txtPrev) txtPrev.textContent = 'Foto siap diunggah';
+  }
+
+  // Dipanggil dari onchange input file (View_PSB.html).
+  function prosesPreviewFoto(input) {
+    var file = input && input.files && input.files[0];
+    if (!file) {
+      resetFotoPsb();
+      return;
+    }
+
+    var boxPreview = document.getElementById('box-preview-foto');
+    var imgPrev = document.getElementById('img-preview-foto');
+    var txtPrev = document.getElementById('txt-preview-foto');
+
+    if (boxPreview) boxPreview.style.display = 'flex';
+    if (txtPrev) txtPrev.textContent = 'Memproses & mengompres foto...';
+    if (imgPrev) imgPrev.removeAttribute('src');
+
+    var kompres = (typeof pwKompresGambarBase64 === 'function')
+      ? pwKompresGambarBase64(file)
+      : Promise.reject(new Error('Fungsi kompresi gambar tidak tersedia.'));
+
+    kompres.then(function (hasil) {
+      psbFotoBase64 = hasil.dataUrl || '';
+      psbFotoUkuranKB = hasil.ukuranKB || 0;
+      psbFotoDikompres = Boolean(hasil.dikompres);
+
+      if (imgPrev) imgPrev.src = psbFotoBase64;
+      if (txtPrev) {
+        txtPrev.textContent = psbFotoDikompres
+          ? 'Siap diunggah (' + psbFotoUkuranKB + ' KB, terkompres ' + hasil.lebar + 'x' + hasil.tinggi + ' px)'
+          : 'Siap diunggah (' + psbFotoUkuranKB + ' KB)';
+      }
+    }).catch(function (err) {
+      psbFotoBase64 = '';
+      psbFotoUkuranKB = 0;
+      psbFotoDikompres = false;
+      if (input) input.value = '';
+      if (boxPreview) boxPreview.style.display = 'none';
+      alert('Gagal memproses foto: ' + (err && err.message ? err.message : 'kesalahan tidak diketahui'));
+    });
   }
 
   // ==========================================
@@ -10720,6 +10866,7 @@
     if (form) form.reset();
     setValPsbSafe('edit-id-psb', '');
     resetDropdownStatusPsb('Aktif');
+    resetFotoPsb();
 
     var boxPreview = document.getElementById('box-preview-foto');
     if (boxPreview) boxPreview.style.display = 'none';
@@ -10779,8 +10926,7 @@
     setValPsbSafe('edit-id-psb', '');
     setValPsbSafe('psb-password', '');
     resetDropdownStatusPsb('Aktif');
-    var boxPreview = document.getElementById('box-preview-foto');
-    if (boxPreview) boxPreview.style.display = 'none';
+    resetFotoPsb();
     if (isCoordEditablePsb) toggleEditKoordinatPsb();
   }
 
@@ -10991,14 +11137,21 @@
 
       setValPsbSafe('psb-tgl', String(r[13] || '').split('T')[0]);
 
+      // Reset foto terlebih dahulu (form edit tidak membawa file lama).
+      resetFotoPsb();
+
       var fotoUrl = String(r[14] || '');
       var boxPreview = document.getElementById('box-preview-foto');
       if (boxPreview) {
         if (fotoUrl && fotoUrl !== '-') {
           var imgPrev = document.getElementById('img-preview-foto');
           var txtPrev = document.getElementById('txt-preview-foto');
-          if (imgPrev) imgPrev.src = '';
-          if (txtPrev) txtPrev.innerHTML = 'Foto lama tersimpan (<a href="' + escUrl(fotoUrl) + '" target="_blank">Lihat Foto</a>).';
+          if (imgPrev) {
+            imgPrev.src = (typeof pwUrlGambarDrive === 'function') ? pwUrlGambarDrive(fotoUrl) : fotoUrl;
+          }
+          if (txtPrev) {
+            txtPrev.innerHTML = 'Foto lama tersimpan (<a href="' + escUrl(fotoUrl) + '" target="_blank">Lihat Foto</a>). Pilih file baru untuk mengganti.';
+          }
           boxPreview.style.display = 'flex';
         } else {
           boxPreview.style.display = 'none';
@@ -11067,7 +11220,7 @@
       odp: (document.getElementById('psb-odp') || {}).value || '',
       port_odp: (document.getElementById('psb-port') || {}).value || '',
       tgl_pasang: (document.getElementById('psb-tgl') || {}).value || '',
-      foto_base64: '',
+      foto_base64: psbFotoBase64 || '',
       opm: (document.getElementById('psb-opm') || {}).value || '',
       sn_ont: (document.getElementById('psb-sn') || {}).value || '',
       biaya_psb: (document.getElementById('psb-biaya') || {}).value || '',
