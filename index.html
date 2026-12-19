@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261220-025851";
+  var CURRENT_BUILD = "20261220-033832";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-025851">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-025851">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-033832">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-033832">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3570,6 +3570,148 @@
     }
   }
   /* ============================================================
+     AKSI TABEL KOMPAK (DESKTOP = IKON SAJA, MOBILE = BERLABEL)
+     Desktop : tombol kecil seragam 32x32 berisi ikon, tidak turun baris.
+     Mobile  : kembali berlabel penuh agar mudah disentuh.
+     Label teks disembunyikan lewat font-size:0; ikon memakai ukuran sendiri.
+     Tooltip memakai atribut title pada tiap tombol.
+     ============================================================ */
+  :root {
+    --pw-aksi-ukuran: 32px;
+    --pw-aksi-gap: 4px;
+  }
+
+  .action-group,
+  .bill-action-bar,
+  .psb-action-bar,
+  .plg-action-bar,
+  .keu-action-bar,
+  .pk-action-bar,
+  .aksi-seragam {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--pw-aksi-gap);
+    width: auto;
+    justify-content: flex-end;
+  }
+
+  .action-group > .btn,
+  .bill-action-bar > .btn,
+  .psb-action-bar > .btn,
+  .plg-action-bar > .btn,
+  .keu-action-bar > .btn,
+  .pk-action-bar > .btn,
+  .aksi-seragam > .btn {
+    width: var(--pw-aksi-ukuran);
+    height: var(--pw-aksi-ukuran);
+    min-width: var(--pw-aksi-ukuran);
+    min-height: var(--pw-aksi-ukuran);
+    padding: 0;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    /* Sembunyikan teks label, ikon tetap tampil */
+    font-size: 0;
+    line-height: 0;
+    gap: 0;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+
+  .action-group > .btn > i,
+  .bill-action-bar > .btn > i,
+  .psb-action-bar > .btn > i,
+  .plg-action-bar > .btn > i,
+  .keu-action-bar > .btn > i,
+  .pk-action-bar > .btn > i,
+  .aksi-seragam > .btn > i {
+    font-size: 13px;
+    line-height: 1;
+    margin: 0;
+  }
+
+  /* Badge teks (mis. ID PSB pada tiket) tetap terbaca */
+  .aksi-seragam > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--pw-aksi-ukuran);
+    font-size: 11px;
+    line-height: 1;
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+
+  /* Kolom aksi desktop: cukup lebar untuk deretan ikon, tidak melar */
+  .bill-col-actions,
+  .psb-col-actions,
+  .plg-col-actions,
+  .keu-col-actions,
+  .pk-col-actions,
+  .hs-col-actions,
+  .map-dir-col-nav {
+    width: 1%;
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  /* MOBILE: kembali ke tombol berlabel, membagi rata lebar */
+  @media (max-width: 768px) {
+    .action-group,
+    .bill-action-bar,
+    .psb-action-bar,
+    .plg-action-bar,
+    .keu-action-bar,
+    .pk-action-bar,
+    .aksi-seragam {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
+    .action-group > .btn,
+    .bill-action-bar > .btn,
+    .psb-action-bar > .btn,
+    .plg-action-bar > .btn,
+    .keu-action-bar > .btn,
+    .pk-action-bar > .btn,
+    .aksi-seragam > .btn {
+      width: 100%;
+      min-width: 0;
+      height: auto;
+      min-height: 38px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      line-height: 1.2;
+      gap: 5px;
+    }
+
+    .action-group > .btn > i,
+    .bill-action-bar > .btn > i,
+    .psb-action-bar > .btn > i,
+    .plg-action-bar > .btn > i,
+    .keu-action-bar > .btn > i,
+    .pk-action-bar > .btn > i,
+    .aksi-seragam > .btn > i {
+      font-size: 12px;
+    }
+
+    .bill-col-actions,
+    .psb-col-actions,
+    .plg-col-actions,
+    .keu-col-actions,
+    .pk-col-actions,
+    .hs-col-actions,
+    .map-dir-col-nav {
+      width: auto;
+      text-align: left;
+    }
+  }
+
+  /* ============================================================
      THEME LAYER: TOKEN WARNA, SURFACE & DARK MODE
      Lapisan ini sengaja ditaruh paling akhir agar menimpa warna
      dasar tanpa mengubah tata letak. Hanya warna/surface.
@@ -4117,7 +4259,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-025851" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-033832" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -4203,7 +4345,7 @@
   <!-- SIDEBAR KIRI -->
   <div class="sidebar" id="sidebar">
     <div class="brand brand-logo-wrap">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-025851" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-033832" crossorigin="anonymous"
         alt="Logo Pandawa">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
         style="position:absolute; right:12px; top:12px;"><i class="fa-solid fa-xmark"></i></button>
@@ -8928,9 +9070,9 @@
         '<td data-label="Distribusi & Port"><span style="font-size:12px;">' + escHtml(r[5]) + ' (<strong>' + escHtml(r[6]) + ' Port</strong>)</span></td>' +
         '<td data-label="Status & Catatan"><span style="font-size:12px;"><strong>' + escHtml(r[8]) + '</strong> • ' + escHtml(r[9] || '-') + '</span></td>' +
         '<td data-label="Aksi"><div class="action-group">' +
-        '<a href="' + escUrl(map) + '" target="_blank" rel="noopener" class="btn btn-sm btn-map"><i class="fa-solid fa-location-dot"></i> Maps</a>' +
-        '<button type="button" onclick="mulaiEditInfra(\'' + idInfraJs + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
-        '<button type="button" onclick="hapusInfra(\'' + idInfraJs + '\')" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Hapus</button>' +
+        '<a href="' + escUrl(map) + '" target="_blank" rel="noopener" title="Maps" class="btn btn-sm btn-map"><i class="fa-solid fa-location-dot"></i> Maps</a>' +
+        '<button type="button" onclick="mulaiEditInfra(\'' + idInfraJs + '\')" title="Edit" class="btn btn-sm btn-edit"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
+        '<button type="button" onclick="hapusInfra(\'' + idInfraJs + '\')" title="Hapus" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Hapus</button>' +
         '</div></td>' +
         '</tr>';
     }
@@ -9111,7 +9253,7 @@
       var idPaketJs = escJsAttr(p[0]);
       var btnHapusHtml = isIsolir
         ? '<button type="button" class="btn btn-sm btn-outline" disabled title="Profile Isolir sistem tidak dapat dihapus" style="opacity:0.5; cursor:not-allowed;"><i class="fa-solid fa-lock"></i> Sistem</button>'
-        : '<button type="button" onclick="hapusPaket(\'' + idPaketJs + '\')" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Hapus</button>';
+        : '<button type="button" onclick="hapusPaket(\'' + idPaketJs + '\')" title="Hapus" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Hapus</button>';
 
       tb.innerHTML +=
         '<tr' + rowStyle + '>' +
@@ -9121,7 +9263,7 @@
           '<td data-label="Tipe Layanan">' + tipeHtml + '</td>' +
           '<td data-label="Keterangan"><span style="color:#64748b; font-size:12px;">' + escHtml(p[6] || '-') + '</span></td>' +
           '<td data-label="Aksi"><div class="action-group">' +
-            '<button type="button" onclick="mulaiEditPaket(\'' + idPaketJs + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
+            '<button type="button" onclick="mulaiEditPaket(\'' + idPaketJs + '\')" title="Edit" class="btn btn-sm btn-edit"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
             btnHapusHtml +
           '</div></td>' +
         '</tr>';
@@ -9593,7 +9735,7 @@
                 '<td class="hs-col-limit" data-label="Limit">Waktu: <strong>' + escHtml(v[4]) + '</strong><br>Kuota: <strong>' + escHtml(v[5]) + '</strong></td>' +
                 '<td class="hs-col-harga" data-label="Harga & Status"><strong>' + formatRupiah(v[6]) + '</strong><div class="hs-desktop-st" style="margin-top:3px;">' + stBadge + '</div><div style="font-size:11px; color:#64748b; margin-top:2px;">' + escHtml(v[8]) + '</div></td>' +
                 '<td class="hs-col-actions" data-label="Aksi"><div class="action-group">' +
-                '<button type="button" class="btn btn-sm btn-danger" onclick="hapusSatuVoucher(\'' + escJsAttr(v[1]) + '\')"><i class="fa-solid fa-trash"></i> Hapus</button>' +
+                '<button type="button" title="Hapus" class="btn btn-sm btn-danger" onclick="hapusSatuVoucher(\'' + escJsAttr(v[1]) + '\')"><i class="fa-solid fa-trash"></i> Hapus</button>' +
                 '</div></td>' +
                 '</tr>';
         }
@@ -9650,7 +9792,9 @@
                 '<td data-label="MAC Address"><code>' + escHtml(a['mac-address'] || '-') + '</code></td>' +
                 '<td data-label="Uptime">Up: <strong>' + escHtml(a.uptime || '-') + '</strong><br><span style="font-size:11px; color:#0284c7;">Sisa: ' + escHtml(a['session-time-left'] || 'Unlimited') + '</span></td>' +
                 '<td data-label="Traffic"><span style="font-size:12px;">' + traffic + '</span></td>' +
-                '<td data-label="Aksi"><button type="button" class="btn btn-sm btn-danger" onclick="kickSesiHotspot(\'' + escJsAttr(a['.id']) + '\', \'' + escJsAttr(a.user) + '\')"><i class="fa-solid fa-plug-circle-xmark"></i> Kick</button></td>' +
+                '<td data-label="Aksi"><div class="aksi-seragam">' +
+                '<button type="button" title="Kick" class="btn btn-sm btn-danger" onclick="kickSesiHotspot(\'' + escJsAttr(a['.id']) + '\', \'' + escJsAttr(a.user) + '\')"><i class="fa-solid fa-plug-circle-xmark"></i> Kick</button>' +
+                '</div></td>' +
                 '</tr>';
         }
         tb.innerHTML = html;
@@ -9689,8 +9833,8 @@
                 '<td data-label="Status">' + statusBadge + '</td>' +
                 '<td data-label="Komentar"><span style="font-size:12px; color:#64748b;">' + escHtml(h.comment || '-') + '</span></td>' +
                 '<td data-label="Aksi"><div class="action-group">' +
-                '<button type="button" class="btn btn-sm btn-warning" onclick="jadikanBypassHost(\'' + escJsAttr(h['mac-address']) + '\', \'' + escJsAttr(h.address) + '\', \'' + escJsAttr(h.server || 'all') + '\')"><i class="fa-solid fa-shield-halved"></i> Bypass</button>' +
-                '<button type="button" class="btn btn-sm btn-danger" onclick="hapusHostItem(\'' + escJsAttr(h['.id']) + '\')"><i class="fa-solid fa-trash"></i></button>' +
+                '<button type="button" title="Bypass" class="btn btn-sm btn-warning" onclick="jadikanBypassHost(\'' + escJsAttr(h['mac-address']) + '\', \'' + escJsAttr(h.address) + '\', \'' + escJsAttr(h.server || 'all') + '\')"><i class="fa-solid fa-shield-halved"></i> Bypass</button>' +
+                '<button type="button" title="Hapus" class="btn btn-sm btn-danger" onclick="hapusHostItem(\'' + escJsAttr(h['.id']) + '\')"><i class="fa-solid fa-trash"></i> Hapus</button>' +
                 '</div></td>' +
                 '</tr>';
         }
@@ -9860,7 +10004,7 @@
             var isDefaultProf = String(p.name || '').toLowerCase() === 'default';
             var btnDeleteHtml = isDefaultProf
                 ? ''
-                : ' <button type="button" class="btn btn-sm btn-danger" onclick="hapusProfileHotspotUi(\'' + escJsAttr(p['.id']) + '\', \'' + escJsAttr(p.name) + '\')"><i class="fa-solid fa-trash"></i></button>';
+                : ' <button type="button" class="btn btn-sm btn-danger" title="Hapus profile" onclick="hapusProfileHotspotUi(\'' + escJsAttr(p['.id']) + '\', \'' + escJsAttr(p.name) + '\')"><i class="fa-solid fa-trash"></i></button>';
 
             html +=
                 '<tr>' +
@@ -9870,7 +10014,7 @@
                 '<td data-label="Masa Aktif">' + valBadge + '</td>' +
                 '<td data-label="Lock & Session">' + lockBadge + (p['session-timeout'] && p['session-timeout'] !== 'none' ? '<br><span style="font-size:11px; color:#64748b;">Session: ' + escHtml(p['session-timeout']) + '</span>' : '') + '</td>' +
                 '<td data-label="Aksi"><div class="action-group">' +
-                '<button type="button" class="btn btn-sm btn-edit" onclick="editProfileHotspot(\'' + escJsAttr(p['.id']) + '\')"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
+                '<button type="button" title="Edit" class="btn btn-sm btn-edit" onclick="editProfileHotspot(\'' + escJsAttr(p['.id']) + '\')"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
                 btnDeleteHtml +
                 '</div></td>' +
                 '</tr>';
@@ -10512,15 +10656,15 @@
       var teknisInfo = odp ? ('<b>' + eOdp + '</b><br><span style="font-size:12px; color:#0f766e; font-weight:600;">' + labelPort + '</span>') : '<span style="color:#94a3b8;">Belum diisi</span>';
       if (secret) teknisInfo += '<br><small style="color:#0284c7;">User: ' + eSecret + '</small>';
 
-      var aksiBtn = '<div style="display:inline-flex; align-items:center; justify-content:flex-end; gap:5px; flex-wrap:wrap;">';
+      var aksiBtn = '<div class="aksi-seragam">';
       if (status !== 'Diproses PSB') {
-        aksiBtn += '<button type="button" class="btn btn-outline btn-sm" style="height:30px; padding:0 9px; display:inline-flex; align-items:center; gap:4px;" title="Tampilkan & Salin Link Unik Klien Ini" onclick="salinLinkUnikTiket(\'' + idTiketJs + '\')"><i class="fa-solid fa-link"></i> Link</button>';
-        aksiBtn += '<button type="button" class="btn btn-outline btn-sm" style="height:30px; padding:0 9px; display:inline-flex; align-items:center;" title="Lengkapi / Edit Data" onclick="bukaModalEditTiket(\'' + idTiketJs + '\')"><i class="fa-solid fa-pen-to-square"></i></button>';
-        aksiBtn += '<button type="button" class="btn btn-primary btn-sm" style="height:30px; padding:0 10px; display:inline-flex; align-items:center; gap:4px;" title="Proses ke PSB & MikroTik" onclick="konfirmasiProsesKePsb(\'' + idTiketJs + '\')"><i class="fa-solid fa-arrow-right-to-bracket"></i> PSB</button>';
-        aksiBtn += '<button type="button" class="btn btn-danger btn-sm" style="height:30px; padding:0 9px; display:inline-flex; align-items:center;" title="Hapus Tiket" onclick="hapusTiketKonfirmasi(\'' + idTiketJs + '\')"><i class="fa-solid fa-trash"></i></button>';
+        aksiBtn += '<button type="button" class="btn btn-outline btn-sm" title="Tampilkan & Salin Link Unik Klien Ini" onclick="salinLinkUnikTiket(\'' + idTiketJs + '\')"><i class="fa-solid fa-link"></i> Link</button>';
+        aksiBtn += '<button type="button" class="btn btn-outline btn-sm" title="Lengkapi / Edit Data" onclick="bukaModalEditTiket(\'' + idTiketJs + '\')"><i class="fa-solid fa-pen-to-square"></i> Edit</button>';
+        aksiBtn += '<button type="button" class="btn btn-primary btn-sm" title="Proses ke PSB & MikroTik" onclick="konfirmasiProsesKePsb(\'' + idTiketJs + '\')"><i class="fa-solid fa-arrow-right-to-bracket"></i> PSB</button>';
+        aksiBtn += '<button type="button" class="btn btn-danger btn-sm" title="Hapus Tiket" onclick="hapusTiketKonfirmasi(\'' + idTiketJs + '\')"><i class="fa-solid fa-trash"></i> Hapus</button>';
       } else {
-        aksiBtn += '<span style="font-size:12px; font-weight:700; color:#16a34a; margin-right:6px;"><i class="fa-solid fa-check-double"></i> ' + eIdPsb + '</span>';
-        aksiBtn += '<button type="button" class="btn btn-danger btn-sm" style="height:30px; padding:0 9px; display:inline-flex; align-items:center;" title="Hapus Riwayat Tiket" onclick="hapusTiketKonfirmasi(\'' + idTiketJs + '\')"><i class="fa-solid fa-trash"></i></button>';
+        aksiBtn += '<span style="font-size:12px; font-weight:700; color:#16a34a;"><i class="fa-solid fa-check-double"></i> ' + eIdPsb + '</span>';
+        aksiBtn += '<button type="button" class="btn btn-danger btn-sm" title="Hapus Riwayat Tiket" onclick="hapusTiketKonfirmasi(\'' + idTiketJs + '\')"><i class="fa-solid fa-trash"></i> Hapus</button>';
       }
       aksiBtn += '</div>';
 
@@ -10531,7 +10675,7 @@
         '<td data-label="Paket & WiFi"><div class="tkt-cell-val">' + paketDanWifi + '</div></td>' +
         '<td data-label="Teknis ODP"><div class="tkt-cell-val">' + teknisInfo + '</div></td>' +
         '<td data-label="Status"><div class="tkt-cell-val"><span style="display:inline-block; padding:4px 8px; border-radius:6px; font-size:11.5px; font-weight:700; background:' + badgeColor + ';">' + eStatus + '</span>' + psbInfo + '</div></td>' +
-        '<td data-label="Aksi" style="text-align:right; white-space:nowrap;"><div class="tkt-cell-val">' + aksiBtn + '</div></td>' +
+        '<td data-label="Aksi" style="text-align:right;"><div class="tkt-cell-val">' + aksiBtn + '</div></td>' +
       '</tr>';
     });
 
@@ -11558,7 +11702,7 @@
 
       var fotoUrl = String(r[14] || '');
       var btnFoto = (fotoUrl && fotoUrl !== '-' && fotoUrl.indexOf('http') === 0)
-        ? '<a href="' + escUrl(fotoUrl) + '" target="_blank" rel="noopener" class="btn btn-sm btn-foto"><i class="fa-regular fa-image"></i> Foto</a>'
+        ? '<a href="' + escUrl(fotoUrl) + '" target="_blank" rel="noopener" title="Foto" class="btn btn-sm btn-foto"><i class="fa-regular fa-image"></i> Foto</a>'
         : '';
 
       htmlRows +=
@@ -11599,10 +11743,10 @@
         '</div>' +
         '</td>' +
         '<td class="psb-col-actions" data-label="Aksi"><div class="action-group psb-action-bar">' +
-        '<a href="' + escUrl(mapUrl) + '" target="_blank" rel="noopener" class="btn btn-sm btn-map"><i class="fa-solid fa-location-dot"></i> Maps</a>' +
+        '<a href="' + escUrl(mapUrl) + '" target="_blank" rel="noopener" title="Maps" class="btn btn-sm btn-map"><i class="fa-solid fa-location-dot"></i> Maps</a>' +
         btnFoto +
-        '<button type="button" onclick="mulaiEditPsb(\'' + idPsbEsc + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
-        '<button type="button" onclick="hapusPsb(\'' + idPsbEsc + '\')" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Hapus</button>' +
+        '<button type="button" onclick="mulaiEditPsb(\'' + idPsbEsc + '\')" title="Edit" class="btn btn-sm btn-edit"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
+        '<button type="button" onclick="hapusPsb(\'' + idPsbEsc + '\')" title="Hapus" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Hapus</button>' +
         '</div></td>' +
         '</tr>';
     }
@@ -12196,7 +12340,7 @@
         ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(koordinat)
         : '';
       var btnMaps = mapUrl
-        ? '<a href="' + mapUrl + '" target="_blank" class="btn btn-sm btn-map"><i class="fa-solid fa-location-dot"></i> Maps</a>'
+        ? '<a href="' + mapUrl + '" target="_blank" title="Maps" class="btn btn-sm btn-map"><i class="fa-solid fa-location-dot"></i> Maps</a>'
         : '';
 
       var alamatLengkap = desa && desa !== '-' ? alamat + ' (Desa ' + desa + ')' : alamat;
@@ -12258,7 +12402,7 @@
           '</td>' +
           '<td class="plg-col-actions">' +
             '<div class="plg-action-bar">' +
-              '<button type="button" class="btn btn-sm btn-wa" onclick="bukaModalWaPelanggan(\'' + idPlgJs + '\')"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>' +
+              '<button type="button" title="WhatsApp" class="btn btn-sm btn-wa" onclick="bukaModalWaPelanggan(\'' + idPlgJs + '\')"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>' +
               btnMaps +
             '</div>' +
           '</td>' +
@@ -13363,11 +13507,11 @@ pastikanOpsiNonaktifBilling();
 
       var btnWaHtml = '';
       if (!isNonaktif && !r.is_gratis && isLunas) {
-        btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'LUNAS\', \'' + idPsbEsc + '\', this)" class="btn btn-sm btn-wa"><i class="fa-brands fa-whatsapp"></i> Kirim WA</button>';
+        btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'LUNAS\', \'' + idPsbEsc + '\', this)" title="Kirim WA" class="btn btn-sm btn-wa"><i class="fa-brands fa-whatsapp"></i> Kirim WA</button>';
       } else if (!isNonaktif && !r.is_gratis && (isIsolir || r.hari_telat >= 1)) {
-        btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'ISOLIR\', \'' + idPsbEsc + '\', this)" class="btn btn-sm btn-danger"><i class="fa-brands fa-whatsapp"></i> WA Isolir</button>';
+        btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'ISOLIR\', \'' + idPsbEsc + '\', this)" title="WA Isolir" class="btn btn-sm btn-danger"><i class="fa-brands fa-whatsapp"></i> WA Isolir</button>';
       } else if (!isNonaktif && !r.is_gratis && (r.hari_telat === -1 || r.hari_telat === 0)) {
-        btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'TAGIH\', \'' + idPsbEsc + '\', this)" class="btn btn-sm btn-map"><i class="fa-brands fa-whatsapp"></i> Tagih WA</button>';
+        btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'TAGIH\', \'' + idPsbEsc + '\', this)" title="Tagih WA" class="btn btn-sm btn-map"><i class="fa-brands fa-whatsapp"></i> Tagih WA</button>';
       }
 
       var btnLunasCepat = (!isNonaktif && !r.is_gratis && !isLunas)
@@ -13423,7 +13567,7 @@ pastikanOpsiNonaktifBilling();
               btnWaHtml +
               btnNonaktif +
               btnKwitansi +
-              '<button type="button" onclick="bukaEditBilling(\'' + idPsbEsc + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-sliders"></i> Atur</button>' +
+              '<button type="button" onclick="bukaEditBilling(\'' + idPsbEsc + '\')" title="Atur" class="btn btn-sm btn-edit"><i class="fa-solid fa-sliders"></i> Atur</button>' +
             '</div>' +
           '</td>' +
         '</tr>';
@@ -13894,7 +14038,7 @@ pastikanOpsiNonaktifBilling();
             ? '<span class="tag tag-aktif">Aktif (tgl 1, 03:00)</span>'
             : '<span class="tag tag-danger">Belum terpasang</span>');
         if (!terpasang) {
-          html += '<button type="button" class="btn btn-sm btn-outline" onclick="pasangTriggerArsipKeuanganUi()">' +
+          html += '<button type="button" class="btn btn-sm btn-outline" title="Pasang trigger arsip bulanan" onclick="pasangTriggerArsipKeuanganUi()">' +
             '<i class="fa-solid fa-calendar-check"></i> Pasang</button>';
         }
         html += '</div>';
@@ -14075,8 +14219,8 @@ pastikanOpsiNonaktifBilling();
           '</td>' +
           '<td class="keu-col-actions">' +
             '<div class="keu-action-bar">' +
-              '<button type="button" onclick="mulaiEditCf(\'' + idTrxJs + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
-              '<button type="button" onclick="hapusCf(\'' + idTrxJs + '\')" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Hapus</button>' +
+              '<button type="button" onclick="mulaiEditCf(\'' + idTrxJs + '\')" title="Edit" class="btn btn-sm btn-edit"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
+              '<button type="button" onclick="hapusCf(\'' + idTrxJs + '\')" title="Hapus" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Hapus</button>' +
             '</div>' +
           '</td>' +
         '</tr>';
@@ -14241,11 +14385,11 @@ pastikanOpsiNonaktifBilling();
           '• Jatuh Tempo: ' + (r[9] !== '-' ? formatTanggalIndo(r[9]) : '-') + '\n\n' +
           'Terima kasih atas kerja samanya.'
         );
-        btnWaHtml = '<a href="https://wa.me/' + waNum + '?text=' + waMsg + '" target="_blank" class="btn btn-sm btn-wa"><i class="fa-brands fa-whatsapp"></i> WA</a>';
+        btnWaHtml = '<a href="https://wa.me/' + waNum + '?text=' + waMsg + '" target="_blank" title="WA" class="btn btn-sm btn-wa"><i class="fa-brands fa-whatsapp"></i> WA</a>';
       }
 
       var btnLunasHtml = !isLunas
-        ? '<button type="button" onclick="lunasiPiutangCepat(\'' + escJsAttr(r[0]) + '\', this)" class="btn btn-sm btn-map"><i class="fa-solid fa-check"></i> Lunasi</button>'
+        ? '<button type="button" onclick="lunasiPiutangCepat(\'' + escJsAttr(r[0]) + '\', this)" title="Lunasi" class="btn btn-sm btn-map"><i class="fa-solid fa-check"></i> Lunasi</button>'
         : '';
       var idPkJs = escJsAttr(r[0]);
 
@@ -14291,8 +14435,8 @@ pastikanOpsiNonaktifBilling();
             '<div class="pk-action-bar">' +
               btnLunasHtml +
               btnWaHtml +
-              '<button type="button" onclick="mulaiEditPk(\'' + idPkJs + '\')" class="btn btn-sm btn-edit"><i class="fa-solid fa-pen-to-square"></i> Edit / Cicil</button>' +
-              '<button type="button" onclick="hapusPk(\'' + idPkJs + '\')" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Hapus</button>' +
+              '<button type="button" onclick="mulaiEditPk(\'' + idPkJs + '\')" title="Edit / Cicil" class="btn btn-sm btn-edit"><i class="fa-solid fa-pen-to-square"></i> Edit / Cicil</button>' +
+              '<button type="button" onclick="hapusPk(\'' + idPkJs + '\')" title="Hapus" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Hapus</button>' +
             '</div>' +
           '</td>' +
         '</tr>';
@@ -15221,7 +15365,7 @@ pastikanOpsiNonaktifBilling();
           : (isGreenStatus ? 'map-dir-green' : 'map-dir-gray'));
 
       var btnFokus = item.hasCoord
-        ? '<button type="button" class="btn btn-sm btn-map" onclick="terbangKeTitikMap(\'' + escJsAttr(item.id) + '\')"><i class="fa-solid fa-location-crosshairs"></i> Fokus Peta</button>'
+        ? '<button type="button" title="Fokus Peta" class="btn btn-sm btn-map" onclick="terbangKeTitikMap(\'' + escJsAttr(item.id) + '\')"><i class="fa-solid fa-location-crosshairs"></i> Fokus Peta</button>'
         : '<span class="map-no-gps-pill"><i class="fa-solid fa-location-dot" style="opacity:0.5;"></i> Belum ada GPS</span>';
 
       rowsHtml +=
@@ -15239,7 +15383,7 @@ pastikanOpsiNonaktifBilling();
           '</td>' +
           '<td data-label="Detail" class="map-dir-col-detail"><span class="map-dir-detail-text">' + escHtml(item.detail) + '</span></td>' +
           '<td data-label="Status" class="map-dir-col-status"><span class="tag ' + stTag + '">' + escHtml(item.status) + '</span></td>' +
-          '<td data-label="Navigasi" class="map-dir-col-nav">' + btnFokus + '</td>' +
+          '<td data-label="Navigasi" class="map-dir-col-nav"><div class="aksi-seragam">' + btnFokus + '</div></td>' +
         '</tr>';
     }
     tb.innerHTML = rowsHtml;
@@ -15642,12 +15786,12 @@ pastikanOpsiNonaktifBilling();
         '<strong style="display:block; font-size:15px; color:#0f172a; margin-bottom:10px;">' + escapeHtmlBc(t[2]) + '</strong>' +
         '<div class="bc-msg-preview">' + escapeHtmlBc(t[3]).replace(/\n/g, '<br>') + '</div>' +
         '</div>' +
-        '<div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; padding-top:10px; border-top:1px solid #f1f5f9; gap:6px; flex-wrap:wrap;">' +
-        '<button type="button" class="btn btn-sm btn-primary" onclick="gunakanUntukBlastByIndex(' + i + ')"><i class="fa-solid fa-bullhorn"></i> Gunakan Broadcast</button>' +
-        '<div style="display:flex; gap:6px;">' +
-        '<button type="button" class="btn btn-sm btn-outline" onclick="salinTemplateByIndex(' + i + ')"><i class="fa-regular fa-copy"></i> Salin</button>' +
-        '<button type="button" class="btn btn-sm btn-edit" onclick="editTemplateByIndex(' + i + ')"><i class="fa-solid fa-pen-to-square"></i> Edit Pesan</button>' +
-        '<button type="button" class="btn btn-sm btn-danger" onclick="hapusTemplateByIndex(' + i + ')"><i class="fa-solid fa-trash"></i> Hapus</button>' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; padding-top:10px; border-top:1px solid #f1f5f9; gap:10px; flex-wrap:wrap;">' +
+        '<button type="button" title="Gunakan Broadcast" class="btn btn-sm btn-primary" onclick="gunakanUntukBlastByIndex(' + i + ')"><i class="fa-solid fa-bullhorn"></i> Gunakan Broadcast</button>' +
+        '<div class="aksi-seragam" style="flex:1 1 300px; min-width:220px;">' +
+        '<button type="button" title="Salin" class="btn btn-sm btn-outline" onclick="salinTemplateByIndex(' + i + ')"><i class="fa-regular fa-copy"></i> Salin</button>' +
+        '<button type="button" title="Edit" class="btn btn-sm btn-edit" onclick="editTemplateByIndex(' + i + ')"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
+        '<button type="button" title="Hapus" class="btn btn-sm btn-danger" onclick="hapusTemplateByIndex(' + i + ')"><i class="fa-solid fa-trash"></i> Hapus</button>' +
         '</div>' +
         '</div>' +
         '</div>';
@@ -15898,7 +16042,7 @@ pastikanOpsiNonaktifBilling();
         : '';
 
       var aksiBtn = kInfo.hpWa
-        ? '<a href="' + waLink + '" target="_blank" class="btn btn-sm btn-wa" style="text-decoration:none;"><i class="fa-brands fa-whatsapp"></i> Kirim WA</a>'
+        ? '<a href="' + waLink + '" target="_blank" title="Kirim WA" class="btn btn-sm btn-wa" style="text-decoration:none;"><i class="fa-brands fa-whatsapp"></i> Kirim WA</a>'
         : '<span style="font-size:11px; color:#dc2626;">No. HP Kosong</span>';
 
       tb.innerHTML +=
@@ -16889,7 +17033,7 @@ pastikanOpsiNonaktifBilling();
       var namaUserJs = escJsAttr(u[2]);
       var btnHapus = isSuper
         ? ''
-        : '<button type="button" class="btn btn-sm btn-danger" onclick="hapusUser(\'' + idUserJs + '\', \'' + namaUserJs + '\')"><i class="fa-solid fa-trash"></i> Hapus</button>';
+        : '<button type="button" title="Hapus" class="btn btn-sm btn-danger" onclick="hapusUser(\'' + idUserJs + '\', \'' + namaUserJs + '\')"><i class="fa-solid fa-trash"></i> Hapus</button>';
 
       html +=
         '<tr>' +
@@ -16898,7 +17042,7 @@ pastikanOpsiNonaktifBilling();
         '<td data-label="Permissions"><div style="max-width:340px;">' + (permBadges || '<span style="color:#94a3b8; font-size:12px;">Tidak ada akses menu</span>') + '</div></td>' +
         '<td data-label="Status">' + statusBadge + '</td>' +
         '<td data-label="Aksi"><div class="action-group">' +
-        '<button type="button" class="btn btn-sm btn-edit" onclick="editDataUser(\'' + idUserJs + '\')"><i class="fa-solid fa-pen-to-square"></i> Edit & Atur Akses</button>' +
+        '<button type="button" title="Edit & Atur Akses" class="btn btn-sm btn-edit" onclick="editDataUser(\'' + idUserJs + '\')"><i class="fa-solid fa-pen-to-square"></i> Edit & Atur Akses</button>' +
         btnHapus +
         '</div></td>' +
         '</tr>';
