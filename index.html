@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261219-211119";
+  var CURRENT_BUILD = "20261219-223225";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-211119">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-211119">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-223225">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-223225">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -552,6 +552,57 @@
 
   .req {
     color: #dc2626;
+  }
+
+  /* FORM: teks bantuan kecil di bawah input */
+  .form-hint {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+    margin-top: 5px;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: #64748b;
+  }
+
+  .form-hint i {
+    color: #0284c7;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .form-hint.warn {
+    color: #b45309;
+  }
+
+  .form-hint.warn i {
+    color: #f59e0b;
+  }
+
+  /* FORM: panel peringatan (Time Limit + Validity aktif bersamaan) */
+  .hs-alert-warn {
+    display: none;
+    align-items: flex-start;
+    gap: 9px;
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-left: 4px solid #f59e0b;
+    color: #92400e;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    margin-top: 14px;
+  }
+
+  .hs-alert-warn.show {
+    display: flex;
+  }
+
+  .hs-alert-warn > i {
+    color: #f59e0b;
+    margin-top: 2px;
+    flex-shrink: 0;
   }
 
   /* FORM: satu dasar untuk input, select, textarea */
@@ -3886,7 +3937,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-211119" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-223225" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3973,7 +4024,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-211119" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-223225" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -4548,7 +4599,7 @@
 
                 <div class="form-group">
                     <label>User Profile (Paket Bandwidth & Masa Aktif)</label>
-                    <select id="hs-gen-profile" required>
+                    <select id="hs-gen-profile" required onchange="updatePeringatanLimitHotspot()">
                         <option value="">-- Memuat Profile MikroTik --</option>
                     </select>
                 </div>
@@ -4580,7 +4631,14 @@
 
                 <div class="form-group">
                     <label>Batas Durasi Online (Time Limit - Opsional)</label>
-                    <input type="text" id="hs-gen-timelimit" placeholder="Contoh: 3h, 6h, 1d (Kosong = Ikut Validity)">
+                    <input type="text" id="hs-gen-timelimit" placeholder="Contoh: 3h, 6h, 1d (Kosong = Ikut Validity)"
+                        oninput="updatePeringatanLimitHotspot()">
+                    <div class="form-hint">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>Kosongkan untuk hitung mundur sejak login pertama (mengikuti Masa Aktif profile).
+                            Isi hanya untuk membatasi total waktu online &mdash; hitungan berhenti saat user
+                            logout.</span>
+                    </div>
                 </div>
 
                 <div class="form-group">
@@ -4598,6 +4656,14 @@
                     <label>Keterangan / Nama Agen / Blok</label>
                     <input type="text" id="hs-gen-komentar" placeholder="Contoh: Warung Mang Udin / Pos Ronda">
                 </div>
+            </div>
+
+            <div id="hs-warning-limit" class="hs-alert-warn">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <div><strong>Time Limit dan Masa Aktif aktif bersamaan.</strong> Voucher ini akan punya dua batas:
+                    hitungan waktu online (<span id="hs-warn-tl">-</span>) dan hitungan sejak login pertama (<span
+                        id="hs-warn-val">-</span>). Masa Aktif biasanya habis lebih dulu, sehingga Time Limit menjadi
+                    mubazir.</div>
             </div>
 
             <div class="form-actions" style="margin-top:16px; display:flex; gap:10px;">
@@ -4647,6 +4713,11 @@
                     <label>Masa Aktif / Validity (Sejak Login Pertama)</label>
                     <input type="text" id="hs-prof-validity"
                         placeholder="Contoh: 3h, 6h, 1d, 7d, 30d">
+                    <div class="form-hint">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>Dihitung sejak login pertama dan terus berjalan walau user offline. Contoh voucher
+                            4 jam: isi <strong>4h</strong> di sini, lalu kosongkan Time Limit saat generate.</span>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label>Lock User (Kunci MAC Address Pertama)</label>
@@ -9067,6 +9138,32 @@
         return ekstrakInfoProfileMikhmon(profileObj).validity;
     }
 
+    // Ambil validity dari profile yang sedang dipilih di form generate
+    function getValidityProfileTerpilih() {
+        var sel = document.getElementById('hs-gen-profile');
+        if (!sel || !sel.value) return '';
+        var prof = stateHotspot.profiles.find(function (p) { return p.name === sel.value; });
+        return prof ? ekstrakValidityProfile(prof) : '';
+    }
+
+    // Tampilkan peringatan jika Time Limit dan Masa Aktif profile aktif bersamaan
+    function updatePeringatanLimitHotspot() {
+        var box = document.getElementById('hs-warning-limit');
+        var tlEl = document.getElementById('hs-gen-timelimit');
+        if (!box || !tlEl) return;
+
+        var tl = String(tlEl.value || '').trim();
+        var val = getValidityProfileTerpilih();
+
+        if (tl && val) {
+            document.getElementById('hs-warn-tl').innerText = tl;
+            document.getElementById('hs-warn-val').innerText = val;
+            box.classList.add('show');
+        } else {
+            box.classList.remove('show');
+        }
+    }
+
     function renderSemuaDataHotspot() {
         updateStatistikHotspot();
         isiDropdownFormHotspot();
@@ -9134,6 +9231,8 @@
         });
         if (selBatch) selBatch.innerHTML = optBatch;
         if (selCetak) selCetak.innerHTML = optCetak || '<option value="">Belum ada voucher</option>';
+
+        updatePeringatanLimitHotspot();
     }
 
     function gantiTabHotspot(tabName) {
@@ -9161,6 +9260,7 @@
     function bukaFormGenerateHotspot() {
         document.getElementById('box-form-profile-hs').style.display = 'none';
         document.getElementById('box-form-generate-hs').style.display = 'block';
+        updatePeringatanLimitHotspot();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -9170,6 +9270,19 @@
 
     function prosesGenerateVoucher(e) {
         e.preventDefault();
+
+        // Peringatan: Time Limit dan Masa Aktif profile aktif bersamaan
+        var tlCek = String(document.getElementById('hs-gen-timelimit').value || '').trim();
+        var valCek = getValidityProfileTerpilih();
+        if (tlCek && valCek) {
+            var lanjut = confirm(
+                'Time Limit (' + tlCek + ') dan Masa Aktif profile (' + valCek + ') akan aktif bersamaan.\n\n' +
+                'Voucher akan punya dua batas sekaligus. Masa Aktif biasanya habis lebih dulu, sehingga Time Limit menjadi mubazir.\n\n' +
+                'Lanjut generate?'
+            );
+            if (!lanjut) return;
+        }
+
         var btn = document.getElementById('btn-submit-gen-hs');
         var asli = btn.innerHTML;
         btn.disabled = true;
