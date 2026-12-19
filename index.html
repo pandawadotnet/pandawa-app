@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261220-022950";
+  var CURRENT_BUILD = "20261220-024014";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-022950">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-022950">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-024014">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-024014">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -671,6 +671,139 @@
     height: 52px;
     object-fit: cover;
     border-radius: 6px;
+  }
+
+  /* ============================================================
+     UPLOADER LOGO PERUSAHAAN (MENU PENGATURAN)
+     Kotak pratinjau + tombol pilih file kustom (input asli disembunyikan).
+     ============================================================ */
+  .logo-uploader {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 14px;
+    border: 1px dashed var(--pw-border, #cbd5e1);
+    border-radius: 12px;
+    background: var(--pw-surface-2, #f8fafc);
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .logo-uploader.is-dragover {
+    border-color: var(--pw-accent, #0284c7);
+    background: var(--pw-accent-soft, #eff6ff);
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+  }
+
+  .logo-uploader-tile {
+    position: relative;
+    width: 88px;
+    height: 88px;
+    flex: 0 0 88px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    border: 1px solid var(--pw-border, #e2e8f0);
+    background: var(--pw-surface, #ffffff);
+    overflow: hidden;
+  }
+
+  .logo-uploader-tile img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    padding: 6px;
+    box-sizing: border-box;
+    display: none;
+  }
+
+  .logo-uploader-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: var(--pw-muted, #94a3b8);
+    font-size: 11px;
+    text-align: center;
+    padding: 4px;
+  }
+
+  .logo-uploader-empty i {
+    font-size: 22px;
+    opacity: 0.6;
+  }
+
+  .logo-uploader-info {
+    flex: 1 1 220px;
+    min-width: 0;
+  }
+
+  .logo-uploader-title {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--pw-heading, #0f172a);
+    margin-bottom: 2px;
+  }
+
+  .logo-uploader-meta {
+    font-size: 12px;
+    color: var(--pw-muted, #64748b);
+    margin-bottom: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .logo-uploader-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Input file asli disembunyikan; tombol label yang membukanya. */
+  input.logo-file-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .logo-uploader-btn {
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .logo-uploader-btn:focus-within {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+  }
+
+  @media (max-width: 480px) {
+    .logo-uploader {
+      flex-direction: column;
+      align-items: stretch;
+      text-align: center;
+    }
+
+    .logo-uploader-tile {
+      margin: 0 auto;
+    }
+
+    .logo-uploader-actions {
+      justify-content: center;
+    }
+
+    .logo-uploader-meta {
+      white-space: normal;
+    }
   }
 
   /* BUTTONS & FONT AWESOME SPACING */
@@ -3833,6 +3966,21 @@
     border-color: var(--pw-border) !important;
   }
 
+  html[data-theme="dark"] .logo-uploader {
+    background: var(--pw-surface-2) !important;
+    border-color: var(--pw-border) !important;
+  }
+
+  html[data-theme="dark"] .logo-uploader.is-dragover {
+    background: var(--pw-accent-soft) !important;
+    border-color: var(--pw-accent) !important;
+  }
+
+  html[data-theme="dark"] .logo-uploader-tile {
+    background: var(--pw-surface) !important;
+    border-color: var(--pw-border) !important;
+  }
+
   html[data-theme="dark"] .plg-row-selected,
   html[data-theme="dark"] .plg-table tbody tr.plg-item-row.plg-row-selected {
     background: var(--pw-accent-soft) !important;
@@ -3937,7 +4085,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-022950" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-024014" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -4024,7 +4172,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-022950" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-024014" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -7075,14 +7223,37 @@
       </div>
       <div class="form-group" style="grid-column:1/-1; margin:0;">
         <label style="font-weight:600; font-size:13px;">Logo Perusahaan</label>
-        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-          <img id="set-peng-logo-preview" alt="Logo" style="display:none; max-height:56px; max-width:180px; object-fit:contain; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:6px;">
-          <input type="file" id="set-peng-logo-file" accept="image/png,image/jpeg" onchange="pilihFileLogoPengaturan(this)" style="max-width:260px;">
-          <button type="button" id="btn-hapus-logo" class="btn btn-sm btn-danger" style="display:none;" onclick="hapusLogoPengaturan()">
-            <i class="fa-solid fa-trash"></i> Hapus Logo
-          </button>
+
+        <div class="logo-uploader" id="logo-uploader" data-no-capitalize>
+          <div class="logo-uploader-tile">
+            <img id="set-peng-logo-preview" alt="Logo perusahaan">
+            <div class="logo-uploader-empty" id="logo-uploader-empty">
+              <i class="fa-regular fa-image"></i>
+              <span>Belum ada logo</span>
+            </div>
+          </div>
+
+          <div class="logo-uploader-info">
+            <div class="logo-uploader-title">Logo tampil di kwitansi &amp; struk</div>
+            <div class="logo-uploader-meta" id="logo-uploader-meta">PNG / JPG, maksimal 1 MB</div>
+
+            <div class="logo-uploader-actions">
+              <label class="btn btn-outline btn-sm logo-uploader-btn" for="set-peng-logo-file">
+                <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                <span id="logo-uploader-btn-text">Pilih File Logo</span>
+                <input type="file" id="set-peng-logo-file" class="logo-file-hidden"
+                  accept="image/png,image/jpeg" onchange="pilihFileLogoPengaturan(this)">
+              </label>
+              <button type="button" id="btn-hapus-logo" class="btn btn-sm btn-danger" style="display:none;" onclick="hapusLogoPengaturan()">
+                <i class="fa-solid fa-trash"></i> Hapus Logo
+              </button>
+            </div>
+          </div>
         </div>
-        <small style="color:#64748b; display:block; margin-top:4px;">PNG/JPG, maksimal 1 MB. Dipakai di kwitansi dan struk.</small>
+
+        <small style="color:#64748b; display:block; margin-top:6px;">
+          Seret file ke kotak ini atau klik <b>Pilih File Logo</b>. Disarankan gambar berlatar transparan (PNG) agar tampil rapi.
+        </small>
       </div>
     </div>
   </div>
@@ -16718,6 +16889,51 @@ pastikanOpsiNonaktifBilling();
   var LOGO_PENGATURAN_MIME = "";
   var LOGO_PENGATURAN_HAPUS = false;
 
+  // ============================================================
+  // TAMPILAN UPLOADER LOGO (tile pratinjau, label tombol, meta)
+  // ============================================================
+  function setLogoPreview(src) {
+    var img = document.getElementById('set-peng-logo-preview');
+    var kosong = document.getElementById('logo-uploader-empty');
+    var btnHapus = document.getElementById('btn-hapus-logo');
+    var btnTeks = document.getElementById('logo-uploader-btn-text');
+
+    if (src) {
+      if (img) {
+        img.onerror = function () {
+          var m = String(this.src || '').match(/\/d\/([a-zA-Z0-9_-]+)/);
+          if (m && this.dataset.fallback !== '1') {
+            this.dataset.fallback = '1';
+            this.src = 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=512';
+          } else {
+            this.style.display = 'none';
+            if (kosong) kosong.style.display = 'flex';
+          }
+        };
+        img.dataset.fallback = '';
+        img.src = src;
+        img.style.display = 'block';
+      }
+      if (kosong) kosong.style.display = 'none';
+      if (btnHapus) btnHapus.style.display = 'inline-flex';
+      if (btnTeks) btnTeks.textContent = 'Ganti Logo';
+    } else {
+      if (img) {
+        img.onerror = null;
+        img.removeAttribute('src');
+        img.style.display = 'none';
+      }
+      if (kosong) kosong.style.display = 'flex';
+      if (btnHapus) btnHapus.style.display = 'none';
+      if (btnTeks) btnTeks.textContent = 'Pilih File Logo';
+    }
+  }
+
+  function setLogoMeta(teks) {
+    var el = document.getElementById('logo-uploader-meta');
+    if (el) el.textContent = teks;
+  }
+
   function muatHalamanPengaturan() {
     google.script.run
       .withSuccessHandler(function (cfg) {
@@ -16749,30 +16965,12 @@ pastikanOpsiNonaktifBilling();
     set('set-peng-ttd', cfg.penanda_tangan);
     set('set-peng-footer', cfg.footer_kwitansi);
 
-    var img = document.getElementById('set-peng-logo-preview');
-    var btnHapus = document.getElementById('btn-hapus-logo');
-    if (img) {
-      if (cfg.logo_url) {
-        img.onerror = function () {
-          var m = String(this.src || '').match(/\/d\/([a-zA-Z0-9_-]+)/);
-          if (m && this.dataset.fallback !== '1') {
-            this.dataset.fallback = '1';
-            this.src = 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w512';
-          } else {
-            this.style.display = 'none';
-          }
-        };
-        img.dataset.fallback = '';
-        img.src = cfg.logo_url;
-        img.style.display = 'block';
-      } else {
-        img.removeAttribute('src');
-        img.style.display = 'none';
-      }
-    }
-    if (btnHapus) btnHapus.style.display = (cfg.logo_url ? 'inline-flex' : 'none');
+    setLogoPreview(cfg.logo_url || '');
     var fileInput = document.getElementById('set-peng-logo-file');
     if (fileInput) fileInput.value = '';
+    setLogoMeta(cfg.logo_url
+      ? 'Logo tersimpan. Pilih file baru untuk mengganti.'
+      : 'PNG / JPG, maksimal 1 MB');
     LOGO_PENGATURAN_BASE64 = "";
     LOGO_PENGATURAN_MIME = "";
     LOGO_PENGATURAN_HAPUS = false;
@@ -16786,10 +16984,8 @@ pastikanOpsiNonaktifBilling();
     LOGO_PENGATURAN_MIME = "";
     LOGO_PENGATURAN_HAPUS = true;
 
-    var img = document.getElementById('set-peng-logo-preview');
-    if (img) { img.removeAttribute('src'); img.style.display = 'none'; }
-    var btnHapus = document.getElementById('btn-hapus-logo');
-    if (btnHapus) btnHapus.style.display = 'none';
+    setLogoPreview('');
+    setLogoMeta('Logo akan dihapus saat Anda klik Simpan.');
     var fileInput = document.getElementById('set-peng-logo-file');
     if (fileInput) fileInput.value = '';
   }
@@ -16807,14 +17003,58 @@ pastikanOpsiNonaktifBilling();
       var koma = hasil.indexOf(',');
       LOGO_PENGATURAN_MIME = hasil.substring(5, koma).split(';')[0] || file.type || 'image/png';
       LOGO_PENGATURAN_BASE64 = koma !== -1 ? hasil.substring(koma + 1) : hasil;
-      var img = document.getElementById('set-peng-logo-preview');
-      if (img) {
-        img.src = hasil;
-        img.style.display = 'block';
-      }
+      LOGO_PENGATURAN_HAPUS = false;
+      setLogoPreview(hasil);
+      var ukuran = (file.size >= 1024 * 1024)
+        ? (file.size / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB'
+        : Math.max(1, Math.round(file.size / 1024)) + ' KB';
+      setLogoMeta((file.name || 'logo') + ' • ' + ukuran + ' • belum disimpan');
     };
     reader.readAsDataURL(file);
   }
+
+  // ============================================================
+  // DRAG & DROP LOGO
+  // ============================================================
+  (function () {
+    function pasangDropLogo() {
+      var box = document.getElementById('logo-uploader');
+      if (!box || box.dataset.dropBound === '1') return;
+      box.dataset.dropBound = '1';
+
+      ['dragenter', 'dragover'].forEach(function (ev) {
+        box.addEventListener(ev, function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          box.classList.add('is-dragover');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(function (ev) {
+        box.addEventListener(ev, function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          box.classList.remove('is-dragover');
+        });
+      });
+
+      box.addEventListener('drop', function (e) {
+        var dt = e.dataTransfer;
+        var file = dt && dt.files && dt.files[0];
+        if (!file) return;
+        if (!/^image\/(png|jpeg)$/i.test(file.type || '')) {
+          return alert('Hanya file PNG atau JPG yang dapat dijadikan logo.');
+        }
+        pilihFileLogoPengaturan({ files: [file], value: '' });
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', pasangDropLogo);
+    } else {
+      pasangDropLogo();
+    }
+  })();
 
   function simpanPengaturanPerusahaan() {
     function val(id) {
