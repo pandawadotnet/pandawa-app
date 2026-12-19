@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261219-105747";
+  var CURRENT_BUILD = "20261219-112652";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-105747">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-105747">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-112652">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-112652">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3712,7 +3712,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-105747" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-112652" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -3799,7 +3799,7 @@
   <div class="sidebar" id="sidebar">
     <div class="brand"
       style="position:relative; display:flex; align-items:center; justify-content:center; padding:18px 14px; min-height:76px;">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-105747" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261219-112652" crossorigin="anonymous"
         alt="Logo Pandawa"
         style="height:54px; max-width:210px; width:auto; object-fit:contain; display:block; margin:0 auto;">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
@@ -5698,6 +5698,26 @@
       <span style="color:#64748b; font-size:13px;">Pencatatan Cashflow & Buku Piutang (Debitur & Kreditur)</span>
     </div>
     <div class="header-actions">
+      <div class="excel-dropdown">
+        <button type="button" id="btn-export-keuangan" class="btn btn-excel"
+          onclick="toggleExcelMenu('menu-export-keuangan', event)">
+          <i class="fa-solid fa-file-csv"></i> Export <i class="fa-solid fa-caret-down"></i>
+        </button>
+        <div class="excel-dropdown-menu" id="menu-export-keuangan">
+          <button type="button" class="excel-menu-item" onclick="exportCsvKeuangan('BULAN_INI')">
+            <i class="fa-regular fa-calendar"></i> CSV Bulan Ini
+            <small>Sesuai filter bulan yang aktif</small>
+          </button>
+          <button type="button" class="excel-menu-item" onclick="exportCsvKeuangan('PILIH_BULAN')">
+            <i class="fa-solid fa-calendar-days"></i> CSV Pilih Bulan...
+            <small>Unduh data bulan tertentu</small>
+          </button>
+          <button type="button" class="excel-menu-item" onclick="buatArsipKeuanganUi()">
+            <i class="fa-solid fa-box-archive"></i> Buat Arsip Bulan Ini
+            <small>Simpan salinan beku ke Drive</small>
+          </button>
+        </div>
+      </div>
       <button type="button" class="btn btn-primary" onclick="cetakLaporanKeuangan()">
         <i class="fa-solid fa-print"></i> Print / PDF
       </button>
@@ -5855,6 +5875,8 @@
           </tbody>
         </table>
       </div>
+
+      <div id="keu-status-arsip" class="card" style="margin-top:16px; padding:12px 14px; background:#f8fafc;"></div>
     </div>
   </div>
 
@@ -13193,6 +13215,183 @@
     updateStatistikKeuangan();
     renderTabelCashflow();
     renderTabelPiutang();
+    muatStatusArsipKeuangan();
+  }
+
+  // ============================================================
+  // EXPORT CSV & ARSIP KEUANGAN
+  // ============================================================
+  var arsipKeuanganRunning = false;
+
+  function setTombolExportKeuangan(sibuk, teks) {
+    var btn = document.getElementById('btn-export-keuangan');
+    if (!btn) return;
+    if (sibuk) {
+      if (!btn.dataset.labelAsli) btn.dataset.labelAsli = btn.innerHTML;
+      btn.disabled = true;
+      btn.style.opacity = '0.7';
+      btn.style.cursor = 'not-allowed';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ' + (teks || 'Memproses...');
+    } else {
+      btn.disabled = false;
+      btn.style.opacity = '';
+      btn.style.cursor = '';
+      if (btn.dataset.labelAsli) {
+        btn.innerHTML = btn.dataset.labelAsli;
+        delete btn.dataset.labelAsli;
+      }
+    }
+  }
+
+  function periodeFilterAktif() {
+    var el = document.getElementById('cf-filter-bulan');
+    var val = el ? String(el.value || '').trim() : '';
+    if (/^\d{4}-(0[1-9]|1[0-2])$/.test(val)) return val;
+    return new Date().toISOString().slice(0, 7);
+  }
+
+  function jenisFilterAktif() {
+    var el = document.getElementById('cf-filter-jenis');
+    return el ? String(el.value || 'ALL') : 'ALL';
+  }
+
+  function exportCsvKeuangan(mode) {
+    if (arsipKeuanganRunning) return;
+
+    var periode;
+    if (mode === 'PILIH_BULAN') {
+      var dipilih = prompt('Masukkan periode (format YYYY-MM), contoh: 2026-11', periodeFilterAktif());
+      if (dipilih === null) return;
+      periode = String(dipilih).trim();
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(periode)) {
+        alert('Format periode tidak valid. Gunakan YYYY-MM, contoh 2026-11.');
+        return;
+      }
+    } else {
+      periode = periodeFilterAktif();
+    }
+
+    var jenis = jenisFilterAktif();
+
+    arsipKeuanganRunning = true;
+    setTombolExportKeuangan(true, 'Menyiapkan CSV...');
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        arsipKeuanganRunning = false;
+        setTombolExportKeuangan(false);
+
+        if (!res || !res.ok) {
+          alert('Gagal membuat CSV.');
+          return;
+        }
+
+        var ringkas = 'Periode: ' + res.labelPeriode + '\n' +
+          'Jumlah transaksi: ' + res.jumlah + '\n' +
+          'Masuk: ' + formatRupiah(res.totalMasuk) + '\n' +
+          'Keluar: ' + formatRupiah(res.totalKeluar) + '\n' +
+          'Saldo: ' + formatRupiah(res.saldo);
+
+        var mauUnduh = confirm('CSV berhasil dibuat.\n\n' + ringkas +
+          '\n\nKlik OK untuk mengunduh file, atau Cancel untuk membuka folder Drive.');
+
+        if (mauUnduh) {
+          window.open(res.unduh, '_blank');
+        } else {
+          window.open(res.url, '_blank');
+        }
+      })
+      .withFailureHandler(function (err) {
+        arsipKeuanganRunning = false;
+        setTombolExportKeuangan(false);
+        alert('Gagal membuat CSV: ' + (err && err.message ? err.message : 'kesalahan tidak diketahui'));
+      })
+      .exportKeuanganCsv(periode, jenis);
+  }
+
+  function buatArsipKeuanganUi() {
+    if (arsipKeuanganRunning) return;
+
+    var periode = periodeFilterAktif();
+    if (!confirm('Buat arsip beku untuk periode ' + periode + '?\n\nFile CSV akan disimpan permanen di folder Drive "Arsip Keuangan Bulanan".')) {
+      return;
+    }
+
+    arsipKeuanganRunning = true;
+    setTombolExportKeuangan(true, 'Mengarsipkan...');
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        arsipKeuanganRunning = false;
+        setTombolExportKeuangan(false);
+
+        if (!res || !res.ok) {
+          alert('Arsip tidak dibuat: ' + ((res && res.alasan) || 'tidak ada transaksi pada periode tersebut.'));
+          return;
+        }
+        muatStatusArsipKeuangan();
+        alert('Arsip berhasil dibuat:\n' + res.namaFile + '\n\n' + res.jumlah + ' transaksi tersimpan di Drive.');
+      })
+      .withFailureHandler(function (err) {
+        arsipKeuanganRunning = false;
+        setTombolExportKeuangan(false);
+        alert('Gagal membuat arsip: ' + (err && err.message ? err.message : 'kesalahan tidak diketahui'));
+      })
+      .buatArsipKeuanganManual(periode);
+  }
+
+  function muatStatusArsipKeuangan() {
+    var el = document.getElementById('keu-status-arsip');
+    if (!el) return;
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        var terpasang = res && res.terpasang;
+        var riwayat = (res && res.riwayat) ? res.riwayat : [];
+
+        var html = '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">' +
+          '<i class="fa-solid fa-box-archive" style="color:#0284c7;"></i>' +
+          '<strong style="font-size:13px;">Arsip Bulanan Otomatis</strong>' +
+          (terpasang
+            ? '<span class="tag tag-aktif">Aktif (tgl 1, 03:00)</span>'
+            : '<span class="tag tag-danger">Belum terpasang</span>');
+        if (!terpasang) {
+          html += '<button type="button" class="btn btn-sm btn-outline" onclick="pasangTriggerArsipKeuanganUi()">' +
+            '<i class="fa-solid fa-calendar-check"></i> Pasang</button>';
+        }
+        html += '</div>';
+
+        if (riwayat.length > 0) {
+          html += '<div style="font-size:12px; color:#64748b; display:flex; gap:6px; flex-wrap:wrap;">';
+          for (var i = 0; i < riwayat.length; i++) {
+            var r = riwayat[i];
+            html += '<a href="' + escUrl(r.url) + '" target="_blank" rel="noopener" ' +
+              'style="text-decoration:none; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:6px; padding:3px 8px; color:#0369a1;">' +
+              escHtml(r.periode) + ' <span style="color:#94a3b8;">(' + r.jumlah + ')</span></a>';
+          }
+          html += '</div>';
+        } else {
+          html += '<span style="font-size:12px; color:#94a3b8;">Belum ada arsip tersimpan.</span>';
+        }
+
+        el.innerHTML = html;
+      })
+      .withFailureHandler(function () {
+        el.innerHTML = '<span style="font-size:12px; color:#94a3b8;">Status arsip tidak dapat dibaca.</span>';
+      })
+      .getStatusArsipKeuangan();
+  }
+
+  function pasangTriggerArsipKeuanganUi() {
+    google.script.run
+      .withSuccessHandler(function () {
+        muatStatusArsipKeuangan();
+        alert('Trigger arsip bulanan berhasil dipasang (tanggal 1 pukul 03:00 WIB).');
+      })
+      .withFailureHandler(function (err) {
+        alert('Gagal memasang trigger arsip: ' + (err && err.message ? err.message : 'kesalahan tidak diketahui'));
+      })
+      .pasangTriggerArsipKeuangan();
   }
 
   function pindahTabKeuangan(tab) {
