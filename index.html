@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261220-113057";
+  var CURRENT_BUILD = "20261220-122535";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-113057">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-113057">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-122535">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-122535">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3177,7 +3177,7 @@
     }
   }
 
-  /* PAGINATION UNIVERSAL (20 DATA PER HALAMAN) */
+  /* PAGINATION UNIVERSAL (JUMLAH BARIS BISA DIATUR 10-50) */
   .dt-pagination-bar {
     display: flex;
     justify-content: space-between;
@@ -3189,6 +3189,88 @@
     border-top: 1px solid #f1f5f9;
     font-size: 13px;
     color: #334155;
+  }
+
+  .dt-pagination-left {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  /* Kalimat info: "Showing [select] of N entries" */
+  .dt-pagination-info {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    white-space: nowrap;
+  }
+
+  .dt-pagination-info > span:not(.dt-page-size-select) {
+    color: #64748b;
+  }
+
+  /* Pemilih jumlah baris per halaman */
+  .dt-page-size {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    color: #64748b;
+    cursor: default;
+    user-select: none;
+  }
+
+  .dt-page-size-label {
+    white-space: nowrap;
+  }
+
+  .dt-page-size-select {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .dt-page-size-select select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    height: 32px;
+    min-width: 62px;
+    padding: 0 28px 0 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    line-height: 1;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  }
+
+  .dt-page-size-select select:hover {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+  }
+
+  .dt-page-size-select select:focus {
+    outline: none;
+    border-color: #0284c7;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    background: #ffffff;
+  }
+
+  .dt-page-size-select i {
+    position: absolute;
+    right: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 10px;
+    color: #64748b;
+    pointer-events: none;
   }
 
   .dt-pagination-btns {
@@ -3237,6 +3319,27 @@
   .dt-page-dots {
     padding: 0 6px;
     color: #64748b;
+  }
+
+  @media (max-width: 640px) {
+    .dt-pagination-bar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .dt-pagination-left {
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dt-pagination-btns {
+      justify-content: center;
+    }
+
+    .dt-page-size {
+      margin-left: auto;
+    }
   }
 
   /* ============================================================ */
@@ -4216,6 +4319,33 @@
     color: var(--pw-muted) !important;
   }
 
+  html[data-theme="dark"] .dt-pagination-left,
+  html[data-theme="dark"] .dt-page-size,
+  html[data-theme="dark"] .dt-page-size-select i {
+    color: #94a3b8 !important;
+  }
+
+  html[data-theme="dark"] .dt-page-size-select select {
+    background: var(--pw-surface-2) !important;
+    border-color: var(--pw-border) !important;
+    color: var(--pw-text) !important;
+  }
+
+  html[data-theme="dark"] .dt-page-size-select select:hover {
+    background: var(--pw-hover) !important;
+    border-color: var(--pw-accent) !important;
+  }
+
+  html[data-theme="dark"] .dt-page-size-select select:focus {
+    border-color: var(--pw-accent) !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18) !important;
+  }
+
+  html[data-theme="dark"] .dt-page-size-select select option {
+    background: #1e293b;
+    color: #e2e8f0;
+  }
+
   html[data-theme="dark"] .btn-hamburger {
     background: var(--pw-accent-soft) !important;
     border-color: var(--pw-border) !important;
@@ -4259,7 +4389,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-113057" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-122535" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -4345,7 +4475,7 @@
   <!-- SIDEBAR KIRI -->
   <div class="sidebar" id="sidebar">
     <div class="brand brand-logo-wrap">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-113057" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261220-122535" crossorigin="anonymous"
         alt="Logo Pandawa">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
         style="position:absolute; right:12px; top:12px;"><i class="fa-solid fa-xmark"></i></button>
@@ -8318,7 +8448,7 @@
   };
 
   // ============================================================
-  // MESIN PAGINATION UNIVERSAL (20 BARIS PER HALAMAN)
+  // MESIN PAGINATION UNIVERSAL (JUMLAH BARIS BISA DIATUR 10-50)
   // ============================================================
   (function () {
     var TARGET_TBODIES = [
@@ -8339,8 +8469,22 @@
       'tabel-log-aktivitas',
       'tabel-target-broadcast'
     ];
-    var PER_PAGE = 20;
+    var PER_PAGE_DEFAULT = 20;
+    var PER_PAGE_OPTIONS = [10, 20, 30, 40, 50];
     var statePagination = {};
+
+    function bacaPerPageTersimpan(tbodyId) {
+      try {
+        var raw = localStorage.getItem('pw_pag_size_' + tbodyId);
+        var n = Number(raw);
+        if (PER_PAGE_OPTIONS.indexOf(n) !== -1) return n;
+      } catch (e) {}
+      return PER_PAGE_DEFAULT;
+    }
+
+    function simpanPerPage(tbodyId, nilai) {
+      try { localStorage.setItem('pw_pag_size_' + tbodyId, String(nilai)); } catch (e) {}
+    }
 
     function terapkanPaginationTabel(tbodyId, resetKeHalamanSatu) {
       var tb = document.getElementById(tbodyId);
@@ -8351,20 +8495,26 @@
       var totalEntries = isPlaceholder ? 0 : allRows.length;
 
       if (!statePagination[tbodyId]) {
-        statePagination[tbodyId] = { page: 1, lastCount: totalEntries };
+        statePagination[tbodyId] = {
+          page: 1,
+          lastCount: totalEntries,
+          perPage: bacaPerPageTersimpan(tbodyId)
+        };
       }
       var st = statePagination[tbodyId];
+      if (!st.perPage) st.perPage = bacaPerPageTersimpan(tbodyId);
 
       if (resetKeHalamanSatu || st.lastCount !== totalEntries) {
         st.page = 1;
         st.lastCount = totalEntries;
       }
 
-      var totalPages = Math.max(1, Math.ceil(totalEntries / PER_PAGE));
+      var perPage = st.perPage;
+      var totalPages = Math.max(1, Math.ceil(totalEntries / perPage));
       if (st.page > totalPages) st.page = totalPages;
 
-      var startIdx = (st.page - 1) * PER_PAGE;
-      var endIdx = Math.min(startIdx + PER_PAGE, totalEntries);
+      var startIdx = (st.page - 1) * perPage;
+      var endIdx = Math.min(startIdx + perPage, totalEntries);
 
       if (!isPlaceholder) {
         for (var i = 0; i < allRows.length; i++) {
@@ -8372,10 +8522,10 @@
         }
       }
 
-      renderBarPagination(tb, tbodyId, totalEntries, startIdx, endIdx, st.page, totalPages);
+      renderBarPagination(tb, tbodyId, totalEntries, startIdx, endIdx, st.page, totalPages, perPage);
     }
 
-    function renderBarPagination(tb, tbodyId, totalEntries, startIdx, endIdx, currentPage, totalPages) {
+    function renderBarPagination(tb, tbodyId, totalEntries, startIdx, endIdx, currentPage, totalPages, perPage) {
       var tableWrap = tb.closest('.table-wrap') || tb.parentElement;
       if (!tableWrap || !tableWrap.parentElement) return;
 
@@ -8388,9 +8538,11 @@
         tableWrap.insertAdjacentElement('afterend', bar);
       }
 
-      var infoText = totalEntries === 0
-        ? 'Showing 0 to 0 of 0 entries'
-        : 'Showing ' + (startIdx + 1) + ' to ' + endIdx + ' of ' + totalEntries + ' entries';
+      var opsiHtml = '';
+      for (var o = 0; o < PER_PAGE_OPTIONS.length; o++) {
+        var opt = PER_PAGE_OPTIONS[o];
+        opsiHtml += '<option value="' + opt + '"' + (opt === perPage ? ' selected' : '') + '>' + opt + '</option>';
+      }
 
       var btnsHtml = '';
       btnsHtml += '<button type="button" class="dt-page-btn" ' + (currentPage <= 1 ? 'disabled' : '') +
@@ -8419,14 +8571,45 @@
       btnsHtml += '<button type="button" class="dt-page-btn" ' + (currentPage >= totalPages ? 'disabled' : '') +
         ' onclick="gantiHalamanTabel(\'' + tbodyId + '\', ' + (currentPage + 1) + ')">Next</button>';
 
+      // Satu kalimat: Showing [20 v] of 120 entries (tanpa info ganda)
       bar.innerHTML =
-        '<div class="dt-pagination-info">' + infoText + '</div>' +
+        '<div class="dt-pagination-left">' +
+          '<div class="dt-pagination-info">' +
+            '<span>Showing</span>' +
+            '<span class="dt-page-size-select">' +
+              '<select aria-label="Jumlah baris per halaman" onchange="ubahJumlahBarisTabel(\'' + tbodyId + '\', this.value)">' +
+                opsiHtml +
+              '</select>' +
+              '<i class="fa-solid fa-chevron-down"></i>' +
+            '</span>' +
+            '<span>of ' + totalEntries + ' entries</span>' +
+          '</div>' +
+        '</div>' +
         '<div class="dt-pagination-btns">' + btnsHtml + '</div>';
     }
 
     window.gantiHalamanTabel = function (tbodyId, targetPage) {
-      if (!statePagination[tbodyId]) statePagination[tbodyId] = { page: 1, lastCount: 0 };
+      if (!statePagination[tbodyId]) {
+        statePagination[tbodyId] = {
+          page: 1,
+          lastCount: 0,
+          perPage: bacaPerPageTersimpan(tbodyId)
+        };
+      }
       statePagination[tbodyId].page = targetPage;
+      terapkanPaginationTabel(tbodyId, false);
+    };
+
+    window.ubahJumlahBarisTabel = function (tbodyId, nilai) {
+      var n = Number(nilai);
+      if (PER_PAGE_OPTIONS.indexOf(n) === -1) return;
+
+      if (!statePagination[tbodyId]) {
+        statePagination[tbodyId] = { page: 1, lastCount: 0, perPage: PER_PAGE_DEFAULT };
+      }
+      statePagination[tbodyId].perPage = n;
+      statePagination[tbodyId].page = 1;
+      simpanPerPage(tbodyId, n);
       terapkanPaginationTabel(tbodyId, false);
     };
 
