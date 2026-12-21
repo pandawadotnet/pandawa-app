@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261221-135720";
+  var CURRENT_BUILD = "20261221-150422";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-135720">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-135720">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-150422">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-150422">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4389,7 +4389,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-135720" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-150422" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -4475,7 +4475,7 @@
   <!-- SIDEBAR KIRI -->
   <div class="sidebar" id="sidebar">
     <div class="brand brand-logo-wrap">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-135720" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-150422" crossorigin="anonymous"
         alt="Logo Pandawa">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
         style="position:absolute; right:12px; top:12px;"><i class="fa-solid fa-xmark"></i></button>
@@ -5948,9 +5948,9 @@
           <label>Status Layanan</label>
           <select id="psb-status">
             <option value="Aktif">Aktif (Enable)</option>
-            <option value="Nonaktif">Nonaktif (Disable)</option>
           </select>
           <small id="hint-status-isolir-psb" style="color:#dc2626; font-size:11px; display:none;">Klien sedang berstatus Isolir. Buka/atur isolir hanya melalui menu Billing.</small>
+          <small id="hint-status-nonaktif-psb" style="color:#b45309; font-size:11px; display:none;">Klien berstatus Nonaktif. Status nonaktif hanya dapat diubah melalui menu Billing.</small>
         </div>
       </div>
 
@@ -11436,14 +11436,18 @@
   function resetDropdownStatusPsb(statusSaatIni) {
     var selStatus = document.getElementById('psb-status');
     var hintIsolir = document.getElementById('hint-status-isolir-psb');
+    var hintNonaktif = document.getElementById('hint-status-nonaktif-psb');
     if (!selStatus) return;
 
-    var optIsolirLama = selStatus.querySelector('option[value="Isolir"]');
-    if (optIsolirLama) {
-      selStatus.removeChild(optIsolirLama);
-    }
+    // Opsi Isolir & Nonaktif bersifat sementara: hanya ditampilkan agar
+    // status saat ini terlihat, tetapi dropdown dikunci (read-only).
+    ['Isolir', 'Nonaktif'].forEach(function (val) {
+      var optLama = selStatus.querySelector('option[value="' + val + '"]');
+      if (optLama) selStatus.removeChild(optLama);
+    });
 
     var stClean = String(statusSaatIni || 'Aktif').trim();
+
     if (stClean === 'Isolir') {
       var optIso = document.createElement('option');
       optIso.value = 'Isolir';
@@ -11452,11 +11456,26 @@
       selStatus.value = 'Isolir';
       selStatus.disabled = true;
       if (hintIsolir) hintIsolir.style.display = 'block';
-    } else {
-      selStatus.disabled = false;
-      selStatus.value = (stClean === 'Nonaktif') ? 'Nonaktif' : 'Aktif';
-      if (hintIsolir) hintIsolir.style.display = 'none';
+      if (hintNonaktif) hintNonaktif.style.display = 'none';
+      return;
     }
+
+    if (stClean === 'Nonaktif') {
+      var optNon = document.createElement('option');
+      optNon.value = 'Nonaktif';
+      optNon.text = 'Nonaktif (Terkunci - Kelola via Billing)';
+      selStatus.appendChild(optNon);
+      selStatus.value = 'Nonaktif';
+      selStatus.disabled = true;
+      if (hintIsolir) hintIsolir.style.display = 'none';
+      if (hintNonaktif) hintNonaktif.style.display = 'block';
+      return;
+    }
+
+    selStatus.disabled = false;
+    selStatus.value = 'Aktif';
+    if (hintIsolir) hintIsolir.style.display = 'none';
+    if (hintNonaktif) hintNonaktif.style.display = 'none';
   }
 
   function inisialisasiPetaPsb(latDefault, lngDefault) {
