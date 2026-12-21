@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261221-152941";
+  var CURRENT_BUILD = "20261221-154200";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-152941">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-152941">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-154200">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-154200">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4389,7 +4389,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-152941" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-154200" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -4475,7 +4475,7 @@
   <!-- SIDEBAR KIRI -->
   <div class="sidebar" id="sidebar">
     <div class="brand brand-logo-wrap">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-152941" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-154200" crossorigin="anonymous"
         alt="Logo Pandawa">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
         style="position:absolute; right:12px; top:12px;"><i class="fa-solid fa-xmark"></i></button>
@@ -12278,22 +12278,28 @@
 
   // ============================================================
   // SINKRON COMMENT MIKROTIK ("Nama | Paket")
-  // Langkah 1: cek dulu (dryRun) berapa yang akan berubah.
-  // Langkah 2: konfirmasi, lalu terapkan.
+  // Tahap 1: CEK  -> hitung berapa yang perlu diubah (1 request).
+  // Tahap 2: TERAPKAN -> diproses per batch agar tidak timeout.
   // ============================================================
   var sinkronCommentRunning = false;
 
-  function setTombolSinkronComment(sibuk) {
-    var btn = document.querySelector('[onclick="sinkronCommentMikrotikUi()"]');
+  function tombolSinkronComment() {
+    return document.querySelector('[onclick="sinkronCommentMikrotikUi()"]');
+  }
+
+  function setLabelSinkron(teks, sibuk) {
+    var btn = tombolSinkronComment();
     if (!btn) return;
     if (sibuk) {
       if (!btn.dataset.labelAsli) btn.dataset.labelAsli = btn.innerHTML;
       btn.disabled = true;
       btn.style.opacity = '0.7';
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memeriksa...';
+      btn.style.cursor = 'not-allowed';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ' + teks;
     } else {
       btn.disabled = false;
       btn.style.opacity = '';
+      btn.style.cursor = '';
       if (btn.dataset.labelAsli) {
         btn.innerHTML = btn.dataset.labelAsli;
         delete btn.dataset.labelAsli;
@@ -12304,22 +12310,23 @@
   function sinkronCommentMikrotikUi() {
     if (sinkronCommentRunning) return;
     sinkronCommentRunning = true;
-    setTombolSinkronComment(true);
+    setLabelSinkron('Memeriksa...', true);
 
     google.script.run
       .withSuccessHandler(function (cek) {
         if (!cek || !cek.ok) {
           sinkronCommentRunning = false;
-          setTombolSinkronComment(false);
+          setLabelSinkron('', false);
           alert('Gagal memeriksa comment MikroTik.');
           return;
         }
 
-        if (cek.diubah === 0) {
+        if (!cek.perluDiubah) {
           sinkronCommentRunning = false;
-          setTombolSinkronComment(false);
+          setLabelSinkron('', false);
           alert('Semua comment di MikroTik sudah sesuai format "Nama | Paket".\n\n' +
-            'Total klien: ' + cek.total + '\nTidak ada yang perlu diubah.');
+            'Total klien : ' + cek.total + '\n' +
+            'Dilewati    : ' + cek.dilewati + ' (tanpa secret / sudah sesuai)');
           return;
         }
 
@@ -12327,45 +12334,86 @@
           return '• ' + d.secret + ': "' + (d.dari || '-') + '"  →  "' + (d.menjadi || '-') + '"';
         }).join('\n');
 
-        var pesan = 'Akan mengubah comment di MikroTik:\n\n' +
-          'Total klien      : ' + cek.total + '\n' +
-          'Perlu diubah     : ' + cek.diubah + '\n' +
-          'Sudah sesuai     : ' + cek.dilewati + '\n' +
-          (cek.gagal ? 'Gagal dicek    : ' + cek.gagal + '\n' : '') +
+        var pesan = 'Comment di MikroTik akan diselaraskan menjadi "Nama | Paket".\n\n' +
+          'Total klien        : ' + cek.total + '\n' +
+          'Perlu diubah       : ' + cek.perluDiubah + '\n' +
+          'Dilewati           : ' + cek.dilewati + '\n' +
           '\nContoh (maks 10):\n' + contoh +
-          (cek.diubah > 10 ? '\n... dan ' + (cek.diubah - 10) + ' lainnya' : '') +
-          '\n\nLanjutkan penerapan sekarang?';
+          (cek.perluDiubah > 10 ? '\n... dan ' + (cek.perluDiubah - 10) + ' lainnya' : '') +
+          '\n\nProses dilakukan bertahap agar tidak timeout. Lanjutkan?';
 
         if (!confirm(pesan)) {
           sinkronCommentRunning = false;
-          setTombolSinkronComment(false);
+          setLabelSinkron('', false);
           return;
         }
 
-        setTombolSinkronComment(true);
-        var btn = document.querySelector('[onclick="sinkronCommentMikrotikUi()"]');
-        if (btn) btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menerapkan...';
-
-        google.script.run
-          .withSuccessHandler(function (res) {
-            sinkronCommentRunning = false;
-            setTombolSinkronComment(false);
-            alert('Selesai.\n\nDiubah: ' + res.diubah + '\nDilewati: ' + res.dilewati +
-              (res.gagal ? '\nGagal: ' + res.gagal : ''));
-          })
-          .withFailureHandler(function (err) {
-            sinkronCommentRunning = false;
-            setTombolSinkronComment(false);
-            alert('Gagal menerapkan: ' + err.message);
-          })
-          .sinkronkanCommentMikrotik(false);
+        // Mulai penerapan bertahap
+        jalankanBatchSinkron({ diubah: 0, gagal: 0, batch: 0, lewati: {} });
       })
       .withFailureHandler(function (err) {
         sinkronCommentRunning = false;
-        setTombolSinkronComment(false);
-        alert('Gagal memeriksa: ' + err.message);
+        setLabelSinkron('', false);
+        alert('Gagal memeriksa comment:\n' + (err && err.message ? err.message : 'kesalahan tidak diketahui'));
       })
-      .sinkronkanCommentMikrotik(true);
+      .sinkronkanCommentMikrotik({ mode: 'CEK' });
+  }
+
+  function jalankanBatchSinkron(akumulasi) {
+    var totalProses = akumulasi.diubah + akumulasi.gagal;
+    setLabelSinkron('Menerapkan... (' + totalProses + ' diproses)', true);
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (!res || !res.ok) {
+          sinkronCommentRunning = false;
+          setLabelSinkron('', false);
+          alert('Gagal menerapkan:\nServer tidak mengembalikan hasil.');
+          return;
+        }
+
+        akumulasi.diubah += res.diubah || 0;
+        akumulasi.gagal += res.gagal || 0;
+        akumulasi.batch++;
+
+        // Secret yang gagal dilewati pada putaran berikutnya agar tidak
+        // terjadi pengulangan tanpa akhir.
+        if (Array.isArray(res.gagalSecret)) {
+          res.gagalSecret.forEach(function (s) { akumulasi.lewati[s] = true; });
+        }
+
+        if (res.selesai) {
+          sinkronCommentRunning = false;
+          setLabelSinkron('', false);
+          alert('Selesai.\n\n' +
+            'Comment diperbarui : ' + akumulasi.diubah + '\n' +
+            (akumulasi.gagal ? 'Gagal             : ' + akumulasi.gagal + '\n' : '') +
+            'Dilewati           : ' + (res.dilewati || 0) + '\n' +
+            'Jumlah batch       : ' + akumulasi.batch);
+          return;
+        }
+
+        // Batas pengaman: hentikan bila sisa tidak berkurang.
+        if (akumulasi.batch >= 60) {
+          sinkronCommentRunning = false;
+          setLabelSinkron('', false);
+          alert('Dihentikan setelah ' + akumulasi.batch + ' batch.\n\n' +
+            'Diubah: ' + akumulasi.diubah + ' | Gagal: ' + akumulasi.gagal +
+            '\nSisa: ' + res.sisa + '\n\nJalankan ulang tombol Sinkron Comment untuk melanjutkan.');
+          return;
+        }
+
+        jalankanBatchSinkron(akumulasi);
+      })
+      .withFailureHandler(function (err) {
+        sinkronCommentRunning = false;
+        setLabelSinkron('', false);
+        alert('Terhenti pada batch ke-' + (akumulasi.batch + 1) + '.\n\n' +
+          'Sudah diproses: ' + akumulasi.diubah + ' berhasil, ' + akumulasi.gagal + ' gagal.\n\n' +
+          'Error: ' + (err && err.message ? err.message : 'kesalahan tidak diketahui') +
+          '\n\nJalankan ulang tombol Sinkron Comment untuk melanjutkan.');
+      })
+      .sinkronkanCommentMikrotik({ mode: 'TERAPKAN', limit: 25, lewati: Object.keys(akumulasi.lewati) });
   }
 </script>
   <!-- ============================================================ -->
