@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261221-152156";
+  var CURRENT_BUILD = "20261221-152941";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-152156">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-152156">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-152941">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-152941">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4389,7 +4389,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-152156" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-152941" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -4475,7 +4475,7 @@
   <!-- SIDEBAR KIRI -->
   <div class="sidebar" id="sidebar">
     <div class="brand brand-logo-wrap">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-152156" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-152941" crossorigin="anonymous"
         alt="Logo Pandawa">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
         style="position:absolute; right:12px; top:12px;"><i class="fa-solid fa-xmark"></i></button>
@@ -5751,6 +5751,9 @@
         <input type="file" id="file-excel-psb" accept=".xlsx" style="display:none;"
           onchange="prosesUploadExcel('PSB', this)">
       </div>
+      <button type="button" class="btn btn-outline" onclick="sinkronCommentMikrotikUi()" title="Tulis ulang comment PPPoE menjadi &quot;Nama | Paket&quot;">
+        <i class="fa-solid fa-tags"></i> Sinkron Comment
+      </button>
       <button type="button" class="btn btn-primary" onclick="bukaFormPsb()"><i class="fa-solid fa-plus"></i> Tambah
         PSB</button>
     </div>
@@ -12272,6 +12275,98 @@
       });
     }
   });
+
+  // ============================================================
+  // SINKRON COMMENT MIKROTIK ("Nama | Paket")
+  // Langkah 1: cek dulu (dryRun) berapa yang akan berubah.
+  // Langkah 2: konfirmasi, lalu terapkan.
+  // ============================================================
+  var sinkronCommentRunning = false;
+
+  function setTombolSinkronComment(sibuk) {
+    var btn = document.querySelector('[onclick="sinkronCommentMikrotikUi()"]');
+    if (!btn) return;
+    if (sibuk) {
+      if (!btn.dataset.labelAsli) btn.dataset.labelAsli = btn.innerHTML;
+      btn.disabled = true;
+      btn.style.opacity = '0.7';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memeriksa...';
+    } else {
+      btn.disabled = false;
+      btn.style.opacity = '';
+      if (btn.dataset.labelAsli) {
+        btn.innerHTML = btn.dataset.labelAsli;
+        delete btn.dataset.labelAsli;
+      }
+    }
+  }
+
+  function sinkronCommentMikrotikUi() {
+    if (sinkronCommentRunning) return;
+    sinkronCommentRunning = true;
+    setTombolSinkronComment(true);
+
+    google.script.run
+      .withSuccessHandler(function (cek) {
+        if (!cek || !cek.ok) {
+          sinkronCommentRunning = false;
+          setTombolSinkronComment(false);
+          alert('Gagal memeriksa comment MikroTik.');
+          return;
+        }
+
+        if (cek.diubah === 0) {
+          sinkronCommentRunning = false;
+          setTombolSinkronComment(false);
+          alert('Semua comment di MikroTik sudah sesuai format "Nama | Paket".\n\n' +
+            'Total klien: ' + cek.total + '\nTidak ada yang perlu diubah.');
+          return;
+        }
+
+        var contoh = (cek.detail || []).slice(0, 10).map(function (d) {
+          return '• ' + d.secret + ': "' + (d.dari || '-') + '"  →  "' + (d.menjadi || '-') + '"';
+        }).join('\n');
+
+        var pesan = 'Akan mengubah comment di MikroTik:\n\n' +
+          'Total klien      : ' + cek.total + '\n' +
+          'Perlu diubah     : ' + cek.diubah + '\n' +
+          'Sudah sesuai     : ' + cek.dilewati + '\n' +
+          (cek.gagal ? 'Gagal dicek    : ' + cek.gagal + '\n' : '') +
+          '\nContoh (maks 10):\n' + contoh +
+          (cek.diubah > 10 ? '\n... dan ' + (cek.diubah - 10) + ' lainnya' : '') +
+          '\n\nLanjutkan penerapan sekarang?';
+
+        if (!confirm(pesan)) {
+          sinkronCommentRunning = false;
+          setTombolSinkronComment(false);
+          return;
+        }
+
+        setTombolSinkronComment(true);
+        var btn = document.querySelector('[onclick="sinkronCommentMikrotikUi()"]');
+        if (btn) btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menerapkan...';
+
+        google.script.run
+          .withSuccessHandler(function (res) {
+            sinkronCommentRunning = false;
+            setTombolSinkronComment(false);
+            alert('Selesai.\n\nDiubah: ' + res.diubah + '\nDilewati: ' + res.dilewati +
+              (res.gagal ? '\nGagal: ' + res.gagal : ''));
+          })
+          .withFailureHandler(function (err) {
+            sinkronCommentRunning = false;
+            setTombolSinkronComment(false);
+            alert('Gagal menerapkan: ' + err.message);
+          })
+          .sinkronkanCommentMikrotik(false);
+      })
+      .withFailureHandler(function (err) {
+        sinkronCommentRunning = false;
+        setTombolSinkronComment(false);
+        alert('Gagal memeriksa: ' + err.message);
+      })
+      .sinkronkanCommentMikrotik(true);
+  }
 </script>
   <!-- ============================================================ -->
 <!-- FILE: JS_Pelanggan.html -->
