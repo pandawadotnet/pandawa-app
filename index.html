@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261221-154200";
+  var CURRENT_BUILD = "20261225-104736";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-154200">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-154200">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261225-104736">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261225-104736">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4389,7 +4389,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-154200" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261225-104736" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -4475,7 +4475,7 @@
   <!-- SIDEBAR KIRI -->
   <div class="sidebar" id="sidebar">
     <div class="brand brand-logo-wrap">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261221-154200" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261225-104736" crossorigin="anonymous"
         alt="Logo Pandawa">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
         style="position:absolute; right:12px; top:12px;"><i class="fa-solid fa-xmark"></i></button>
@@ -13762,7 +13762,7 @@ pastikanOpsiNonaktifBilling();
       if (fStatus === 'ALL') {
         mStatus = true;
       } else if (fStatus === 'Akan Jatuh Tempo') {
-        mStatus = (!r.is_nonaktif && !r.is_gratis && r.status_bayar === 'Belum Bayar' && r.hari_telat === -1);
+        mStatus = (!r.is_nonaktif && !r.is_gratis && r.status_bayar === 'Belum Bayar' && r.hari_telat >= -5 && r.hari_telat <= 0);
       } else if (fStatus === 'Jatuh Tempo Hari Ini') {
         mStatus = (!r.is_nonaktif && !r.is_gratis && r.status_bayar === 'Belum Bayar' && r.hari_telat === 0);
       } else {
@@ -13843,10 +13843,10 @@ pastikanOpsiNonaktifBilling();
           : '<span style="font-size:11px; color:#dc2626;">Diisolir Manual</span>';
       } else {
         stBadge = '<span class="tag tag-VIP">Belum Bayar</span>';
-        if (r.hari_telat === -1) {
-          infoTelat = '<span style="font-size:11px; color:#ea580c; font-weight:600;">Akan Jatuh Tempo</span>';
-        } else if (r.hari_telat === 0) {
+        if (r.hari_telat === 0) {
           infoTelat = '<span style="font-size:11px; color:#0284c7; font-weight:600;">Jatuh Tempo Hari Ini</span>';
+        } else if (r.hari_telat >= -5 && r.hari_telat <= -1) {
+          infoTelat = '<span style="font-size:11px; color:#ea580c; font-weight:600;">Akan Jatuh Tempo (H-' + Math.abs(r.hari_telat) + ')</span>';
         } else if (r.hari_telat === 1) {
           infoTelat = '<span style="font-size:11px; color:#d97706; font-weight:600;">Telat 1 hari (Besok Isolir)</span>';
         } else {
@@ -13859,7 +13859,7 @@ pastikanOpsiNonaktifBilling();
         btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'LUNAS\', \'' + idPsbEsc + '\', this)" title="Kirim WA" class="btn btn-sm btn-wa"><i class="fa-brands fa-whatsapp"></i> Kirim WA</button>';
       } else if (!isNonaktif && !r.is_gratis && (isIsolir || r.hari_telat >= 1)) {
         btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'ISOLIR\', \'' + idPsbEsc + '\', this)" title="WA Isolir" class="btn btn-sm btn-danger"><i class="fa-brands fa-whatsapp"></i> WA Isolir</button>';
-      } else if (!isNonaktif && !r.is_gratis && (r.hari_telat === -1 || r.hari_telat === 0)) {
+      } else if (!isNonaktif && !r.is_gratis && r.hari_telat >= -5 && r.hari_telat <= 0) {
         btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'TAGIH\', \'' + idPsbEsc + '\', this)" title="Tagih WA" class="btn btn-sm btn-map"><i class="fa-brands fa-whatsapp"></i> Tagih WA</button>';
       }
 
