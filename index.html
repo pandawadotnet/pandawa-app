@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261228-020206";
+  var CURRENT_BUILD = "20261228-021613";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-020206">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-020206">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-021613">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-021613">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3389,6 +3389,299 @@
     white-space: nowrap;
   }
 
+  /* ============================================================
+     TOOLBAR DAFTAR VOUCHER (MODERN & SELARAS)
+     Satu baris alat: cari, filter batch, pilih mitra, tombol aksi.
+     Semua tinggi 40px, sudut 10px, ikon kiri & caret kanan.
+     ============================================================ */
+  .hs-voucher-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    margin-bottom: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+  }
+
+  .hs-toolbar-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .hs-toolbar-field .hs-field-ico {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12.5px;
+    color: #94a3b8;
+    pointer-events: none;
+  }
+
+  .hs-toolbar-field .hs-field-caret {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 10px;
+    color: #64748b;
+    pointer-events: none;
+  }
+
+  .hs-toolbar-field input,
+  .hs-toolbar-field select {
+    height: 40px;
+    min-height: 40px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 13px;
+    font-family: inherit;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  }
+
+  .hs-toolbar-field input {
+    width: 100%;
+    padding: 0 14px 0 36px;
+  }
+
+  .hs-toolbar-field select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    width: 100%;
+    padding: 0 34px 0 36px;
+    cursor: pointer;
+    font-weight: 600;
+    text-overflow: ellipsis;
+  }
+
+  .hs-toolbar-field input:hover,
+  .hs-toolbar-field select:hover {
+    border-color: #cbd5e1;
+  }
+
+  .hs-toolbar-field input:focus,
+  .hs-toolbar-field select:focus {
+    border-color: #0284c7;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+  }
+
+  .hs-toolbar-search {
+    flex: 1 1 240px;
+    min-width: 200px;
+  }
+
+  .hs-toolbar-select {
+    flex: 0 1 215px;
+    min-width: 170px;
+  }
+
+  .hs-toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+
+  .hs-toolbar-actions .hs-toolbar-select {
+    flex: 0 1 190px;
+  }
+
+  .hs-toolbar-actions .btn {
+    height: 40px;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.1px;
+    white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .hs-toolbar-actions .btn:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+
+  .hs-toolbar-actions .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+
+  /* Chip jumlah voucher terpilih */
+  .hs-selected-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* Checkbox kustom (select-all & baris) */
+  .hs-chk {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    width: 18px;
+    height: 18px;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    flex: 0 0 18px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    cursor: pointer;
+    position: relative;
+    vertical-align: middle;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  }
+
+  .hs-chk:hover {
+    border-color: #0284c7;
+  }
+
+  .hs-chk:focus-visible {
+    outline: none;
+    border-color: #0284c7;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
+  }
+
+  .hs-chk:checked {
+    background: #0284c7;
+    border-color: #0284c7;
+  }
+
+  .hs-chk:checked::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 2px;
+    width: 4px;
+    height: 8px;
+    border: solid #ffffff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .hs-chk:indeterminate {
+    background: #0284c7;
+    border-color: #0284c7;
+  }
+
+  .hs-chk:indeterminate::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 7px;
+    width: 8px;
+    height: 2px;
+    background: #ffffff;
+    border-radius: 1px;
+  }
+
+  .hs-chk:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    background: #f1f5f9;
+    border-color: #e2e8f0;
+  }
+
+  .hs-chk:disabled:checked {
+    background: #94a3b8;
+    border-color: #94a3b8;
+  }
+
+  .hs-chk-cell {
+    text-align: center;
+    vertical-align: middle;
+    width: 38px;
+  }
+
+  html[data-theme="dark"] .hs-voucher-toolbar {
+    background: var(--pw-surface-2) !important;
+    border-color: var(--pw-border) !important;
+  }
+
+  html[data-theme="dark"] .hs-toolbar-field input,
+  html[data-theme="dark"] .hs-toolbar-field select {
+    background: var(--pw-surface) !important;
+    border-color: var(--pw-border) !important;
+    color: var(--pw-text) !important;
+  }
+
+  html[data-theme="dark"] .hs-toolbar-field input::placeholder {
+    color: #64748b;
+  }
+
+  html[data-theme="dark"] .hs-toolbar-field input:focus,
+  html[data-theme="dark"] .hs-toolbar-field select:focus {
+    border-color: var(--pw-accent) !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18) !important;
+  }
+
+  html[data-theme="dark"] .hs-chk {
+    background: var(--pw-surface) !important;
+    border-color: var(--pw-border) !important;
+  }
+
+  html[data-theme="dark"] .hs-chk:checked,
+  html[data-theme="dark"] .hs-chk:indeterminate {
+    background: var(--pw-accent) !important;
+    border-color: var(--pw-accent) !important;
+  }
+
+  html[data-theme="dark"] .hs-selected-chip {
+    background: #0c2135 !important;
+    color: #7dd3fc !important;
+    border-color: #1e3a5f !important;
+  }
+
+  @media (max-width: 768px) {
+    .hs-voucher-toolbar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .hs-toolbar-search,
+    .hs-toolbar-select,
+    .hs-toolbar-actions .hs-toolbar-select {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .hs-toolbar-actions {
+      margin-left: 0;
+      width: 100%;
+    }
+
+    .hs-toolbar-actions .btn {
+      flex: 1 1 140px;
+      justify-content: center;
+    }
+  }
+
   #btn-bersihkan-kadaluarsa-hs {
     color: #b91c1c;
     border: 1px solid #fecaca;
@@ -4389,7 +4682,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-020206" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-021613" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -4475,7 +4768,7 @@
   <!-- SIDEBAR KIRI -->
   <div class="sidebar" id="sidebar">
     <div class="brand brand-logo-wrap">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-020206" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-021613" crossorigin="anonymous"
         alt="Logo Pandawa">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
         style="position:absolute; right:12px; top:12px;"><i class="fa-solid fa-xmark"></i></button>
@@ -5202,29 +5495,39 @@
 
     <!-- TAB 1: DAFTAR VOUCHER -->
     <div class="card hs-tab-panel" id="hs-panel-voucher">
-        <div class="hs-filter-bar">
-            <div class="hs-filter-inputs">
-                <div class="plg-search-input-wrap">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" id="filter-hs-cari" placeholder="Cari kode voucher / keterangan..."
-                        onkeyup="renderTabelVoucherHotspot()">
-                </div>
+        <div class="hs-voucher-toolbar">
+            <div class="hs-toolbar-field hs-toolbar-search">
+                <i class="fa-solid fa-magnifying-glass hs-field-ico"></i>
+                <input type="text" id="filter-hs-cari" placeholder="Cari kode voucher / batch / mitra / keterangan..."
+                    onkeyup="renderTabelVoucherHotspot()">
+            </div>
+            <div class="hs-toolbar-field hs-toolbar-select">
+                <i class="fa-solid fa-layer-group hs-field-ico"></i>
                 <select id="filter-hs-batch" onchange="renderTabelVoucherHotspot()">
                     <option value="">Semua Batch Generate</option>
                 </select>
+                <i class="fa-solid fa-chevron-down hs-field-caret"></i>
             </div>
-            <div class="hs-filter-actions">
-                <select id="hs-pilih-mitra-kirim" style="padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px;">
-                    <option value="">— Pilih Mitra —</option>
-                </select>
-                <button type="button" class="btn btn-primary btn-sm" id="btn-kirim-ke-mitra"
-                    onclick="kirimVoucherTerpilihKeMitra()"><i class="fa-solid fa-paper-plane"></i> Kirim ke Mitra</button>
+            <div class="hs-toolbar-actions">
+                <span class="hs-selected-chip" id="hs-selected-count" style="display:none;">
+                    <i class="fa-solid fa-circle-check"></i> <span id="hs-selected-count-num">0</span> dipilih
+                </span>
+                <div class="hs-toolbar-field hs-toolbar-select">
+                    <i class="fa-solid fa-store hs-field-ico"></i>
+                    <select id="hs-pilih-mitra-kirim" aria-label="Pilih mitra tujuan">
+                        <option value="">— Pilih Mitra —</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down hs-field-caret"></i>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-kirim-ke-mitra" disabled
+                    onclick="kirimVoucherTerpilihKeMitra()" title="Kirim voucher GUDANG terpilih ke mitra">
+                    <i class="fa-solid fa-paper-plane"></i> Kirim ke Mitra</button>
                 <button type="button" id="btn-bersihkan-kadaluarsa-hs" class="btn btn-outline btn-sm"
-                    onclick="eksekusiBersihkanKadaluarsa()"><i class="fa-solid fa-broom"></i> Bersihkan
-                    Kadaluarsa</button>
+                    onclick="eksekusiBersihkanKadaluarsa()" title="Hapus voucher GUDANG yang sudah kadaluarsa">
+                    <i class="fa-solid fa-broom"></i> Bersihkan Kadaluarsa</button>
                 <button type="button" class="btn btn-danger btn-sm" id="btn-hapus-batch-hs" style="display:none;"
-                    onclick="hapusBatchTerpilihHotspot()"><i class="fa-solid fa-trash-can"></i> Hapus Batch
-                    Terpilih</button>
+                    onclick="hapusBatchTerpilihHotspot()" title="Hapus voucher GUDANG pada batch terpilih">
+                    <i class="fa-solid fa-trash-can"></i> Hapus Batch Terpilih</button>
             </div>
         </div>
 
@@ -5239,7 +5542,8 @@
             <table class="hs-table">
                 <thead>
                     <tr>
-                        <th style="width:34px;"><input type="checkbox" id="chk-all-voucher" title="Pilih semua voucher GUDANG"
+                        <th class="hs-chk-cell"><input type="checkbox" id="chk-all-voucher" class="hs-chk"
+                                title="Pilih semua voucher GUDANG yang tampil"
                                 onchange="togglePilihSemuaVoucher(this.checked)"></th>
                         <th>Batch &amp; Waktu</th>
                         <th>Kode User / Pass</th>
@@ -5475,7 +5779,8 @@
             <table class="hs-table">
                 <thead>
                     <tr>
-                        <th style="width:34px;"><input type="checkbox" id="chk-all-mitra-voucher"
+                        <th class="hs-chk-cell"><input type="checkbox" id="chk-all-mitra-voucher" class="hs-chk"
+                                title="Pilih semua voucher mitra yang bisa diproses"
                                 onchange="togglePilihSemuaVoucherMitra(this.checked)"></th>
                         <th>Kode / Pass</th>
                         <th>Profile</th>
@@ -10145,6 +10450,43 @@
             if (tr && tr.style && tr.style.display === 'none') continue;
             list[i].checked = !!cek;
         }
+        perbaruiPilihanVoucherHotspot();
+    }
+
+    // Perbarui select-all (checked/indeterminate), chip jumlah terpilih,
+    // dan status tombol "Kirim ke Mitra".
+    function perbaruiPilihanVoucherHotspot() {
+        var list = document.querySelectorAll('.hs-chk-voucher');
+        var checkedAll = 0, visibleEnabled = 0, visibleChecked = 0;
+
+        for (var i = 0; i < list.length; i++) {
+            var cb = list[i];
+            if (cb.disabled) continue;
+            if (cb.checked) checkedAll++;
+            var tr = cb.closest ? cb.closest('tr') : null;
+            var tampil = !(tr && tr.style && tr.style.display === 'none');
+            if (tampil) {
+                visibleEnabled++;
+                if (cb.checked) visibleChecked++;
+            }
+        }
+
+        var chkAll = document.getElementById('chk-all-voucher');
+        if (chkAll) {
+            chkAll.disabled = visibleEnabled === 0;
+            chkAll.checked = visibleEnabled > 0 && visibleChecked === visibleEnabled;
+            chkAll.indeterminate = visibleChecked > 0 && visibleChecked < visibleEnabled;
+        }
+
+        var chip = document.getElementById('hs-selected-count');
+        var num = document.getElementById('hs-selected-count-num');
+        if (chip && num) {
+            num.innerText = String(checkedAll);
+            chip.style.display = checkedAll > 0 ? 'inline-flex' : 'none';
+        }
+
+        var btnKirim = document.getElementById('btn-kirim-ke-mitra');
+        if (btnKirim) btnKirim.disabled = checkedAll === 0;
     }
 
     function ambilKodeVoucherTerpilihHotspot(cls) {
@@ -10182,6 +10524,7 @@
 
         if (filtered.length === 0) {
             tb.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:24px;">Tidak ada data voucher ditemukan.</td></tr>';
+            perbaruiPilihanVoucherHotspot();
             return;
         }
 
@@ -10211,7 +10554,8 @@
             var infoMitra = namaMitra ? ('<div style="font-size:11px; color:#475569; margin-top:3px;"><i class="fa-solid fa-store"></i> ' + escHtml(namaMitra) + '</div>') : '';
 
             var bolehPilih = (statusJual === 'GUDANG');
-            var checkbox = '<input type="checkbox" class="hs-chk-voucher" value="' + escHtml(v[1]) + '" ' + (bolehPilih ? '' : 'disabled title="Bukan voucher GUDANG"') + '>';
+            var checkbox = '<input type="checkbox" class="hs-chk hs-chk-voucher" value="' + escHtml(v[1]) + '" ' +
+                (bolehPilih ? 'onchange="perbaruiPilihanVoucherHotspot()"' : 'disabled title="Bukan voucher GUDANG"') + '>';
 
             var passInfo = (v[1] === v[2])
                 ? '<span style="font-size:11px; color:#64748b;">(Kode Voucher)</span>'
@@ -10223,7 +10567,7 @@
 
             html +=
                 '<tr class="hs-item-row ' + rowAccentClass + '">' +
-                '<td style="text-align:center;">' + checkbox + '</td>' +
+                '<td class="hs-chk-cell">' + checkbox + '</td>' +
                 '<td class="hs-col-kode" data-label="Kode User">' +
                 '<div class="hs-card-top">' +
                 '<div><code style="font-size:15px; font-weight:800; color:#0284c7; background:#e0f2fe; padding:3px 8px; border-radius:6px;">' + escHtml(v[1]) + '</code> ' + passInfo + '</div>' +
@@ -10240,6 +10584,7 @@
                 '</tr>';
         }
         tb.innerHTML = html;
+        perbaruiPilihanVoucherHotspot();
     }
 
     function hapusSatuVoucher(kodeUser) {
@@ -10851,6 +11196,7 @@
 
         if (list.length === 0) {
             tb.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:20px;">Belum ada voucher mitra sesuai filter.</td></tr>';
+            perbaruiPilihanMitraHotspot();
             return;
         }
 
@@ -10859,7 +11205,8 @@
             var v = list[i];
             var sj = String(v[12] || 'GUDANG').trim().toUpperCase();
             var bisaPilih = (sj === 'DITITIPKAN' || sj === 'TERJUAL');
-            var chk = '<input type="checkbox" class="hs-chk-mitra-voucher" value="' + escHtml(v[1]) + '" ' + (bisaPilih ? '' : 'disabled') + '>';
+            var chk = '<input type="checkbox" class="hs-chk hs-chk-mitra-voucher" value="' + escHtml(v[1]) + '" ' +
+                (bisaPilih ? 'onchange="perbaruiPilihanMitraHotspot()"' : 'disabled') + '>';
             var tglInfo = 'Titip: ' + escHtml(v[13] || '-');
             if (v[14]) tglInfo += '<br>Pakai: ' + escHtml(v[14]);
             if (v[15]) tglInfo += '<br>Setor: ' + escHtml(v[15]);
@@ -10869,7 +11216,7 @@
 
             html +=
                 '<tr>' +
-                '<td style="text-align:center;">' + chk + '</td>' +
+                '<td class="hs-chk-cell">' + chk + '</td>' +
                 '<td data-label="Kode"><code style="font-weight:700; color:#0284c7;">' + escHtml(v[1]) + '</code>' +
                 (v[1] !== v[2] ? '<br><span style="font-size:11px; color:#64748b;">Pass: ' + escHtml(v[2]) + '</span>' : '') + '</td>' +
                 '<td data-label="Profile"><span class="tag tag-VIP">' + escHtml(v[3]) + '</span><br><span style="font-size:11px; color:#64748b;">' + escHtml(teksLimitVoucher(v)) + '</span></td>' +
@@ -10880,6 +11227,7 @@
                 '</tr>';
         }
         tb.innerHTML = html;
+        perbaruiPilihanMitraHotspot();
     }
 
     function renderTabelSetoranHotspot() {
@@ -10910,6 +11258,24 @@
         var list = document.querySelectorAll('.hs-chk-mitra-voucher');
         for (var i = 0; i < list.length; i++) {
             if (!list[i].disabled) list[i].checked = !!cek;
+        }
+        perbaruiPilihanMitraHotspot();
+    }
+
+    function perbaruiPilihanMitraHotspot() {
+        var list = document.querySelectorAll('.hs-chk-mitra-voucher');
+        var visibleEnabled = 0, visibleChecked = 0;
+        for (var i = 0; i < list.length; i++) {
+            var cb = list[i];
+            if (cb.disabled) continue;
+            visibleEnabled++;
+            if (cb.checked) visibleChecked++;
+        }
+        var chkAll = document.getElementById('chk-all-mitra-voucher');
+        if (chkAll) {
+            chkAll.disabled = visibleEnabled === 0;
+            chkAll.checked = visibleEnabled > 0 && visibleChecked === visibleEnabled;
+            chkAll.indeterminate = visibleChecked > 0 && visibleChecked < visibleEnabled;
         }
     }
 
@@ -11185,6 +11551,21 @@
         win.focus();
         setTimeout(function () { win.print(); }, 400);
     }
+
+    // Hook pagination: setelah pindah halaman, perbarui state select-all
+    // & chip jumlah terpilih (baris yang tampil berubah).
+    (function () {
+        if (typeof window.gantiHalamanTabel === 'function' && !window.__hsPagHook) {
+            window.__hsPagHook = true;
+            var asli = window.gantiHalamanTabel;
+            window.gantiHalamanTabel = function (tbodyId, targetPage) {
+                asli(tbodyId, targetPage);
+                if (tbodyId === 'tabel-hs-voucher') {
+                    perbaruiPilihanVoucherHotspot();
+                }
+            };
+        }
+    })();
 </script>
   <script>
   var DATA_TIKET_CACHE = [];
