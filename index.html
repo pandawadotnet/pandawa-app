@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261225-104736";
+  var CURRENT_BUILD = "20261228-011827";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261225-104736">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261225-104736">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-011827">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-011827">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4389,7 +4389,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261225-104736" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-011827" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -4475,7 +4475,7 @@
   <!-- SIDEBAR KIRI -->
   <div class="sidebar" id="sidebar">
     <div class="brand brand-logo-wrap">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261225-104736" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-011827" crossorigin="anonymous"
         alt="Logo Pandawa">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
         style="position:absolute; right:12px; top:12px;"><i class="fa-solid fa-xmark"></i></button>
@@ -5211,6 +5211,8 @@
             onclick="gantiTabHotspot('hosts')"><i class="fa-solid fa-laptop-code"></i> Hosts & Binding</button>
         <button type="button" class="btn btn-outline btn-sm hs-tab-btn" id="tab-btn-profiles"
             onclick="gantiTabHotspot('profiles')"><i class="fa-solid fa-sliders"></i> User Profiles</button>
+        <button type="button" class="btn btn-outline btn-sm hs-tab-btn" id="tab-btn-mitra"
+            onclick="gantiTabHotspot('mitra')"><i class="fa-solid fa-handshake"></i> Mitra &amp; Titip</button>
     </div>
 
     <!-- TAB 1: DAFTAR VOUCHER -->
@@ -5227,6 +5229,11 @@
                 </select>
             </div>
             <div class="hs-filter-actions">
+                <select id="hs-pilih-mitra-kirim" style="padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px;">
+                    <option value="">— Pilih Mitra —</option>
+                </select>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-kirim-ke-mitra"
+                    onclick="kirimVoucherTerpilihKeMitra()"><i class="fa-solid fa-paper-plane"></i> Kirim ke Mitra</button>
                 <button type="button" id="btn-bersihkan-kadaluarsa-hs" class="btn btn-outline btn-sm"
                     onclick="eksekusiBersihkanKadaluarsa()"><i class="fa-solid fa-broom"></i> Bersihkan
                     Kadaluarsa</button>
@@ -5240,17 +5247,19 @@
             <table class="hs-table">
                 <thead>
                     <tr>
-                        <th>Batch & Waktu</th>
+                        <th style="width:34px;"><input type="checkbox" id="chk-all-voucher" title="Pilih semua voucher GUDANG"
+                                onchange="togglePilihSemuaVoucher(this.checked)"></th>
+                        <th>Batch &amp; Waktu</th>
                         <th>Kode User / Pass</th>
-                        <th>Profile & Server</th>
+                        <th>Profile &amp; Server</th>
                         <th>Limit Waktu / Kuota</th>
-                        <th>Harga & Status</th>
+                        <th>Harga &amp; Status</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="tabel-hs-voucher">
                     <tr>
-                        <td colspan="6" style="text-align:center; color:#64748b; padding:20px;">Memuat data voucher
+                        <td colspan="7" style="text-align:center; color:#64748b; padding:20px;">Memuat data voucher
                             hotspot...</td>
                     </tr>
                 </tbody>
@@ -5339,6 +5348,177 @@
                     <tr>
                         <td colspan="6" style="text-align:center; color:#94a3b8; padding:20px;">Memuat profile
                             hotspot...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- TAB 5: MITRA & TITIP JUAL VOUCHER -->
+    <div class="card hs-tab-panel" id="hs-panel-mitra" style="display:none;">
+        <div class="stats-grid hs-stats-grid" style="margin-bottom:14px;">
+            <div class="stat-card" style="border-left:4px solid #0284c7;">
+                <span class="stat-label">Voucher Dititipkan</span>
+                <div class="stat-value" style="color:#0284c7;" id="stat-hs-dititipkan">0</div>
+            </div>
+            <div class="stat-card" style="border-left:4px solid #f59e0b;">
+                <span class="stat-label">Terjual Belum Disetor (Piutang)</span>
+                <div class="stat-value" style="color:#f59e0b;" id="stat-hs-piutang">Rp 0</div>
+                <small style="color:#94a3b8;" id="stat-hs-piutang-count">0 voucher</small>
+            </div>
+            <div class="stat-card" style="border-left:4px solid #16a34a;">
+                <span class="stat-label">Setoran Bulan Ini</span>
+                <div class="stat-value" style="color:#16a34a;" id="stat-hs-omzet">Rp 0</div>
+            </div>
+            <div class="stat-card" style="border-left:4px solid #6366f1;">
+                <span class="stat-label">Komisi Mitra / Voucher</span>
+                <div class="stat-value" style="color:#6366f1;" id="stat-hs-komisi">Rp 1.000</div>
+            </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <strong style="font-size:15px;"><i class="fa-solid fa-store"></i> Mitra / Warung Voucher</strong>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="cekVoucherTerpakaiUi()">
+                    <i class="fa-solid fa-magnifying-glass-chart"></i> Cek Terpakai</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="bukaFormMitraHotspot()">
+                    <i class="fa-solid fa-plus"></i> Tambah Mitra</button>
+            </div>
+        </div>
+
+        <!-- FORM TAMBAH / EDIT MITRA -->
+        <div class="card" id="box-form-mitra-hs" style="display:none; border-top:4px solid #0284c7; background:#f8fafc;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <strong id="title-form-mitra-hs" style="color:#0284c7; font-size:14px;">Tambah Mitra / Warung</strong>
+                <button type="button" class="btn btn-outline btn-sm" onclick="tutupFormMitraHotspot()"><i
+                        class="fa-solid fa-xmark"></i> Tutup</button>
+            </div>
+            <form id="formMitraHotspot" onsubmit="prosesSimpanMitraHotspot(event)">
+                <input type="hidden" id="hs-mitra-id" value="">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Nama Warung / Agen <span style="color:#dc2626;">*</span></label>
+                        <input type="text" id="hs-mitra-nama" placeholder="Contoh: Warung Mang Udin" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nama Pemilik</label>
+                        <input type="text" id="hs-mitra-pemilik" placeholder="Opsional">
+                    </div>
+                    <div class="form-group">
+                        <label>No. HP / WhatsApp</label>
+                        <input type="text" id="hs-mitra-hp" placeholder="08xxxxxxxxxx">
+                    </div>
+                    <div class="form-group">
+                        <label>Mode Kerja Sama</label>
+                        <select id="hs-mitra-mode">
+                            <option value="TITIP">TITIP (Konsinyasi — bayar yang laku)</option>
+                            <option value="BELI PUTUS">BELI PUTUS (bayar di muka saat ambil)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="hs-mitra-status">
+                            <option value="Aktif">Aktif</option>
+                            <option value="Nonaktif">Nonaktif</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="grid-column:1/-1;">
+                        <label>Alamat / Catatan</label>
+                        <input type="text" id="hs-mitra-catatan" placeholder="Alamat warung atau catatan lain">
+                    </div>
+                </div>
+                <div class="form-actions" style="margin-top:12px; display:flex; gap:10px;">
+                    <button type="submit" id="btn-submit-mitra-hs" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i>
+                        Simpan Mitra</button>
+                    <button type="button" class="btn btn-outline" onclick="tutupFormMitraHotspot()">Batal</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom:18px;">
+            <table class="hs-table">
+                <thead>
+                    <tr>
+                        <th>Warung / Pemilik</th>
+                        <th>Kontak</th>
+                        <th>Mode</th>
+                        <th>Status</th>
+                        <th>Titipan</th>
+                        <th>Piutang</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="tabel-hs-mitra">
+                    <tr>
+                        <td colspan="7" style="text-align:center; color:#94a3b8; padding:20px;">Belum ada mitra / warung.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <strong style="font-size:15px;"><i class="fa-solid fa-boxes-stacked"></i> Voucher Titipan &amp; Transaksi Mitra</strong>
+            <div class="hs-filter-actions" style="margin:0;">
+                <select id="filter-mitra-nama" onchange="renderTabelVoucherMitra()"
+                    style="padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px;">
+                    <option value="">Semua Mitra</option>
+                </select>
+                <select id="filter-mitra-status" onchange="renderTabelVoucherMitra()"
+                    style="padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px;">
+                    <option value="">Semua Status</option>
+                    <option value="DITITIPKAN">Dititipkan</option>
+                    <option value="TERJUAL">Terjual (Belum Disetor)</option>
+                    <option value="DISETOR">Disetor (Lunas)</option>
+                </select>
+                <button type="button" class="btn btn-primary btn-sm" onclick="buatSetoranMitraUi()">
+                    <i class="fa-solid fa-hand-holding-dollar"></i> Setor Terpilih</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="tarikVoucherMitraUi()">
+                    <i class="fa-solid fa-rotate-left"></i> Tarik ke Gudang</button>
+                <button type="button" class="btn btn-warning btn-sm" onclick="cetakDaftarTitipMitraUi()">
+                    <i class="fa-solid fa-print"></i> Cetak Daftar Titip</button>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table class="hs-table">
+                <thead>
+                    <tr>
+                        <th style="width:34px;"><input type="checkbox" id="chk-all-mitra-voucher"
+                                onchange="togglePilihSemuaVoucherMitra(this.checked)"></th>
+                        <th>Kode / Pass</th>
+                        <th>Profile</th>
+                        <th>Harga Jual / Setor</th>
+                        <th>Status Jual</th>
+                        <th>Mitra</th>
+                        <th>Tanggal</th>
+                    </tr>
+                </thead>
+                <tbody id="tabel-hs-mitra-voucher">
+                    <tr>
+                        <td colspan="7" style="text-align:center; color:#94a3b8; padding:20px;">Belum ada voucher yang dititipkan.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-top:18px;">
+            <strong style="font-size:15px;"><i class="fa-solid fa-receipt"></i> Riwayat Setoran Mitra</strong>
+        </div>
+        <div class="table-wrap" style="margin-top:10px;">
+            <table class="hs-table">
+                <thead>
+                    <tr>
+                        <th>ID &amp; Tanggal</th>
+                        <th>Mitra</th>
+                        <th>Jumlah Voucher</th>
+                        <th>Total Setoran</th>
+                        <th>Metode</th>
+                        <th>Kasir &amp; Catatan</th>
+                    </tr>
+                </thead>
+                <tbody id="tabel-hs-setoran">
+                    <tr>
+                        <td colspan="6" style="text-align:center; color:#94a3b8; padding:20px;">Belum ada setoran tercatat.</td>
                     </tr>
                 </tbody>
             </table>
@@ -9599,7 +9779,10 @@
         profiles: [],
         servers: [],
         actives: [],
-        hosts: []
+        hosts: [],
+        mitra: [],
+        setoran: [],
+        komisiMitra: 1000
     };
 
     function muatHalamanHotspot() {
@@ -9615,6 +9798,9 @@
                 stateHotspot.servers = res.servers || [];
                 stateHotspot.actives = res.actives || [];
                 stateHotspot.hosts = res.hosts || [];
+                stateHotspot.mitra = res.mitra || [];
+                stateHotspot.setoran = res.setoran || [];
+                stateHotspot.komisiMitra = (res.komisiMitra !== undefined && res.komisiMitra !== null) ? Number(res.komisiMitra) : 1000;
                 renderSemuaDataHotspot();
             })
             .withFailureHandler(function (err) {
@@ -9707,6 +9893,10 @@
         renderTabelActiveHotspot();
         renderTabelHostsHotspot();
         renderTabelProfilesHotspot();
+        renderMitraHotspot();
+        renderTabelVoucherMitra();
+        renderTabelSetoranHotspot();
+        updateStatistikMitraHotspot();
     }
 
     function updateStatistikHotspot() {
@@ -9767,6 +9957,33 @@
         });
         if (selBatch) selBatch.innerHTML = optBatch;
         if (selCetak) selCetak.innerHTML = optCetak || '<option value="">Belum ada voucher</option>';
+
+        // 4. Dropdown Mitra (kirim voucher & filter voucher mitra)
+        var selKirim = document.getElementById('hs-pilih-mitra-kirim');
+        var selFilterMitra = document.getElementById('filter-mitra-nama');
+        var optMitraAktif = '<option value="">— Pilih Mitra —</option>';
+        var optFilterMitra = '<option value="">Semua Mitra</option>';
+        for (var m = 0; m < stateHotspot.mitra.length; m++) {
+            var mm = stateHotspot.mitra[m];
+            var mId = String(mm[0]);
+            var mNama = String(mm[1] || '');
+            var mMode = String(mm[5] || 'TITIP');
+            var mSt = String(mm[6] || 'Aktif');
+            if (mSt === 'Aktif') {
+                optMitraAktif += '<option value="' + escHtml(mId) + '">' + escHtml(mNama) + ' (' + escHtml(mMode === 'BELI PUTUS' ? 'Beli Putus' : 'Titip') + ')</option>';
+            }
+            optFilterMitra += '<option value="' + escHtml(mId) + '">' + escHtml(mNama) + '</option>';
+        }
+        if (selKirim) {
+            var pilihKirimLama = selKirim.value;
+            selKirim.innerHTML = optMitraAktif;
+            if (pilihKirimLama) selKirim.value = pilihKirimLama;
+        }
+        if (selFilterMitra) {
+            var pilihFilterLama = selFilterMitra.value;
+            selFilterMitra.innerHTML = optFilterMitra;
+            if (pilihFilterLama) selFilterMitra.value = pilihFilterLama;
+        }
 
         updatePeringatanLimitHotspot();
     }
@@ -9843,12 +10060,7 @@
                 btn.disabled = false;
                 btn.innerHTML = asli;
                 if (res && res.paketData) {
-                    stateHotspot.vouchers = res.paketData.vouchers || [];
-                    stateHotspot.profiles = res.paketData.profiles || [];
-                    stateHotspot.servers = res.paketData.servers || [];
-                    stateHotspot.actives = res.paketData.actives || [];
-                    stateHotspot.hosts = res.paketData.hosts || [];
-                    renderSemuaDataHotspot();
+                    terapkanPaketDataHotspot(res.paketData);
                 }
                 tutupFormGenerateHotspot();
                 alert('Berhasil generate ' + (res.created ? res.created.length : 0) + ' voucher ke MikroTik! Batch: ' + res.idBatch);
@@ -9864,6 +10076,44 @@
             .generateVoucherHotspot(payload);
     }
 
+    function namaMitraHotspot(idMitra) {
+        var id = String(idMitra || '').trim();
+        if (!id) return '';
+        for (var i = 0; i < stateHotspot.mitra.length; i++) {
+            if (String(stateHotspot.mitra[i][0]).trim() === id) return String(stateHotspot.mitra[i][1] || id);
+        }
+        return id;
+    }
+
+    function badgeStatusJualHotspot(statusJualRaw) {
+        var st = String(statusJualRaw || 'GUDANG').trim().toUpperCase();
+        if (st === 'DITITIPKAN') return '<span class="tag" style="background:#e0f2fe; color:#0369a1;">DITITIPKAN</span>';
+        if (st === 'TERJUAL') return '<span class="tag" style="background:#fef3c7; color:#b45309;">TERJUAL</span>';
+        if (st === 'DISETOR') return '<span class="tag tag-aktif">DISETOR</span>';
+        return '<span class="tag" style="background:#f1f5f9; color:#475569;">GUDANG</span>';
+    }
+
+    function togglePilihSemuaVoucher(cek) {
+        var list = document.querySelectorAll('.hs-chk-voucher');
+        for (var i = 0; i < list.length; i++) {
+            if (list[i].disabled) continue;
+            // Hanya baris yang tampil (tidak tersembunyi oleh pagination)
+            var tr = list[i].closest ? list[i].closest('tr') : null;
+            if (tr && tr.style && tr.style.display === 'none') continue;
+            list[i].checked = !!cek;
+        }
+    }
+
+    function ambilKodeVoucherTerpilihHotspot(cls) {
+        var list = document.querySelectorAll('.' + cls + ':checked');
+        var arr = [];
+        for (var i = 0; i < list.length; i++) {
+            var k = String(list[i].value || '').trim();
+            if (k) arr.push(k);
+        }
+        return arr;
+    }
+
     function renderTabelVoucherHotspot() {
         var tb = document.getElementById('tabel-hs-voucher');
         if (!tb) return;
@@ -9874,17 +10124,21 @@
         var btnDelBatch = document.getElementById('btn-hapus-batch-hs');
         if (btnDelBatch) btnDelBatch.style.display = batchFilter ? 'inline-block' : 'none';
 
+        var chkAll = document.getElementById('chk-all-voucher');
+        if (chkAll) chkAll.checked = false;
+
         var filtered = stateHotspot.vouchers.filter(function (v) {
             if (batchFilter && v[0] !== batchFilter) return false;
             if (q) {
-                var gab = (v[0] + ' ' + v[1] + ' ' + v[3] + ' ' + v[8] + ' ' + (v[10] || '')).toLowerCase();
+                var namaMitra = namaMitraHotspot(v[11]);
+                var gab = (v[0] + ' ' + v[1] + ' ' + v[3] + ' ' + v[8] + ' ' + (v[10] || '') + ' ' + (v[12] || '') + ' ' + namaMitra).toLowerCase();
                 if (gab.indexOf(q) === -1) return false;
             }
             return true;
         });
 
         if (filtered.length === 0) {
-            tb.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:24px;">Tidak ada data voucher ditemukan.</td></tr>';
+            tb.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:24px;">Tidak ada data voucher ditemukan.</td></tr>';
             return;
         }
 
@@ -9908,12 +10162,25 @@
 
             var stBadge = '<span class="tag ' + stBadgeClass + '">' + escHtml(stRaw) + '</span>';
 
+            var statusJual = String(v[12] || 'GUDANG').trim().toUpperCase();
+            var badgeJual = badgeStatusJualHotspot(statusJual);
+            var namaMitra = namaMitraHotspot(v[11]);
+            var infoMitra = namaMitra ? ('<div style="font-size:11px; color:#475569; margin-top:3px;"><i class="fa-solid fa-store"></i> ' + escHtml(namaMitra) + '</div>') : '';
+
+            var bolehPilih = (statusJual === 'GUDANG');
+            var checkbox = '<input type="checkbox" class="hs-chk-voucher" value="' + escHtml(v[1]) + '" ' + (bolehPilih ? '' : 'disabled title="Bukan voucher GUDANG"') + '>';
+
             var passInfo = (v[1] === v[2])
                 ? '<span style="font-size:11px; color:#64748b;">(Kode Voucher)</span>'
                 : '<div style="font-size:12px; color:#475569;">Pass: <code>' + escHtml(v[2]) + '</code></div>';
 
+            var btnHapus = (statusJual === 'GUDANG')
+                ? '<button type="button" title="Hapus" class="btn btn-sm btn-danger" onclick="hapusSatuVoucher(\'' + escJsAttr(v[1]) + '\')"><i class="fa-solid fa-trash"></i> Hapus</button>'
+                : '<span style="font-size:11px; color:#64748b;"><i class="fa-solid fa-lock"></i> Voucher mitra</span>';
+
             html +=
                 '<tr class="hs-item-row ' + rowAccentClass + '">' +
+                '<td style="text-align:center;">' + checkbox + '</td>' +
                 '<td class="hs-col-kode" data-label="Kode User">' +
                 '<div class="hs-card-top">' +
                 '<div><code style="font-size:15px; font-weight:800; color:#0284c7; background:#e0f2fe; padding:3px 8px; border-radius:6px;">' + escHtml(v[1]) + '</code> ' + passInfo + '</div>' +
@@ -9923,9 +10190,9 @@
                 '<td class="hs-col-batch" data-label="Batch & Waktu"><strong>' + escHtml(v[0]) + '</strong><br><span style="font-size:11px; color:#64748b;">' + escHtml(v[9] || '-') + '</span></td>' +
                 '<td class="hs-col-prof" data-label="Profile"><span class="tag tag-VIP">' + escHtml(v[3]) + '</span><br><span style="font-size:11px; color:#64748b;">Server: ' + escHtml(v[7]) + '</span></td>' +
                 '<td class="hs-col-limit" data-label="Limit">Waktu: <strong>' + escHtml(v[4]) + '</strong><br>Kuota: <strong>' + escHtml(v[5]) + '</strong></td>' +
-                '<td class="hs-col-harga" data-label="Harga & Status"><strong>' + formatRupiah(v[6]) + '</strong><div class="hs-desktop-st" style="margin-top:3px;">' + stBadge + '</div><div style="font-size:11px; color:#64748b; margin-top:2px;">' + escHtml(v[8]) + '</div></td>' +
+                '<td class="hs-col-harga" data-label="Harga & Status"><strong>' + formatRupiah(v[6]) + '</strong><div class="hs-desktop-st" style="margin-top:3px;">' + stBadge + '</div><div style="font-size:11px; color:#64748b; margin-top:2px;">' + escHtml(v[8]) + '</div><div style="margin-top:4px;">' + badgeJual + '</div>' + infoMitra + '</td>' +
                 '<td class="hs-col-actions" data-label="Aksi"><div class="action-group">' +
-                '<button type="button" title="Hapus" class="btn btn-sm btn-danger" onclick="hapusSatuVoucher(\'' + escJsAttr(v[1]) + '\')"><i class="fa-solid fa-trash"></i> Hapus</button>' +
+                btnHapus +
                 '</div></td>' +
                 '</tr>';
         }
@@ -9934,21 +10201,32 @@
 
     function hapusSatuVoucher(kodeUser) {
         if (!confirm('Hapus voucher "' + kodeUser + '" dari MikroTik dan database?')) return;
-        google.script.run.withSuccessHandler(function (res) {
-            stateHotspot.vouchers = res.vouchers || [];
-            renderSemuaDataHotspot();
-        }).hapusSatuVoucherHotspot(kodeUser);
+        google.script.run
+            .withSuccessHandler(function (res) {
+                terapkanPaketDataHotspot(res);
+            })
+            .withFailureHandler(function (err) {
+                alert('Gagal menghapus voucher:\n' + err.message);
+            })
+            .hapusSatuVoucherHotspot(kodeUser);
     }
 
     function hapusBatchTerpilihHotspot() {
         var batchId = document.getElementById('filter-hs-batch').value;
         if (!batchId) return;
-        if (!confirm('PERINGATAN: Hapus seluruh voucher pada batch ' + batchId + ' dari MikroTik dan database?')) return;
-        google.script.run.withSuccessHandler(function (res) {
-            stateHotspot.vouchers = res.vouchers || [];
-            document.getElementById('filter-hs-batch').value = '';
-            renderSemuaDataHotspot();
-        }).hapusBatchVoucherHotspot(batchId);
+        if (!confirm('PERINGATAN: Hapus voucher GUDANG pada batch ' + batchId + ' dari MikroTik dan database?\n\nVoucher yang sudah dititipkan/terjual/disetor ke mitra tidak ikut dihapus.')) return;
+        google.script.run
+            .withSuccessHandler(function (res) {
+                document.getElementById('filter-hs-batch').value = '';
+                terapkanPaketDataHotspot(res);
+                if (res && res.batchDilewatiMitra) {
+                    alert(res.batchDilewatiMitra + ' voucher mitra dilewati (tidak dihapus karena bukan GUDANG).');
+                }
+            })
+            .withFailureHandler(function (err) {
+                alert('Gagal menghapus batch:\n' + err.message);
+            })
+            .hapusBatchVoucherHotspot(batchId);
     }
 
     // ==========================================
@@ -10361,18 +10639,505 @@
     }
 
     function eksekusiBersihkanKadaluarsa() {
-        if (!confirm('Sistem akan mengecek ke MikroTik dan menghapus SEMUA voucher yang masa aktifnya sudah habis atau kuota/waktunya sudah 0.\n\nLanjutkan?')) return;
+        if (!confirm('Sistem akan mengecek ke MikroTik dan menghapus SEMUA voucher GUDANG yang masa aktifnya sudah habis atau kuota/waktunya sudah 0.\n\nVoucher mitra (dititipkan/terjual/disetor) tidak ikut dihapus.\n\nLanjutkan?')) return;
 
         google.script.run
             .withSuccessHandler(function (res) {
-                stateHotspot.vouchers = res.vouchers || [];
-                renderSemuaDataHotspot();
-                alert('Selesai! Sebanyak ' + (res.dihapus || 0) + ' voucher kadaluarsa berhasil dibersihkan dari MikroTik dan database.');
+                if (res && res.paketData) terapkanPaketDataHotspot(res.paketData);
+                else {
+                    stateHotspot.vouchers = res.vouchers || [];
+                    renderSemuaDataHotspot();
+                }
+                alert('Selesai! Sebanyak ' + (res.dihapus || 0) + ' voucher kadaluarsa berhasil dibersihkan dari MikroTik dan database.' +
+                    (res.dilewatiMitra ? '\n' + res.dilewatiMitra + ' voucher mitra dilewati (tidak dihapus).' : ''));
             })
             .withFailureHandler(function (err) {
                 alert('Gagal membersihkan voucher kadaluarsa:\n' + err.message);
             })
             .bersihkanVoucherKadaluarsa();
+    }
+
+    // ============================================================
+    // MITRA / WARUNG & TITIP JUAL (KONSINYASI)
+    // ============================================================
+    function terapkanPaketDataHotspot(res) {
+        if (!res) return;
+        stateHotspot.vouchers = res.vouchers || [];
+        stateHotspot.profiles = res.profiles || [];
+        stateHotspot.servers = res.servers || [];
+        stateHotspot.actives = res.actives || [];
+        stateHotspot.hosts = res.hosts || [];
+        stateHotspot.mitra = res.mitra || [];
+        stateHotspot.setoran = res.setoran || [];
+        if (res.komisiMitra !== undefined && res.komisiMitra !== null) {
+            stateHotspot.komisiMitra = Number(res.komisiMitra) || 1000;
+        }
+        renderSemuaDataHotspot();
+    }
+
+    function hargaSetorVoucher(v) {
+        var h = Number(String(v[6] || 0).replace(/[^0-9]/g, '')) || 0;
+        var k = Number(stateHotspot.komisiMitra) || 1000;
+        return Math.max(0, h - k);
+    }
+
+    function hitungMitraStats() {
+        var peta = {};
+        for (var i = 0; i < stateHotspot.mitra.length; i++) {
+            peta[String(stateHotspot.mitra[i][0])] = { titip: 0, terjual: 0, piutang: 0 };
+        }
+        for (var j = 0; j < stateHotspot.vouchers.length; j++) {
+            var v = stateHotspot.vouchers[j];
+            var id = String(v[11] || '').trim();
+            if (!id || !peta[id]) continue;
+            var st = String(v[12] || 'GUDANG').trim().toUpperCase();
+            if (st === 'DITITIPKAN') peta[id].titip++;
+            else if (st === 'TERJUAL') {
+                peta[id].terjual++;
+                peta[id].piutang += hargaSetorVoucher(v);
+            }
+        }
+        return peta;
+    }
+
+    function updateStatistikMitraHotspot() {
+        var elTitip = document.getElementById('stat-hs-dititipkan');
+        var elPiutang = document.getElementById('stat-hs-piutang');
+        var elPiutangCount = document.getElementById('stat-hs-piutang-count');
+        var elOmzet = document.getElementById('stat-hs-omzet');
+        var elKomisi = document.getElementById('stat-hs-komisi');
+
+        var jmlTitip = 0, jmlTerjual = 0, piutang = 0;
+        for (var i = 0; i < stateHotspot.vouchers.length; i++) {
+            var v = stateHotspot.vouchers[i];
+            var st = String(v[12] || 'GUDANG').trim().toUpperCase();
+            if (st === 'DITITIPKAN') jmlTitip++;
+            else if (st === 'TERJUAL') { jmlTerjual++; piutang += hargaSetorVoucher(v); }
+        }
+
+        var bulanIni = new Date().toISOString().slice(0, 7);
+        var omzet = 0;
+        for (var k = 0; k < stateHotspot.setoran.length; k++) {
+            var s = stateHotspot.setoran[k];
+            if (String(s[1] || '').indexOf(bulanIni) === 0) {
+                omzet += Number(String(s[4] || '0').replace(/[^0-9]/g, '')) || 0;
+            }
+        }
+
+        if (elTitip) elTitip.innerText = jmlTitip;
+        if (elPiutang) elPiutang.innerText = formatRupiah(piutang);
+        if (elPiutangCount) elPiutangCount.innerText = jmlTerjual + ' voucher';
+        if (elOmzet) elOmzet.innerText = formatRupiah(omzet);
+        if (elKomisi) elKomisi.innerText = formatRupiah(stateHotspot.komisiMitra);
+    }
+
+    function renderMitraHotspot() {
+        var tb = document.getElementById('tabel-hs-mitra');
+        if (!tb) return;
+
+        if (stateHotspot.mitra.length === 0) {
+            tb.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:20px;">Belum ada mitra / warung. Klik "Tambah Mitra".</td></tr>';
+            return;
+        }
+
+        var stats = hitungMitraStats();
+        var html = '';
+        for (var i = 0; i < stateHotspot.mitra.length; i++) {
+            var m = stateHotspot.mitra[i];
+            var id = String(m[0] || '');
+            var nama = String(m[1] || '-');
+            var pemilik = String(m[2] || '');
+            var hp = String(m[3] || '');
+            var alamat = String(m[4] || '');
+            var mode = String(m[5] || 'TITIP').toUpperCase();
+            var status = String(m[6] || 'Aktif');
+            var st = stats[id] || { titip: 0, terjual: 0, piutang: 0 };
+
+            var modeBadge = mode === 'BELI PUTUS'
+                ? '<span class="tag" style="background:#fef3c7; color:#b45309;">BELI PUTUS</span>'
+                : '<span class="tag" style="background:#e0f2fe; color:#0369a1;">TITIP</span>';
+            var statusBadge = status === 'Aktif'
+                ? '<span class="tag tag-aktif">Aktif</span>'
+                : '<span class="tag tag-danger">Nonaktif</span>';
+
+            var kontak = (hp ? '<div>' + escHtml(hp) + '</div>' : '') + (alamat ? '<div style="font-size:11px; color:#64748b;">' + escHtml(alamat) + '</div>' : '');
+            if (!kontak) kontak = '<span style="color:#94a3b8;">-</span>';
+
+            var statTitip = String(st.titip) + ' voucher';
+            var statPiutang = st.terjual > 0
+                ? ('<strong style="color:#b45309;">' + formatRupiah(st.piutang) + '</strong><br><span style="font-size:11px; color:#64748b;">' + st.terjual + ' voucher</span>')
+                : '<span style="color:#94a3b8;">Rp 0</span>';
+
+            html +=
+                '<tr>' +
+                '<td data-label="Warung"><strong>' + escHtml(nama) + '</strong>' + (pemilik ? '<br><span style="font-size:11px; color:#64748b;">' + escHtml(pemilik) + '</span>' : '') + '</td>' +
+                '<td data-label="Kontak" style="font-size:12px;">' + kontak + '</td>' +
+                '<td data-label="Mode">' + modeBadge + '</td>' +
+                '<td data-label="Status">' + statusBadge + '</td>' +
+                '<td data-label="Titipan">' + statTitip + '</td>' +
+                '<td data-label="Piutang">' + statPiutang + '</td>' +
+                '<td data-label="Aksi"><div class="action-group">' +
+                '<button type="button" title="Edit" class="btn btn-sm btn-edit" onclick="editMitraHotspot(\'' + escJsAttr(id) + '\')"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
+                '<button type="button" title="Hapus" class="btn btn-sm btn-danger" onclick="hapusMitraHotspotUi(\'' + escJsAttr(id) + '\', \'' + escJsAttr(nama) + '\')"><i class="fa-solid fa-trash"></i> Hapus</button>' +
+                '</div></td>' +
+                '</tr>';
+        }
+        tb.innerHTML = html;
+    }
+
+    function renderTabelVoucherMitra() {
+        var tb = document.getElementById('tabel-hs-mitra-voucher');
+        if (!tb) return;
+        var selMitra = document.getElementById('filter-mitra-nama');
+        var selStatus = document.getElementById('filter-mitra-status');
+        var fMitra = selMitra ? selMitra.value : '';
+        var fStatus = selStatus ? selStatus.value : '';
+        var chkAll = document.getElementById('chk-all-mitra-voucher');
+        if (chkAll) chkAll.checked = false;
+
+        var list = stateHotspot.vouchers.filter(function (v) {
+            var sj = String(v[12] || 'GUDANG').trim().toUpperCase();
+            if (sj === 'GUDANG') return false;
+            if (fMitra && String(v[11] || '').trim() !== fMitra) return false;
+            if (fStatus && sj !== fStatus) return false;
+            return true;
+        });
+
+        if (list.length === 0) {
+            tb.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:20px;">Belum ada voucher mitra sesuai filter.</td></tr>';
+            return;
+        }
+
+        var html = '';
+        for (var i = 0; i < list.length; i++) {
+            var v = list[i];
+            var sj = String(v[12] || 'GUDANG').trim().toUpperCase();
+            var bisaPilih = (sj === 'DITITIPKAN' || sj === 'TERJUAL');
+            var chk = '<input type="checkbox" class="hs-chk-mitra-voucher" value="' + escHtml(v[1]) + '" ' + (bisaPilih ? '' : 'disabled') + '>';
+            var tglInfo = 'Titip: ' + escHtml(v[13] || '-');
+            if (v[14]) tglInfo += '<br>Pakai: ' + escHtml(v[14]);
+            if (v[15]) tglInfo += '<br>Setor: ' + escHtml(v[15]);
+
+            var hargaSel = formatRupiah(v[6]);
+            var hargaSetor = formatRupiah(hargaSetorVoucher(v));
+
+            html +=
+                '<tr>' +
+                '<td style="text-align:center;">' + chk + '</td>' +
+                '<td data-label="Kode"><code style="font-weight:700; color:#0284c7;">' + escHtml(v[1]) + '</code>' +
+                (v[1] !== v[2] ? '<br><span style="font-size:11px; color:#64748b;">Pass: ' + escHtml(v[2]) + '</span>' : '') + '</td>' +
+                '<td data-label="Profile"><span class="tag tag-VIP">' + escHtml(v[3]) + '</span><br><span style="font-size:11px; color:#64748b;">' + escHtml(v[4]) + ' / ' + escHtml(v[5]) + '</span></td>' +
+                '<td data-label="Harga">' + hargaSel + '<br><span style="font-size:11px; color:#64748b;">Setor: ' + hargaSetor + '</span></td>' +
+                '<td data-label="Status Jual">' + badgeStatusJualHotspot(sj) + '</td>' +
+                '<td data-label="Mitra">' + escHtml(namaMitraHotspot(v[11]) || '-') + '</td>' +
+                '<td data-label="Tanggal" style="font-size:11px; color:#475569;">' + tglInfo + '</td>' +
+                '</tr>';
+        }
+        tb.innerHTML = html;
+    }
+
+    function renderTabelSetoranHotspot() {
+        var tb = document.getElementById('tabel-hs-setoran');
+        if (!tb) return;
+        if (stateHotspot.setoran.length === 0) {
+            tb.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:20px;">Belum ada setoran tercatat.</td></tr>';
+            return;
+        }
+        var html = '';
+        for (var i = 0; i < stateHotspot.setoran.length; i++) {
+            var s = stateHotspot.setoran[i];
+            var namaM = namaMitraHotspot(s[2]);
+            html +=
+                '<tr>' +
+                '<td data-label="ID"><strong>' + escHtml(s[0]) + '</strong><br><span style="font-size:11px; color:#64748b;">' + escHtml(s[1]) + '</span></td>' +
+                '<td data-label="Mitra">' + escHtml(namaM || s[2] || '-') + '</td>' +
+                '<td data-label="Jumlah">' + escHtml(s[3]) + ' voucher</td>' +
+                '<td data-label="Total"><strong style="color:#16a34a;">' + formatRupiah(s[4]) + '</strong></td>' +
+                '<td data-label="Metode">' + escHtml(s[5] || '-') + '</td>' +
+                '<td data-label="Kasir" style="font-size:12px;">' + escHtml(s[6] || '-') + (s[7] ? ' • ' + escHtml(s[7]) : '') + '</td>' +
+                '</tr>';
+        }
+        tb.innerHTML = html;
+    }
+
+    function togglePilihSemuaVoucherMitra(cek) {
+        var list = document.querySelectorAll('.hs-chk-mitra-voucher');
+        for (var i = 0; i < list.length; i++) {
+            if (!list[i].disabled) list[i].checked = !!cek;
+        }
+    }
+
+    // ---- FORM MITRA ----
+    function bukaFormMitraHotspot() {
+        document.getElementById('title-form-mitra-hs').innerText = 'Tambah Mitra / Warung';
+        document.getElementById('formMitraHotspot').reset();
+        document.getElementById('hs-mitra-id').value = '';
+        document.getElementById('hs-mitra-mode').value = 'TITIP';
+        document.getElementById('hs-mitra-status').value = 'Aktif';
+        document.getElementById('box-form-mitra-hs').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function tutupFormMitraHotspot() {
+        document.getElementById('box-form-mitra-hs').style.display = 'none';
+    }
+
+    function editMitraHotspot(idMitra) {
+        var m = stateHotspot.mitra.filter(function (x) { return String(x[0]) === String(idMitra); })[0];
+        if (!m) return;
+        document.getElementById('title-form-mitra-hs').innerText = 'Edit Mitra: ' + m[1];
+        document.getElementById('hs-mitra-id').value = m[0];
+        document.getElementById('hs-mitra-nama').value = m[1] || '';
+        document.getElementById('hs-mitra-pemilik').value = m[2] || '';
+        document.getElementById('hs-mitra-hp').value = m[3] || '';
+        document.getElementById('hs-mitra-mode').value = String(m[5] || 'TITIP').toUpperCase() === 'BELI PUTUS' ? 'BELI PUTUS' : 'TITIP';
+        document.getElementById('hs-mitra-status').value = m[6] || 'Aktif';
+        document.getElementById('hs-mitra-catatan').value = m[7] || '';
+        document.getElementById('box-form-mitra-hs').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function prosesSimpanMitraHotspot(e) {
+        e.preventDefault();
+        var btn = document.getElementById('btn-submit-mitra-hs');
+        var asli = btn ? btn.innerHTML : '';
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...'; }
+
+        var payload = {
+            id_mitra: document.getElementById('hs-mitra-id').value.trim(),
+            nama_warung: document.getElementById('hs-mitra-nama').value.trim(),
+            pemilik: document.getElementById('hs-mitra-pemilik').value.trim(),
+            no_hp: document.getElementById('hs-mitra-hp').value.trim(),
+            mode: document.getElementById('hs-mitra-mode').value,
+            status: document.getElementById('hs-mitra-status').value,
+            catatan: document.getElementById('hs-mitra-catatan').value.trim()
+        };
+
+        if (!payload.nama_warung) {
+            if (btn) { btn.disabled = false; btn.innerHTML = asli; }
+            return alert('Nama warung wajib diisi.');
+        }
+
+        google.script.run
+            .withSuccessHandler(function (res) {
+                if (btn) { btn.disabled = false; btn.innerHTML = asli; }
+                terapkanPaketDataHotspot(res);
+                tutupFormMitraHotspot();
+                alert('Mitra berhasil disimpan.');
+            })
+            .withFailureHandler(function (err) {
+                if (btn) { btn.disabled = false; btn.innerHTML = asli; }
+                alert('Gagal menyimpan mitra:\n' + err.message);
+            })
+            .simpanMitraHotspot(payload);
+    }
+
+    function hapusMitraHotspotUi(idMitra, nama) {
+        if (!confirm('Hapus mitra "' + nama + '"?\n\nMitra yang masih punya voucher dititipkan/terjual tidak dapat dihapus.')) return;
+        google.script.run
+            .withSuccessHandler(function (res) {
+                terapkanPaketDataHotspot(res);
+            })
+            .withFailureHandler(function (err) {
+                alert('Gagal menghapus mitra:\n' + err.message);
+            })
+            .hapusMitraHotspot(idMitra);
+    }
+
+    // ---- KIRIM / TITIP VOUCHER ----
+    function kirimVoucherTerpilihKeMitra() {
+        var kode = ambilKodeVoucherTerpilihHotspot('hs-chk-voucher');
+        if (kode.length === 0) return alert('Pilih minimal satu voucher GUDANG (centang kotak di kolom pertama).');
+        var idMitra = document.getElementById('hs-pilih-mitra-kirim').value;
+        if (!idMitra) return alert('Pilih mitra tujuan terlebih dahulu.');
+
+        var mitra = stateHotspot.mitra.filter(function (m) { return String(m[0]) === idMitra; })[0];
+        if (!mitra) return alert('Mitra tidak ditemukan.');
+        var mode = String(mitra[5] || 'TITIP').toUpperCase();
+
+        var totalSetor = 0;
+        for (var i = 0; i < stateHotspot.vouchers.length; i++) {
+            var v = stateHotspot.vouchers[i];
+            if (kode.indexOf(String(v[1])) !== -1) totalSetor += hargaSetorVoucher(v);
+        }
+
+        var pesan = mode === 'BELI PUTUS'
+            ? 'Mode BELI PUTUS untuk mitra "' + mitra[1] + '".\n\n' + kode.length + ' voucher akan diserahkan dan langsung dibayar di muka.\nTotal setoran: ' + formatRupiah(totalSetor) + '\n\nVoucher akan berstatus DISETOR seketika. Lanjutkan?'
+            : 'Titipkan ' + kode.length + ' voucher ke mitra "' + mitra[1] + '"?\n\nStatus voucher menjadi DITITIPKAN (belum ditagih).\nNilai setor bila laku: ' + formatRupiah(totalSetor);
+
+        if (!confirm(pesan)) return;
+
+        google.script.run
+            .withSuccessHandler(function (res) {
+                terapkanPaketDataHotspot(res);
+                alert(kode.length + ' voucher berhasil ' + (mode === 'BELI PUTUS' ? 'dijual (BELI PUTUS) ke ' : 'dititipkan ke ') + mitra[1] + '.');
+            })
+            .withFailureHandler(function (err) {
+                alert('Gagal mengirim voucher ke mitra:\n' + err.message);
+            })
+            .kirimVoucherKeMitra({ id_mitra: idMitra, kode: kode });
+    }
+
+    // ---- CEK TERPAKAI DI ROUTER ----
+    function cekVoucherTerpakaiUi() {
+        var idMitra = document.getElementById('filter-mitra-nama').value || '';
+        var teks = idMitra
+            ? 'Periksa router untuk voucher dititipkan milik mitra terpilih dan tandai yang sudah terpakai (Online/Expired) sebagai TERJUAL?'
+            : 'Periksa router untuk SEMUA voucher berstatus DITITIPKAN dan tandai yang sudah terpakai (Online/Expired) sebagai TERJUAL?';
+        if (!confirm(teks + '\n\nVoucher yang terdeteksi terpakai akan masuk daftar Terjual (piutang) dan siap disetor.')) return;
+
+        google.script.run
+            .withSuccessHandler(function (res) {
+                if (res && res.paketData) terapkanPaketDataHotspot(res.paketData);
+                var pesan = 'Selesai memeriksa router.\n\nDitandai TERJUAL: ' + (res.ditandai || 0) + ' voucher.';
+                if (res.perluCek) {
+                    pesan += '\n\nPerlu dicek manual (hilang dari router): ' + res.perluCek + ' voucher';
+                    if (res.daftarPerluCek && res.daftarPerluCek.length) {
+                        pesan += '\n' + res.daftarPerluCek.slice(0, 10).join(', ') + (res.perluCek > 10 ? ', ...' : '');
+                    }
+                }
+                alert(pesan);
+            })
+            .withFailureHandler(function (err) {
+                alert('Gagal cek voucher terpakai:\n' + err.message);
+            })
+            .deteksiVoucherTerpakaiHotspot({ id_mitra: idMitra });
+    }
+
+    // ---- SETORAN ----
+    function buatSetoranMitraUi() {
+        var kode = ambilKodeVoucherTerpilihHotspot('hs-chk-mitra-voucher');
+        if (kode.length === 0) return alert('Centang voucher berstatus TERJUAL (atau DITITIPKAN yang disetor) di tabel voucher mitra.');
+
+        var idMitra = '';
+        var total = 0;
+        var kodeTerjual = [];
+        var daftarTerpilih = [];
+        for (var i = 0; i < stateHotspot.vouchers.length; i++) {
+            var v = stateHotspot.vouchers[i];
+            if (kode.indexOf(String(v[1])) === -1) continue;
+            var sj = String(v[12] || '').trim().toUpperCase();
+            if (sj !== 'TERJUAL' && sj !== 'DITITIPKAN') continue;
+            var idv = String(v[11] || '').trim();
+            if (!idv) continue;
+            if (idMitra && idv !== idMitra) return alert('Pilih voucher dari satu mitra yang sama.');
+            idMitra = idv;
+            kodeTerjual.push(String(v[1]));
+            total += hargaSetorVoucher(v);
+            daftarTerpilih.push(v);
+        }
+        if (!idMitra || kodeTerjual.length === 0) return alert('Tidak ada voucher yang bisa disetor pada pilihan Anda.');
+
+        var namaM = namaMitraHotspot(idMitra);
+        if (!confirm('Setoran dari mitra "' + namaM + '".\n\nJumlah voucher: ' + kodeTerjual.length + '\nTotal setoran: ' + formatRupiah(total) + '\n\nTandai voucher sebagai DISETOR (Lunas)?')) return;
+
+        var metode = prompt('Metode setoran (Tunai / Transfer / QRIS):', 'Tunai');
+        if (metode === null) return;
+        metode = String(metode || 'Tunai').trim() || 'Tunai';
+
+        google.script.run
+            .withSuccessHandler(function (res) {
+                terapkanPaketDataHotspot(res);
+                alert('Setoran tercatat: ' + kodeTerjual.length + ' voucher, total ' + formatRupiah(total) + '.');
+            })
+            .withFailureHandler(function (err) {
+                alert('Gagal mencatat setoran:\n' + err.message);
+            })
+            .buatSetoranHotspot({ id_mitra: idMitra, kode: kodeTerjual, metode: metode });
+    }
+
+    // ---- TARIK / RETUR KE GUDANG ----
+    function tarikVoucherMitraUi() {
+        var kode = ambilKodeVoucherTerpilihHotspot('hs-chk-mitra-voucher');
+        if (kode.length === 0) return alert('Centang voucher berstatus DITITIPKAN yang akan ditarik ke gudang.');
+
+        var bisa = [];
+        var ditolak = 0;
+        for (var i = 0; i < stateHotspot.vouchers.length; i++) {
+            var v = stateHotspot.vouchers[i];
+            if (kode.indexOf(String(v[1])) === -1) continue;
+            var sj = String(v[12] || '').trim().toUpperCase();
+            if (sj === 'DITITIPKAN') bisa.push(String(v[1])); else ditolak++;
+        }
+        if (bisa.length === 0) return alert('Hanya voucher berstatus DITITIPKAN yang dapat ditarik. Voucher TERJUAL/DISETOR tidak bisa ditarik.');
+        var pesan = 'Tarik ' + bisa.length + ' voucher kembali ke GUDANG?';
+        if (ditolak) pesan += '\n(' + ditolak + ' voucher lain diabaikan karena sudah TERJUAL/DISETOR)';
+        if (!confirm(pesan)) return;
+
+        google.script.run
+            .withSuccessHandler(function (res) {
+                terapkanPaketDataHotspot(res);
+                alert(bisa.length + ' voucher berhasil ditarik ke gudang.');
+            })
+            .withFailureHandler(function (err) {
+                alert('Gagal menarik voucher:\n' + err.message);
+            })
+            .tarikVoucherKeGudang({ kode: bisa });
+    }
+
+    // ---- CETAK DAFTAR TITIP ----
+    function cetakDaftarTitipMitraUi() {
+        var idMitra = document.getElementById('filter-mitra-nama').value;
+        if (!idMitra) return alert('Pilih mitra pada dropdown filter "Semua Mitra" terlebih dahulu.');
+
+        var mitra = stateHotspot.mitra.filter(function (m) { return String(m[0]) === idMitra; })[0];
+        if (!mitra) return alert('Mitra tidak ditemukan.');
+
+        var list = stateHotspot.vouchers.filter(function (v) {
+            return String(v[11] || '').trim() === idMitra && String(v[12] || '').trim().toUpperCase() === 'DITITIPKAN';
+        });
+        if (list.length === 0) return alert('Tidak ada voucher DITITIPKAN untuk mitra ini.');
+
+        var totalJual = 0, totalSetor = 0;
+        var rowsHtml = '';
+        for (var i = 0; i < list.length; i++) {
+            var v = list[i];
+            var hj = Number(String(v[6] || 0).replace(/[^0-9]/g, '')) || 0;
+            var hs = hargaSetorVoucher(v);
+            totalJual += hj; totalSetor += hs;
+            rowsHtml += '<tr>' +
+                '<td style="text-align:center;">' + (i + 1) + '</td>' +
+                '<td style="font-family:monospace; font-weight:700;">' + escHtml(v[1]) + '</td>' +
+                '<td style="font-family:monospace;">' + escHtml(v[2]) + '</td>' +
+                '<td>' + escHtml(v[3]) + '</td>' +
+                '<td>' + escHtml(v[4]) + ' / ' + escHtml(v[5]) + '</td>' +
+                '<td style="text-align:right;">' + formatRupiah(hj) + '</td>' +
+                '<td style="text-align:right;">' + formatRupiah(hs) + '</td>' +
+                '</tr>';
+        }
+
+        var tanggal = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+        var html = '<html><head><title>Daftar Titip Voucher</title><style>' +
+            'body{font-family:Arial,sans-serif;margin:14mm;color:#0f172a;}' +
+            'h2{margin:0 0 2mm;} .sub{font-size:12px;color:#475569;margin-bottom:6mm;}' +
+            'table{width:100%;border-collapse:collapse;font-size:12px;} th,td{border:1px solid #cbd5e1;padding:5px 6px;}' +
+            'th{background:#f1f5f9;text-align:left;} tfoot td{font-weight:700;background:#f8fafc;}' +
+            '.info{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6mm;gap:10px;}' +
+            '.box{border:1px solid #cbd5e1;border-radius:6px;padding:8px 10px;}' +
+            '@media print{@page{margin:10mm;}}' +
+            '</style></head><body>' +
+            '<h2>Daftar Titip Voucher Hotspot</h2>' +
+            '<div class="sub">Tanggal: ' + tanggal + '</div>' +
+            '<div class="info">' +
+            '<div class="box"><b>' + escHtml(mitra[1] || '-') + '</b>' + (mitra[2] ? '<br>Pemilik: ' + escHtml(mitra[2]) : '') + (mitra[3] ? '<br>HP: ' + escHtml(mitra[3]) : '') + '</div>' +
+            '<div class="box">Jumlah voucher: <b>' + list.length + '</b><br>Nilai jual: <b>' + formatRupiah(totalJual) + '</b><br>Nilai setor (jual &minus; komisi ' + formatRupiah(stateHotspot.komisiMitra) + '): <b>' + formatRupiah(totalSetor) + '</b></div>' +
+            '</div>' +
+            '<table><thead><tr><th>No</th><th>Kode</th><th>Password</th><th>Profile</th><th>Limit</th><th style="text-align:right;">Harga Jual</th><th style="text-align:right;">Setoran</th></tr></thead>' +
+            '<tbody>' + rowsHtml + '</tbody>' +
+            '<tfoot><tr><td colspan="5" style="text-align:right;">Total</td><td style="text-align:right;">' + formatRupiah(totalJual) + '</td><td style="text-align:right;">' + formatRupiah(totalSetor) + '</td></tr></tfoot>' +
+            '</table>' +
+            '<p style="font-size:11px;color:#64748b;margin-top:8mm;">Voucher dititipkan dan tetap milik kami. Pembayaran hanya untuk voucher yang terjual. Harga jual di voucher sudah termasuk komisi mitra ' + formatRupiah(stateHotspot.komisiMitra) + ' per voucher.</p>' +
+            '<div style="display:flex;justify-content:space-between;margin-top:14mm;font-size:12px;">' +
+            '<div>Tanda terima Mitra:<br><br><br>____________________</div>' +
+            '<div>Admin:<br><br><br>____________________</div>' +
+            '</div>' +
+            '</body></html>';
+
+        var win = window.open('', '_blank', 'width=900,height=700');
+        win.document.write(html);
+        win.document.close();
+        win.focus();
+        setTimeout(function () { win.print(); }, 400);
     }
 </script>
   <script>
