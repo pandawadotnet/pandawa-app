@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261228-011827";
+  var CURRENT_BUILD = "20261228-020206";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-011827">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-011827">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-020206">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-020206">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4389,7 +4389,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-011827" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-020206" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -4475,7 +4475,7 @@
   <!-- SIDEBAR KIRI -->
   <div class="sidebar" id="sidebar">
     <div class="brand brand-logo-wrap">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-011827" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-020206" crossorigin="anonymous"
         alt="Logo Pandawa">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
         style="position:absolute; right:12px; top:12px;"><i class="fa-solid fa-xmark"></i></button>
@@ -5048,10 +5048,14 @@
                 </div>
 
                 <div class="form-group">
-                    <label>User Profile (Paket Bandwidth & Masa Aktif)</label>
-                    <select id="hs-gen-profile" required onchange="updatePeringatanLimitHotspot()">
+                    <label>User Profile (Paket Bandwidth &amp; Masa Aktif)</label>
+                    <select id="hs-gen-profile" required onchange="perbaruiInfoMasaAktifHotspot()">
                         <option value="">-- Memuat Profile MikroTik --</option>
                     </select>
+                    <div id="hs-info-validity" class="form-hint" style="margin-top:6px;">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>Masa aktif voucher mengikuti Masa Aktif profile yang dipilih.</span>
+                    </div>
                 </div>
 
                 <div class="form-group">
@@ -5080,18 +5084,6 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Batas Durasi Online (Time Limit - Opsional)</label>
-                    <input type="text" id="hs-gen-timelimit" placeholder="Contoh: 3h, 6h, 1d (Kosong = Ikut Validity)"
-                        oninput="updatePeringatanLimitHotspot()">
-                    <div class="form-hint">
-                        <i class="fa-solid fa-circle-info"></i>
-                        <span>Kosongkan untuk hitung mundur sejak login pertama (mengikuti Masa Aktif profile).
-                            Isi hanya untuk membatasi total waktu online &mdash; hitungan berhenti saat user
-                            logout.</span>
-                    </div>
-                </div>
-
-                <div class="form-group">
                     <label>Batas Kuota (Data Limit MB - Opsional)</label>
                     <input type="number" id="hs-gen-datalimit"
                         placeholder="Contoh: 1024 untuk 1GB (Kosong = Unlimited)">
@@ -5106,14 +5098,6 @@
                     <label>Keterangan / Nama Agen / Blok</label>
                     <input type="text" id="hs-gen-komentar" placeholder="Contoh: Warung Mang Udin / Pos Ronda">
                 </div>
-            </div>
-
-            <div id="hs-warning-limit" class="hs-alert-warn">
-                <i class="fa-solid fa-triangle-exclamation"></i>
-                <div><strong>Time Limit dan Masa Aktif aktif bersamaan.</strong> Voucher ini akan punya dua batas:
-                    hitungan waktu online (<span id="hs-warn-tl">-</span>) dan hitungan sejak login pertama (<span
-                        id="hs-warn-val">-</span>). Masa Aktif biasanya habis lebih dulu, sehingga Time Limit menjadi
-                    mubazir.</div>
             </div>
 
             <div class="form-actions" style="margin-top:16px; display:flex; gap:10px;">
@@ -5160,13 +5144,14 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Masa Aktif / Validity (Sejak Login Pertama)</label>
+                    <label>Masa Aktif / Validity (Sejak Login Pertama) <span class="req">*</span></label>
                     <input type="text" id="hs-prof-validity"
                         placeholder="Contoh: 3h, 6h, 1d, 7d, 30d">
                     <div class="form-hint">
                         <i class="fa-solid fa-circle-info"></i>
-                        <span>Dihitung sejak login pertama dan terus berjalan walau user offline. Contoh voucher
-                            4 jam: isi <strong>4h</strong> di sini, lalu kosongkan Time Limit saat generate.</span>
+                        <span><strong>Wajib diisi</strong> untuk voucher berbasis waktu. Dihitung sejak login pertama
+                            dan terus berjalan walau user offline. Contoh voucher 4 jam: isi <strong>4h</strong> di
+                            sini.</span>
                     </div>
                 </div>
                 <div class="form-group">
@@ -5241,6 +5226,13 @@
                     onclick="hapusBatchTerpilihHotspot()"><i class="fa-solid fa-trash-can"></i> Hapus Batch
                     Terpilih</button>
             </div>
+        </div>
+
+        <div style="font-size:11.5px; color:#64748b; margin:-4px 0 10px;">
+            <i class="fa-solid fa-circle-info"></i>
+            <strong>Waktu</strong> = masa aktif profile (dihitung sejak login pertama, berjalan walau offline).
+            Voucher bertanda <span class="tag" style="background:#ffedd5; color:#c2410c; font-size:10px;">Lama</span>
+            masih memakai Time Limit per-voucher (berhenti saat logout).
         </div>
 
         <div class="table-wrap">
@@ -9782,7 +9774,8 @@
         hosts: [],
         mitra: [],
         setoran: [],
-        komisiMitra: 1000
+        komisiMitra: 1000,
+        validityProfile: {}
     };
 
     function muatHalamanHotspot() {
@@ -9800,6 +9793,7 @@
                 stateHotspot.hosts = res.hosts || [];
                 stateHotspot.mitra = res.mitra || [];
                 stateHotspot.setoran = res.setoran || [];
+                stateHotspot.validityProfile = res.validityProfile || {};
                 stateHotspot.komisiMitra = (res.komisiMitra !== undefined && res.komisiMitra !== null) ? Number(res.komisiMitra) : 1000;
                 renderSemuaDataHotspot();
             })
@@ -9868,21 +9862,31 @@
         return prof ? ekstrakValidityProfile(prof) : '';
     }
 
-    // Tampilkan peringatan jika Time Limit dan Masa Aktif profile aktif bersamaan
-    function updatePeringatanLimitHotspot() {
-        var box = document.getElementById('hs-warning-limit');
-        var tlEl = document.getElementById('hs-gen-timelimit');
-        if (!box || !tlEl) return;
+    // Info masa aktif di bawah dropdown profile pada form Generate.
+    // Voucher mengikuti Masa Aktif profile (dihitung sejak login pertama).
+    function perbaruiInfoMasaAktifHotspot() {
+        var box = document.getElementById('hs-info-validity');
+        if (!box) return;
 
-        var tl = String(tlEl.value || '').trim();
-        var val = getValidityProfileTerpilih();
+        var sel = document.getElementById('hs-gen-profile');
+        var nama = sel ? String(sel.value || '') : '';
+        if (!nama) {
+            box.style.color = '';
+            box.innerHTML = '<i class="fa-solid fa-circle-info"></i><span>Masa aktif voucher mengikuti Masa Aktif profile yang dipilih.</span>';
+            return;
+        }
 
-        if (tl && val) {
-            document.getElementById('hs-warn-tl').innerText = tl;
-            document.getElementById('hs-warn-val').innerText = val;
-            box.classList.add('show');
+        var prof = stateHotspot.profiles.find(function (p) { return p.name === nama; });
+        var info = prof ? ekstrakInfoProfileMikhmon(prof) : { validity: '', expired_mode: '0' };
+        var valid = info && info.expired_mode !== '0' && info.validity;
+
+        if (valid) {
+            box.style.color = '#15803d';
+            box.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>Masa aktif voucher: <strong>' +
+                escHtml(info.validity) + '</strong> — dihitung sejak login pertama, terus berjalan walau offline.</span>';
         } else {
-            box.classList.remove('show');
+            box.style.color = '#dc2626';
+            box.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i><span>Profile ini belum memiliki Masa Aktif. Pilih profile lain, atau atur dulu (Expired Mode + Masa Aktif) di tab User Profiles.</span>';
         }
     }
 
@@ -9985,7 +9989,7 @@
             if (pilihFilterLama) selFilterMitra.value = pilihFilterLama;
         }
 
-        updatePeringatanLimitHotspot();
+        perbaruiInfoMasaAktifHotspot();
     }
 
     function gantiTabHotspot(tabName) {
@@ -10013,7 +10017,7 @@
     function bukaFormGenerateHotspot() {
         document.getElementById('box-form-profile-hs').style.display = 'none';
         document.getElementById('box-form-generate-hs').style.display = 'block';
-        updatePeringatanLimitHotspot();
+        perbaruiInfoMasaAktifHotspot();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -10024,16 +10028,17 @@
     function prosesGenerateVoucher(e) {
         e.preventDefault();
 
-        // Peringatan: Time Limit dan Masa Aktif profile aktif bersamaan
-        var tlCek = String(document.getElementById('hs-gen-timelimit').value || '').trim();
-        var valCek = getValidityProfileTerpilih();
-        if (tlCek && valCek) {
-            var lanjut = confirm(
-                'Time Limit (' + tlCek + ') dan Masa Aktif profile (' + valCek + ') akan aktif bersamaan.\n\n' +
-                'Voucher akan punya dua batas sekaligus. Masa Aktif biasanya habis lebih dulu, sehingga Time Limit menjadi mubazir.\n\n' +
-                'Lanjut generate?'
-            );
-            if (!lanjut) return;
+        // Voucher mengikuti Masa Aktif profile. Tolak jika profile belum punya.
+        var namaProfile = String(document.getElementById('hs-gen-profile').value || '').trim();
+        if (!namaProfile) {
+            alert('Pilih User Profile terlebih dahulu.');
+            return;
+        }
+        var profTerpilih = stateHotspot.profiles.find(function (p) { return p.name === namaProfile; });
+        var infoProf = profTerpilih ? ekstrakInfoProfileMikhmon(profTerpilih) : { validity: '', expired_mode: '0' };
+        if (!infoProf.validity || infoProf.expired_mode === '0') {
+            alert('Profile "' + namaProfile + '" belum memiliki Masa Aktif.\n\nAtur dulu di tab User Profiles (Expired Mode + Masa Aktif, contoh 4h / 1d), agar voucher tidak berlaku selamanya.');
+            return;
         }
 
         var btn = document.getElementById('btn-submit-gen-hs');
@@ -10049,7 +10054,6 @@
             prefix: document.getElementById('hs-gen-prefix').value,
             panjang: document.getElementById('hs-gen-panjang').value,
             karakter: document.getElementById('hs-gen-karakter').value,
-            time_limit: document.getElementById('hs-gen-timelimit').value,
             data_limit_mb: document.getElementById('hs-gen-datalimit').value,
             harga: document.getElementById('hs-gen-harga').value,
             komentar: document.getElementById('hs-gen-komentar').value
@@ -10076,8 +10080,47 @@
             .generateVoucherHotspot(payload);
     }
 
-    function namaMitraHotspot(idMitra) {
-        var id = String(idMitra || '').trim();
+    // Masa aktif efektif dari profile (dikirim server di validityProfile).
+    function validityProfileHotspot(namaProfile) {
+        var map = stateHotspot.validityProfile || {};
+        return String(map[String(namaProfile || '').trim()] || '');
+    }
+
+    // Label kolom Limit voucher.
+    // Waktu mengikuti Masa Aktif profile (berjalan sejak login pertama).
+    // Voucher lama yang masih memakai Time Limit per-voucher diberi tanda.
+    function labelLimitVoucher(v) {
+        var profileName = String(v[3] || '');
+        var validity = validityProfileHotspot(profileName);
+        var timeCol = String(v[4] || 'Unlimited').trim();
+        var isLama = timeCol && timeCol !== 'Unlimited' && timeCol !== 'Ikut Profile';
+
+        var waktuHtml;
+        if (isLama) {
+            waktuHtml = '<strong>' + escHtml(timeCol) + '</strong> ' +
+                '<span class="tag" style="background:#ffedd5; color:#c2410c; font-size:10px;" title="Dihitung hanya saat online (mekanisme lama)">Lama</span>';
+        } else if (validity) {
+            waktuHtml = '<strong>' + escHtml(validity) + '</strong> ' +
+                '<span style="font-size:10px; color:#64748b;">(Profile)</span>';
+        } else if (timeCol === 'Ikut Profile') {
+            waktuHtml = '<strong>Ikut Profile</strong>';
+        } else {
+            waktuHtml = '<strong>Unlimited</strong>';
+        }
+
+        return 'Waktu: ' + waktuHtml + '<br>Kuota: <strong>' + escHtml(v[5]) + '</strong>';
+    }
+
+    // Versi teks polos untuk tabel mitra & cetak daftar titip.
+    function teksLimitVoucher(v) {
+        var validity = validityProfileHotspot(v[3]);
+        var t = String(v[4] || '').trim();
+        var isLama = t && t !== 'Unlimited' && t !== 'Ikut Profile';
+        var waktu = isLama ? ('Limit ' + t + ' (lama)') : (validity ? ('Aktif ' + validity) : (t === 'Ikut Profile' ? 'Ikut Profile' : 'Unlimited'));
+        return 'Waktu: ' + waktu + ' • Kuota: ' + String(v[5] || 'Unlimited');
+    }
+
+    function namaMitraHotspot(idMitra) {        var id = String(idMitra || '').trim();
         if (!id) return '';
         for (var i = 0; i < stateHotspot.mitra.length; i++) {
             if (String(stateHotspot.mitra[i][0]).trim() === id) return String(stateHotspot.mitra[i][1] || id);
@@ -10189,7 +10232,7 @@
                 '</td>' +
                 '<td class="hs-col-batch" data-label="Batch & Waktu"><strong>' + escHtml(v[0]) + '</strong><br><span style="font-size:11px; color:#64748b;">' + escHtml(v[9] || '-') + '</span></td>' +
                 '<td class="hs-col-prof" data-label="Profile"><span class="tag tag-VIP">' + escHtml(v[3]) + '</span><br><span style="font-size:11px; color:#64748b;">Server: ' + escHtml(v[7]) + '</span></td>' +
-                '<td class="hs-col-limit" data-label="Limit">Waktu: <strong>' + escHtml(v[4]) + '</strong><br>Kuota: <strong>' + escHtml(v[5]) + '</strong></td>' +
+                '<td class="hs-col-limit" data-label="Limit">' + labelLimitVoucher(v) + '</td>' +
                 '<td class="hs-col-harga" data-label="Harga & Status"><strong>' + formatRupiah(v[6]) + '</strong><div class="hs-desktop-st" style="margin-top:3px;">' + stBadge + '</div><div style="font-size:11px; color:#64748b; margin-top:2px;">' + escHtml(v[8]) + '</div><div style="margin-top:4px;">' + badgeJual + '</div>' + infoMitra + '</td>' +
                 '<td class="hs-col-actions" data-label="Aksi"><div class="action-group">' +
                 btnHapus +
@@ -10530,9 +10573,11 @@
 
             var profObj = stateHotspot.profiles.find(function (p) { return p.name === v[3]; });
             var validityStr = ekstrakValidityProfile(profObj);
+            var timeColCetak = String(v[4] || '').trim();
+            var limitLamaCetak = (timeColCetak && timeColCetak !== 'Unlimited' && timeColCetak !== 'Ikut Profile') ? timeColCetak : '';
             var infoDurasi = validityStr
-                ? ('Aktif ' + validityStr + (v[4] !== 'Unlimited' ? ' / Limit ' + v[4] : ''))
-                : ('Durasi: ' + v[4]);
+                ? ('Aktif ' + validityStr + (limitLamaCetak ? ' / Limit ' + limitLamaCetak : ''))
+                : ('Durasi: ' + (limitLamaCetak || 'Tanpa masa aktif'));
 
             var eKode = escHtml(v[1]);
             var ePass = escHtml(v[2]);
@@ -10669,6 +10714,7 @@
         stateHotspot.hosts = res.hosts || [];
         stateHotspot.mitra = res.mitra || [];
         stateHotspot.setoran = res.setoran || [];
+        stateHotspot.validityProfile = res.validityProfile || {};
         if (res.komisiMitra !== undefined && res.komisiMitra !== null) {
             stateHotspot.komisiMitra = Number(res.komisiMitra) || 1000;
         }
@@ -10826,7 +10872,7 @@
                 '<td style="text-align:center;">' + chk + '</td>' +
                 '<td data-label="Kode"><code style="font-weight:700; color:#0284c7;">' + escHtml(v[1]) + '</code>' +
                 (v[1] !== v[2] ? '<br><span style="font-size:11px; color:#64748b;">Pass: ' + escHtml(v[2]) + '</span>' : '') + '</td>' +
-                '<td data-label="Profile"><span class="tag tag-VIP">' + escHtml(v[3]) + '</span><br><span style="font-size:11px; color:#64748b;">' + escHtml(v[4]) + ' / ' + escHtml(v[5]) + '</span></td>' +
+                '<td data-label="Profile"><span class="tag tag-VIP">' + escHtml(v[3]) + '</span><br><span style="font-size:11px; color:#64748b;">' + escHtml(teksLimitVoucher(v)) + '</span></td>' +
                 '<td data-label="Harga">' + hargaSel + '<br><span style="font-size:11px; color:#64748b;">Setor: ' + hargaSetor + '</span></td>' +
                 '<td data-label="Status Jual">' + badgeStatusJualHotspot(sj) + '</td>' +
                 '<td data-label="Mitra">' + escHtml(namaMitraHotspot(v[11]) || '-') + '</td>' +
@@ -11100,7 +11146,7 @@
                 '<td style="font-family:monospace; font-weight:700;">' + escHtml(v[1]) + '</td>' +
                 '<td style="font-family:monospace;">' + escHtml(v[2]) + '</td>' +
                 '<td>' + escHtml(v[3]) + '</td>' +
-                '<td>' + escHtml(v[4]) + ' / ' + escHtml(v[5]) + '</td>' +
+                '<td>' + escHtml(teksLimitVoucher(v)) + '</td>' +
                 '<td style="text-align:right;">' + formatRupiah(hj) + '</td>' +
                 '<td style="text-align:right;">' + formatRupiah(hs) + '</td>' +
                 '</tr>';
