@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261228-022214";
+  var CURRENT_BUILD = "20261228-153326";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-022214">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-022214">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-153326">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-153326">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4709,7 +4709,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-022214" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-153326" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -4795,7 +4795,7 @@
   <!-- SIDEBAR KIRI -->
   <div class="sidebar" id="sidebar">
     <div class="brand brand-logo-wrap">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-022214" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-153326" crossorigin="anonymous"
         alt="Logo Pandawa">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
         style="position:absolute; right:12px; top:12px;"><i class="fa-solid fa-xmark"></i></button>
@@ -5704,6 +5704,12 @@
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button type="button" class="btn btn-outline btn-sm" onclick="cekVoucherTerpakaiUi()">
                     <i class="fa-solid fa-magnifying-glass-chart"></i> Cek Terpakai</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="perbaikiScriptProfileUi()"
+                    title="Tulis ulang script on-login profile yang dibuat aplikasi dengan sintaks RouterOS yang benar">
+                    <i class="fa-solid fa-screwdriver-wrench"></i> Perbaiki Script Profile</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="perbaikiSchedulerVoucherUi()"
+                    title="Buat scheduler masa aktif yang hilang untuk voucher yang sudah login">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Perbaiki Scheduler</button>
                 <button type="button" class="btn btn-primary btn-sm" onclick="bukaFormMitraHotspot()">
                     <i class="fa-solid fa-plus"></i> Tambah Mitra</button>
             </div>
@@ -11415,6 +11421,82 @@
                 alert('Gagal mengirim voucher ke mitra:\n' + err.message);
             })
             .kirimVoucherKeMitra({ id_mitra: idMitra, kode: kode });
+    }
+
+    // ---- PERBAIKI SCRIPT PROFILE (on-login lama yang salah sintaks) ----
+    function perbaikiScriptProfileUi() {
+        if (!confirm('Perbaiki script On Login pada semua User Profile buatan aplikasi?\n\n' +
+            'Script lama memiliki kesalahan sintaks on-event sehingga scheduler masa aktif tidak terbentuk. ' +
+            'Profile manual (tanpa metadata aplikasi) tidak disentuh.')) return;
+
+        google.script.run
+            .withSuccessHandler(function (res) {
+                refreshHotspot();
+                var pesan = 'Perbaikan script profile selesai.\n\n' +
+                    'Total profile : ' + (res.total || 0) + '\n' +
+                    'Diperbaiki    : ' + (res.diubah || 0) + '\n' +
+                    'Dilewati      : ' + (res.dilewati || 0) + '\n' +
+                    'Gagal         : ' + (res.gagal || 0);
+                alert(pesan);
+            })
+            .withFailureHandler(function (err) {
+                alert('Gagal memperbaiki script profile:\n' + err.message);
+            })
+            .perbaikiScriptProfileHotspot();
+    }
+
+    // ---- PERBAIKI SCHEDULER VOUCHER YANG HILANG ----
+    function perbaikiSchedulerVoucherUi() {
+        if (!confirm('Periksa voucher yang sudah login tetapi belum punya scheduler masa aktif?')) return;
+
+        google.script.run
+            .withSuccessHandler(function (res) {
+                if (!res || !res.ok) {
+                    alert('Gagal memeriksa scheduler voucher.');
+                    return;
+                }
+                if (!res.perlu) {
+                    alert('Tidak ada voucher yang perlu diperbaiki.\n\n' +
+                        'Voucher dengan scheduler aktif : ' + (res.sudahAda || 0) + '\n' +
+                        'Tanpa profile bermasa aktif  : ' + (res.tanpaProfilValid || 0));
+                    return;
+                }
+
+                var contoh = (res.detail || []).slice(0, 10).map(function (d) {
+                    return '• ' + d.kode + ' [' + d.profile + ', ' + d.validity + '] login: ' + d.login +
+                        ' -> ' + d.aksi + (d.interval ? ' ' + d.interval : '');
+                }).join('\n');
+
+                var jumlahExpire = 0, jumlahSchedule = 0;
+                (res.detail || []).forEach(function (d) {
+                    if (d.aksi === 'EXPIRE') jumlahExpire++; else jumlahSchedule++;
+                });
+
+                var pesan = 'Ditemukan ' + res.perlu + ' voucher tanpa scheduler.\n' +
+                    'Akan dijadwalkan : ' + jumlahSchedule + '\n' +
+                    'Sudah lewat masa aktif : ' + jumlahExpire + ' (akan di-expire sekarang)\n\n' +
+                    'Contoh:\n' + contoh + (res.perlu > 10 ? '\n... dan ' + (res.perlu - 10) + ' lainnya' : '') +
+                    '\n\nLanjutkan perbaikan?';
+
+                if (!confirm(pesan)) return;
+
+                google.script.run
+                    .withSuccessHandler(function (r2) {
+                        refreshHotspot();
+                        alert('Perbaikan scheduler selesai.\n\n' +
+                            'Dijadwalkan       : ' + (r2.dijadwalkan || 0) + '\n' +
+                            'Dikedaluwarsakan  : ' + (r2.dikedaluwarsakan || 0) + '\n' +
+                            'Gagal             : ' + (r2.gagal || 0));
+                    })
+                    .withFailureHandler(function (err) {
+                        alert('Gagal memperbaiki scheduler:\n' + err.message);
+                    })
+                    .perbaikiSchedulerVoucherHotspot({ terapkan: true });
+            })
+            .withFailureHandler(function (err) {
+                alert('Gagal memeriksa scheduler voucher:\n' + err.message);
+            })
+            .perbaikiSchedulerVoucherHotspot({ terapkan: false });
     }
 
     // ---- CEK TERPAKAI DI ROUTER ----
