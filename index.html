@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261228-153326";
+  var CURRENT_BUILD = "20261228-161222";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-153326">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-153326">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-161222">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-161222">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4709,7 +4709,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-153326" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-161222" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -4795,7 +4795,7 @@
   <!-- SIDEBAR KIRI -->
   <div class="sidebar" id="sidebar">
     <div class="brand brand-logo-wrap">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-153326" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261228-161222" crossorigin="anonymous"
         alt="Logo Pandawa">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
         style="position:absolute; right:12px; top:12px;"><i class="fa-solid fa-xmark"></i></button>
@@ -10446,7 +10446,31 @@
             waktuHtml = '<strong>Unlimited</strong>';
         }
 
-        return 'Waktu: ' + waktuHtml + '<br>Kuota: <strong>' + escHtml(v[5]) + '</strong>';
+        return 'Waktu: ' + waktuHtml + '<br>Kuota: <strong>' + escHtml(v[5]) + '</strong>' + badgeSisaMasaAktif(v);
+    }
+
+    // Sisa masa aktif voucher dari scheduler: v[17]=detik, v[18]=teks, v[19]=next-run
+    function badgeSisaMasaAktif(v) {
+        var teks = String(v[18] || '').trim();
+        if (!teks || teks === '-') return '';
+
+        if (teks === 'Tanpa scheduler') {
+            return '<br><span class="tag" style="background:#fee2e2; color:#dc2626; font-size:10.5px;" title="Tidak ada scheduler; voucher tidak akan hangus otomatis">' +
+                '<i class="fa-solid fa-triangle-exclamation"></i> Tanpa scheduler</span>';
+        }
+
+        var detik = Number(v[17]);
+        if (isNaN(detik)) return '';
+
+        if (detik <= 0) {
+            return '<br><span class="tag" style="background:#fef3c7; color:#b45309; font-size:10.5px;" title="Masa aktif habis; menunggu diputus scheduler">' +
+                '<i class="fa-solid fa-hourglass-end"></i> Masa aktif HABIS</span>';
+        }
+
+        var warna = detik <= 6 * 3600 ? '#b45309' : '#0369a1';
+        var bg = detik <= 6 * 3600 ? '#fef3c7' : '#e0f2fe';
+        return '<br><span class="tag" style="background:' + bg + '; color:' + warna + '; font-size:10.5px;" ' +
+            'title="Berakhir: ' + escHtml(v[19] || '-') + '"><i class="fa-solid fa-hourglass-half"></i> Sisa ' + escHtml(teks) + '</span>';
     }
 
     // Versi teks polos untuk tabel mitra & cetak daftar titip.
@@ -10679,7 +10703,7 @@
                 '<td data-label="User"><strong>' + escHtml(a.user || '-') + '</strong><br><span style="font-size:11px; color:#64748b;">Server: ' + escHtml(a.server || '-') + '</span></td>' +
                 '<td data-label="IP Address"><code>' + escHtml(a.address || '-') + '</code></td>' +
                 '<td data-label="MAC Address"><code>' + escHtml(a['mac-address'] || '-') + '</code></td>' +
-                '<td data-label="Uptime">Up: <strong>' + escHtml(a.uptime || '-') + '</strong><br><span style="font-size:11px; color:#0284c7;">Sisa: ' + escHtml(a['session-time-left'] || 'Unlimited') + '</span></td>' +
+                '<td data-label="Uptime">Up: <strong>' + escHtml(a.uptime || '-') + '</strong><br><span style="font-size:11px; color:#0284c7;" title="Batas waktu sesi online ini, bukan masa aktif voucher">Batas Sesi: ' + escHtml(a['session-time-left'] || 'Unlimited') + '</span></td>' +
                 '<td data-label="Traffic"><span style="font-size:12px;">' + traffic + '</span></td>' +
                 '<td data-label="Aksi"><div class="aksi-seragam">' +
                 '<button type="button" title="Kick" class="btn btn-sm btn-danger" onclick="kickSesiHotspot(\'' + escJsAttr(a['.id']) + '\', \'' + escJsAttr(a.user) + '\')"><i class="fa-solid fa-plug-circle-xmark"></i> Kick</button>' +
