@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261229-121719";
+  var CURRENT_BUILD = "20261229-122839";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-121719">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-121719">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-122839">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-122839">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4750,7 +4750,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-121719" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-122839" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -4836,7 +4836,7 @@
   <!-- SIDEBAR KIRI -->
   <div class="sidebar" id="sidebar">
     <div class="brand brand-logo-wrap">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-121719" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-122839" crossorigin="anonymous"
         alt="Logo Pandawa">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
         style="position:absolute; right:12px; top:12px;"><i class="fa-solid fa-xmark"></i></button>
@@ -11015,16 +11015,15 @@
             return;
         }
 
-        // Semua tema memakai ukuran kartu yang SAMA: 46mm x 46mm.
-        // Dengan @page margin 8mm (area cetak 194 x 281mm) dan gap 2mm:
-        //   4 kolom = 4x46 + 3x2 = 190mm  (muat)
-        //   5 baris = 5x46 + 4x2 = 238mm  (muat); 6 baris = 286mm (tidak muat)
-        // => tepat 4 x 5 = 20 voucher per halaman A4.
-        var baseCard = 'width:46mm; height:46mm; box-sizing:border-box; overflow:hidden; ' +
+        // Semua tema memakai ukuran kartu yang SAMA: 46mm x 33mm (persegi panjang).
+        // 20 voucher per halaman A4 = 4 kolom x 5 baris.
+        //   4 kolom = 4x46 + 3x2 = 190mm  (area cetak 194mm)
+        //   5 baris = 5x33 + 4x2 = 173mm  (area cetak 281mm)
+        var baseCard = 'width:46mm; height:33mm; box-sizing:border-box; overflow:hidden; ' +
             'page-break-inside:avoid; break-inside:avoid; display:flex; flex-direction:column; ' +
             'justify-content:space-between; text-align:center; font-family:Arial,sans-serif; line-height:1.15;';
 
-        var cardsHtml = '<div style="display:grid; grid-template-columns:repeat(auto-fill, 46mm); gap:2mm; justify-content:start;">';
+        var cardsHtml = '';
 
         for (var i = 0; i < list.length; i++) {
             var v = list[i];
@@ -11201,8 +11200,31 @@
             }
         }
 
-        cardsHtml += '</div>';
-        area.innerHTML = cardsHtml;
+        // Bagi kartu menjadi halaman-halaman berisi 20 voucher (4 kolom x 5 baris).
+        var prefixKartu = '<div style="' + baseCard;
+        var potonganKartu = cardsHtml.split(prefixKartu);
+        var daftarKartu = [];
+        for (var kc = 1; kc < potonganKartu.length; kc++) {
+            daftarKartu.push(prefixKartu + potonganKartu[kc]);
+        }
+
+        var PER_HALAMAN = 20;
+        var halamanHtml = '';
+        for (var hal = 0; hal < daftarKartu.length; hal += PER_HALAMAN) {
+            var isiHalaman = daftarKartu.slice(hal, hal + PER_HALAMAN);
+            var nomorHal = Math.floor(hal / PER_HALAMAN) + 1;
+            var halTerakhir = (hal + PER_HALAMAN >= daftarKartu.length);
+
+            halamanHtml +=
+                '<div style="' + (hal > 0 ? 'margin-top:6mm; padding-top:4mm; border-top:1px dashed #cbd5e1;' : '') + '">' +
+                '<div style="font-size:10px; color:#64748b; margin-bottom:2mm;">Halaman ' + nomorHal + ' &bull; ' + isiHalaman.length + ' voucher</div>' +
+                '<div style="display:grid; grid-template-columns:repeat(4, 46mm); gap:2mm; justify-content:start;' +
+                (halTerakhir ? '' : ' page-break-after:always; break-after:page;') + '">' +
+                isiHalaman.join('') +
+                '</div></div>';
+        }
+
+        area.innerHTML = halamanHtml;
     }
 
     function eksekusiPrintVoucher() {
