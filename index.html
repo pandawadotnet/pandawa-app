@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261229-115620";
+  var CURRENT_BUILD = "20261229-120622";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-115620">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-115620">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-120622">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-120622">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4750,7 +4750,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-115620" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-120622" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -4836,7 +4836,7 @@
   <!-- SIDEBAR KIRI -->
   <div class="sidebar" id="sidebar">
     <div class="brand brand-logo-wrap">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-115620" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-120622" crossorigin="anonymous"
         alt="Logo Pandawa">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
         style="position:absolute; right:12px; top:12px;"><i class="fa-solid fa-xmark"></i></button>
@@ -5910,6 +5910,12 @@
                         <option value="midnight">Tema 2: Midnight Gold</option>
                         <option value="mono">Tema 3: Minimalist Mono (Hemat Tinta)</option>
                         <option value="emerald">Tema 4: Emerald Fresh</option>
+                        <option value="sunset">Tema 5: Sunset Gradient</option>
+                        <option value="royal">Tema 6: Royal Purple</option>
+                        <option value="cyber">Tema 7: Cyber Neon</option>
+                        <option value="pastel">Tema 8: Pastel Aesthetic</option>
+                        <option value="ticket">Tema 9: Boarding Pass</option>
+                        <option value="crimson">Tema 10: Crimson Bold</option>
                     </select>
                     <input type="text" id="dns-login-hotspot" value="pandawa.net" placeholder="DNS Login"
                         oninput="renderPreviewCetakVoucher()"
@@ -11009,7 +11015,13 @@
             return;
         }
 
-        var cardsHtml = '<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:10px;">';
+        // Semua tema memakai ukuran kartu yang SAMA agar rapi saat dipotong:
+        // 58mm x 38mm (3 kolom x 6 baris per halaman A4).
+        var baseCard = 'width:58mm; height:38mm; box-sizing:border-box; overflow:hidden; ' +
+            'page-break-inside:avoid; break-inside:avoid; display:flex; flex-direction:column; ' +
+            'justify-content:space-between; text-align:center; font-family:Arial,sans-serif;';
+
+        var cardsHtml = '<div style="display:grid; grid-template-columns:repeat(auto-fill, 58mm); gap:3mm; justify-content:start;">';
 
         for (var i = 0; i < list.length; i++) {
             var v = list[i];
@@ -11031,79 +11043,157 @@
             var eDurasi = escHtml(infoDurasi);
             var eDns = escHtml(dns);
 
-            if (tema === 'midnight') {
+            if (tema === 'sunset') {
+                // TEMA 5: SUNSET GRADIENT
+                var credSunset = isSame
+                    ? '<div style="font-size:8.5px; color:#c2410c; font-weight:700; letter-spacing:.4px;">KODE VOUCHER</div>' +
+                      '<div style="font-size:17px; font-weight:900; letter-spacing:1.2px; color:#7c2d12; margin:1px 0;">' + eKode + '</div>'
+                    : '<div style="font-size:10.5px; color:#7c2d12; margin:2px 0;">User: <strong>' + eKode + '</strong><br>Pass: <strong>' + ePass + '</strong></div>';
+                cardsHtml +=
+                    '<div style="' + baseCard + ' border:1px solid #fdba74; border-radius:8px; padding:6px 8px; background:linear-gradient(160deg,#fff7ed 0%,#ffe4e6 100%);">' +
+                    '<div style="font-size:10px; font-weight:800; color:#ea580c; letter-spacing:.5px;">PANDAWA NET</div>' +
+                    credSunset +
+                    '<div><span style="display:inline-block; background:#f97316; color:#ffffff; font-size:9.5px; font-weight:700; padding:2px 8px; border-radius:999px;">' + eProfile + ' &bull; ' + eDurasi + '</span></div>' +
+                    '<div style="font-size:11px; font-weight:800; color:#be123c;">' + hargaStr + '</div>' +
+                    '<div style="font-size:9px; color:#9a3412;">http://' + eDns + ' &bull; #' + noUrut + '</div>' +
+                    '</div>';
+
+            } else if (tema === 'royal') {
+                // TEMA 6: ROYAL PURPLE
+                var credRoyal = isSame
+                    ? '<div style="font-size:8.5px; color:#6d28d9; font-weight:700; letter-spacing:.5px;">KODE VOUCHER</div>' +
+                      '<div style="font-size:17px; font-weight:900; letter-spacing:1.2px; color:#4c1d95; margin:1px 0;">' + eKode + '</div>'
+                    : '<div style="font-size:10.5px; color:#4c1d95; margin:2px 0;">User: <strong>' + eKode + '</strong><br>Pass: <strong>' + ePass + '</strong></div>';
+                cardsHtml +=
+                    '<div style="' + baseCard + ' border:1px solid #c4b5fd; border-radius:8px; background:#ffffff; overflow:hidden;">' +
+                    '<div style="background:linear-gradient(90deg,#4c1d95,#7c3aed); color:#fde68a; font-weight:800; font-size:9.5px; padding:4px 6px; letter-spacing:.6px;">PANDAWA ROYAL</div>' +
+                    '<div style="padding:4px 8px; display:flex; flex-direction:column; gap:2px; flex:1; justify-content:space-between;">' +
+                    credRoyal +
+                    '<div style="font-size:9.5px; color:#5b21b6; background:#f5f3ff; border:1px solid #ddd6fe; border-radius:6px; padding:1.5px 4px;"><strong>' + eProfile + '</strong> &bull; ' + eDurasi + '</div>' +
+                    '<div style="display:flex; justify-content:space-between; align-items:center; font-size:9.5px; padding:0 1px;"><span style="font-weight:800; color:#4c1d95;">' + hargaStr + '</span><span style="color:#7c3aed; font-weight:700;">#' + noUrut + '</span></div>' +
+                    '<div style="font-size:8.5px; color:#7c3aed;">http://' + eDns + '</div>' +
+                    '</div></div>';
+
+            } else if (tema === 'cyber') {
+                // TEMA 7: CYBER NEON (gelap, aksen neon)
+                var credCyber = isSame
+                    ? '<div style="font-size:8.5px; color:#f472b6; font-weight:700; letter-spacing:1px;">ACCESS CODE</div>' +
+                      '<div style="font-size:17px; font-weight:900; letter-spacing:1.5px; color:#22d3ee; text-shadow:0 0 6px rgba(34,211,238,.6); margin:1px 0; font-family:Courier New,monospace;">' + eKode + '</div>'
+                    : '<div style="font-size:10.5px; color:#e2e8f0; margin:2px 0; font-family:Courier New,monospace;">User: <strong>' + eKode + '</strong><br>Pass: <strong>' + ePass + '</strong></div>';
+                cardsHtml +=
+                    '<div style="' + baseCard + ' border:1px solid #22d3ee; border-radius:8px; background:#0b1220; color:#e2e8f0; padding:6px 8px;">' +
+                    '<div style="font-size:9px; font-weight:800; color:#f472b6; letter-spacing:1px;">PANDAWA &bull; CYBER</div>' +
+                    credCyber +
+                    '<div style="font-size:9.5px; color:#a5f3fc; border-top:1px solid #164e63; border-bottom:1px solid #164e63; padding:1.5px 0;"><strong>' + eProfile + '</strong> &bull; ' + eDurasi + '</div>' +
+                    '<div style="display:flex; justify-content:space-between; font-size:9.5px; padding:0 1px;"><span style="color:#f472b6; font-weight:800;">' + hargaStr + '</span><span style="color:#67e8f9;">#' + noUrut + '</span></div>' +
+                    '<div style="font-size:8.5px; color:#94a3b8;">http://' + eDns + '</div>' +
+                    '</div>';
+
+            } else if (tema === 'pastel') {
+                // TEMA 8: PASTEL AESTHETIC
+                var credPastel = isSame
+                    ? '<div style="font-size:8.5px; color:#7c3aed; font-weight:700; letter-spacing:.6px;">KODE VOUCHER</div>' +
+                      '<div style="font-size:17px; font-weight:900; letter-spacing:1.2px; color:#312e81; margin:1px 0;">' + eKode + '</div>'
+                    : '<div style="font-size:10.5px; color:#312e81; margin:2px 0;">User: <strong>' + eKode + '</strong><br>Pass: <strong>' + ePass + '</strong></div>';
+                cardsHtml +=
+                    '<div style="' + baseCard + ' border:1px solid #e9d5ff; border-radius:12px; padding:6px 8px; background:linear-gradient(135deg,#eef2ff 0%,#fdf2f8 100%);">' +
+                    '<div style="font-size:9px; font-weight:800; color:#7c3aed; letter-spacing:.8px;">PANDAWA NET</div>' +
+                    credPastel +
+                    '<div style="font-size:9.5px; color:#4338ca;"><span style="display:inline-block; background:rgba(255,255,255,.8); border:1px solid #ddd6fe; border-radius:999px; padding:1.5px 7px;">' + eProfile + ' &bull; ' + eDurasi + '</span></div>' +
+                    '<div style="font-size:11px; font-weight:800; color:#6d28d9;">' + hargaStr + '</div>' +
+                    '<div style="font-size:8.5px; color:#6366f1;">http://' + eDns + ' &bull; ' + noUrut + '</div>' +
+                    '</div>';
+
+            } else if (tema === 'ticket') {
+                // TEMA 9: BOARDING PASS
+                var credTicket = isSame
+                    ? '<div style="font-size:8.5px; color:#0369a1; letter-spacing:.5px;">KODE VOUCHER</div>' +
+                      '<div style="font-size:17px; font-weight:900; letter-spacing:1.2px; color:#0c4a6e; margin:1px 0; font-family:Courier New,monospace;">' + eKode + '</div>'
+                    : '<div style="font-size:10.5px; color:#0c4a6e; margin:2px 0;">User: <strong>' + eKode + '</strong><br>Pass: <strong>' + ePass + '</strong></div>';
+                cardsHtml +=
+                    '<div style="' + baseCard + ' border:1px solid #bae6fd; border-left:4px solid #0ea5e9; border-radius:6px; background:#f0f9ff; padding:0; overflow:hidden;">' +
+                    '<div style="display:flex; justify-content:space-between; align-items:center; padding:4px 7px 2px; font-size:9px; font-weight:800; color:#0369a1; letter-spacing:.4px;"><span>PANDAWA TICKET</span><span>#' + noUrut + '</span></div>' +
+                    '<div style="border-top:1px dashed #7dd3fc; padding:2px 7px 4px; flex:1; display:flex; flex-direction:column; justify-content:space-between;">' +
+                    credTicket +
+                    '<div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #7dd3fc; padding-top:2px; font-size:9px; color:#075985;"><span><strong>' + eProfile + '</strong> &bull; ' + eDurasi + '</span><span style="font-weight:800; color:#0284c7;">' + hargaStr + '</span></div>' +
+                    '<div style="font-size:8.5px; color:#0369a1;">http://' + eDns + '</div>' +
+                    '</div></div>';
+
+            } else if (tema === 'crimson') {
+                // TEMA 10: CRIMSON BOLD
+                var credCrimson = isSame
+                    ? '<div style="font-size:8.5px; color:#b91c1c; font-weight:700; letter-spacing:.6px;">KODE VOUCHER</div>' +
+                      '<div style="font-size:17px; font-weight:900; letter-spacing:1.2px; color:#7f1d1d; margin:1px 0;">' + eKode + '</div>'
+                    : '<div style="font-size:10.5px; color:#7f1d1d; margin:2px 0;">User: <strong>' + eKode + '</strong><br>Pass: <strong>' + ePass + '</strong></div>';
+                cardsHtml +=
+                    '<div style="' + baseCard + ' border:1px solid #fecaca; border-top:4px solid #dc2626; border-radius:8px; background:#ffffff; padding:5px 8px 6px;">' +
+                    '<div style="font-size:9px; font-weight:900; color:#b91c1c; letter-spacing:.8px;">PANDAWA NET</div>' +
+                    credCrimson +
+                    '<div style="font-size:9.5px; color:#991b1b;"><strong>' + eProfile + '</strong> &bull; ' + eDurasi + '</div>' +
+                    '<div><span style="display:inline-block; background:#dc2626; color:#ffffff; font-size:10px; font-weight:800; padding:2px 9px; border-radius:999px;">' + hargaStr + '</span></div>' +
+                    '<div style="font-size:8.5px; color:#991b1b;">http://' + eDns + ' &bull; #' + noUrut + '</div>' +
+                    '</div>';
+
+            } else if (tema === 'midnight') {
                 // TEMA 2: MIDNIGHT GOLD (Hitam & Emas Eksklusif)
                 var credGold = isSame
-                    ? '<div style="font-size:10px; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px;">Kode Akses</div>' +
-                    '<div style="font-size:17px; font-weight:800; letter-spacing:1.5px; color:#0f172a; margin:2px 0;">' + eKode + '</div>'
-                    : '<div style="font-size:11px; color:#0f172a; margin:4px 0;">User: <strong>' + eKode + '</strong><br>Pass: <strong>' + ePass + '</strong></div>';
-
+                    ? '<div style="font-size:9px; color:#94a3b8; text-transform:uppercase; letter-spacing:.5px;">Kode Akses</div>' +
+                      '<div style="font-size:17px; font-weight:800; letter-spacing:1.5px; color:#0f172a; margin:2px 0;">' + eKode + '</div>'
+                    : '<div style="font-size:10.5px; color:#0f172a; margin:4px 0;">User: <strong>' + eKode + '</strong><br>Pass: <strong>' + ePass + '</strong></div>';
                 cardsHtml +=
-                    '<div style="border:1.5px solid #0f172a; border-radius:8px; background:#ffffff; overflow:hidden; text-align:center; page-break-inside:avoid;">' +
-                    '<div style="background:#0f172a; color:#fbbf24; font-weight:700; font-size:11px; padding:5px 6px; letter-spacing:0.8px; border-bottom:2px solid #d97706;">PANDAWA NET</div>' +
-                    '<div style="padding:8px;">' +
+                    '<div style="' + baseCard + ' border:1.5px solid #0f172a; border-radius:8px; background:#ffffff; overflow:hidden;">' +
+                    '<div style="background:#0f172a; color:#fbbf24; font-weight:700; font-size:10px; padding:4px 6px; letter-spacing:.8px; border-bottom:2px solid #d97706;">PANDAWA NET</div>' +
+                    '<div style="padding:4px 8px; flex:1; display:flex; flex-direction:column; justify-content:space-between;">' +
                     credGold +
-                    '<div style="margin:6px 0; padding:4px 6px; background:#fffbeb; border:1px solid #fde68a; border-radius:5px; font-size:11px; color:#92400e;">' +
+                    '<div style="padding:3px 6px; background:#fffbeb; border:1px solid #fde68a; border-radius:5px; font-size:9.5px; color:#92400e;">' +
                     '<strong>' + eProfile + '</strong> &bull; ' + eDurasi + '<br>' +
                     '<span style="font-weight:700; color:#b45309;">' + hargaStr + '</span>' +
                     '</div>' +
-                    '<div style="font-size:9.5px; color:#64748b;">http://' + eDns + ' &bull; #' + noUrut + '</div>' +
-                    '</div>' +
-                    '</div>';
+                    '<div style="font-size:8.5px; color:#64748b;">http://' + eDns + ' &bull; #' + noUrut + '</div>' +
+                    '</div></div>';
 
             } else if (tema === 'mono') {
                 // TEMA 3: MINIMALIST MONO (Putih Bersih / Hemat Tinta)
                 var credMono = isSame
-                    ? '<div style="font-size:17px; font-weight:800; letter-spacing:1.5px; color:#000000; border:1px solid #000000; padding:4px; margin:6px 0; border-radius:4px;">' + eKode + '</div>'
-                    : '<div style="font-size:11px; color:#000000; border:1px solid #000000; padding:4px; margin:6px 0; border-radius:4px;">U: <strong>' + eKode + '</strong> | P: <strong>' + ePass + '</strong></div>';
-
+                    ? '<div style="font-size:17px; font-weight:800; letter-spacing:1.5px; color:#000000; border:1px solid #000000; padding:3px; border-radius:4px;">' + eKode + '</div>'
+                    : '<div style="font-size:10.5px; color:#000000; border:1px solid #000000; padding:3px; border-radius:4px;">U: <strong>' + eKode + '</strong> | P: <strong>' + ePass + '</strong></div>';
                 cardsHtml +=
-                    '<div style="border:1px solid #1e293b; border-radius:4px; background:#ffffff; padding:8px; text-align:center; page-break-inside:avoid;">' +
-                    '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #cbd5e1; padding-bottom:4px; font-size:10px; font-weight:700; color:#000000;">' +
-                    '<span>PANDAWA NET</span>' +
-                    '<span>#' + noUrut + '</span>' +
-                    '</div>' +
+                    '<div style="' + baseCard + ' border:1px solid #1e293b; border-radius:4px; background:#ffffff; padding:6px 8px;">' +
+                    '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #cbd5e1; padding-bottom:2px; font-size:9px; font-weight:700; color:#000000;">' +
+                    '<span>PANDAWA NET</span><span>#' + noUrut + '</span></div>' +
                     credMono +
-                    '<div style="font-size:11px; color:#1e293b; font-weight:600;">' + eProfile + ' (' + eDurasi + ')</div>' +
-                    '<div style="font-size:12px; font-weight:800; color:#000000; margin-top:2px;">' + hargaStr + '</div>' +
-                    '<div style="font-size:9.5px; color:#475569; margin-top:4px; border-top:1px dashed #cbd5e1; padding-top:3px;">Login: http://' + eDns + '</div>' +
+                    '<div style="font-size:9.5px; color:#1e293b; font-weight:600;">' + eProfile + ' (' + eDurasi + ')</div>' +
+                    '<div style="font-size:11px; font-weight:800; color:#000000;">' + hargaStr + '</div>' +
+                    '<div style="font-size:8.5px; color:#475569; border-top:1px dashed #cbd5e1; padding-top:2px;">Login: http://' + eDns + '</div>' +
                     '</div>';
 
             } else if (tema === 'emerald') {
                 // TEMA 4: EMERALD FRESH (Hijau Modern & Simpel)
                 var credEmerald = isSame
-                    ? '<div style="font-size:10px; color:#059669; font-weight:600;">VOUCHER WIFI</div>' +
-                    '<div style="font-size:17px; font-weight:800; letter-spacing:1.2px; color:#064e3b; margin:2px 0;">' + eKode + '</div>'
-                    : '<div style="font-size:11px; color:#064e3b; margin:4px 0;">User: <strong>' + eKode + '</strong><br>Pass: <strong>' + ePass + '</strong></div>';
-
+                    ? '<div style="font-size:8.5px; color:#059669; font-weight:600;">VOUCHER WIFI</div>' +
+                      '<div style="font-size:17px; font-weight:800; letter-spacing:1.2px; color:#064e3b; margin:1px 0;">' + eKode + '</div>'
+                    : '<div style="font-size:10.5px; color:#064e3b; margin:2px 0;">User: <strong>' + eKode + '</strong><br>Pass: <strong>' + ePass + '</strong></div>';
                 cardsHtml +=
-                    '<div style="border:1px solid #a7f3d0; border-top:4px solid #059669; border-radius:8px; background:#ffffff; padding:8px; text-align:center; page-break-inside:avoid;">' +
-                    '<div style="font-size:11px; font-weight:700; color:#065f46; margin-bottom:4px;">Pandawa Network</div>' +
+                    '<div style="' + baseCard + ' border:1px solid #a7f3d0; border-top:4px solid #059669; border-radius:8px; background:#ffffff; padding:5px 8px 6px;">' +
+                    '<div style="font-size:9.5px; font-weight:700; color:#065f46;">Pandawa Network</div>' +
                     credEmerald +
-                    '<div style="margin:6px 0;">' +
-                    '<span style="display:inline-block; background:#ecfdf5; color:#047857; border:1px solid #6ee7b7; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px;">' +
-                    eProfile + ' &bull; ' + hargaStr +
-                    '</span>' +
-                    '</div>' +
-                    '<div style="font-size:10px; color:#475569;">' + eDurasi + ' &bull; http://' + eDns + ' [' + noUrut + ']</div>' +
+                    '<div><span style="display:inline-block; background:#ecfdf5; color:#047857; border:1px solid #6ee7b7; font-size:9.5px; font-weight:700; padding:1.5px 8px; border-radius:999px;">' + eProfile + ' &bull; ' + hargaStr + '</span></div>' +
+                    '<div style="font-size:8.5px; color:#475569;">' + eDurasi + ' &bull; http://' + eDns + ' [' + noUrut + ']</div>' +
                     '</div>';
 
             } else {
                 // TEMA 1: CORPORATE OCEAN (Biru Elegan - Default)
                 var credOcean = isSame
-                    ? '<div style="font-size:10.5px; color:#475569;">Kode Voucher</div>' +
-                    '<div style="font-size:16px; font-weight:800; letter-spacing:1px; color:#0f172a;">' + eKode + '</div>'
-                    : '<div style="font-size:11px;">User: <strong>' + eKode + '</strong> | Pass: <strong>' + ePass + '</strong></div>';
-
+                    ? '<div style="font-size:9px; color:#475569;">Kode Voucher</div>' +
+                      '<div style="font-size:16px; font-weight:800; letter-spacing:1px; color:#0f172a;">' + eKode + '</div>'
+                    : '<div style="font-size:10.5px;">User: <strong>' + eKode + '</strong> | Pass: <strong>' + ePass + '</strong></div>';
                 cardsHtml +=
-                    '<div style="border:1.5px dashed #0284c7; border-radius:6px; background:#ffffff; padding:8px; text-align:center; page-break-inside:avoid;">' +
-                    '<div style="background:#0284c7; color:#ffffff; font-weight:700; font-size:11px; padding:3px; border-radius:3px; margin-bottom:6px;">PANDAWA NET HOTSPOT</div>' +
+                    '<div style="' + baseCard + ' border:1.5px dashed #0284c7; border-radius:6px; background:#ffffff; padding:5px 7px 6px;">' +
+                    '<div style="background:#0284c7; color:#ffffff; font-weight:700; font-size:9.5px; padding:2.5px; border-radius:3px;">PANDAWA NET HOTSPOT</div>' +
                     credOcean +
-                    '<div style="margin:6px 0; padding:4px; background:#f1f5f9; border-radius:4px; font-size:11px;">' +
-                    '<strong>' + eProfile + '</strong><br>' +
-                    eDurasi + ' | ' + hargaStr +
-                    '</div>' +
-                    '<div style="font-size:10px; color:#64748b;">Login: http://' + eDns + ' [' + noUrut + ']</div>' +
+                    '<div style="padding:3px; background:#f1f5f9; border-radius:4px; font-size:9.5px;">' +
+                    '<strong>' + eProfile + '</strong><br>' + eDurasi + ' | ' + hargaStr + '</div>' +
+                    '<div style="font-size:8.5px; color:#64748b;">Login: http://' + eDns + ' [' + noUrut + ']</div>' +
                     '</div>';
             }
         }
@@ -11118,9 +11208,13 @@
         win.document.write(
             '<html><head><title>Cetak Voucher Pandawa Net</title>' +
             '<style>' +
+            '@page { size: A4; margin: 8mm; }' +
             '* { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }' +
-            'body { font-family: Arial, sans-serif; margin: 8mm; }' +
-            '@media print { @page { margin: 8mm; } }' +
+            'html, body { margin: 0; padding: 0; background: #ffffff; }' +
+            'body { font-family: Arial, sans-serif; padding: 8mm; }' +
+            '@media print {' +
+            '  body { padding: 0 !important; }' +
+            '}' +
             '</style>' +
             '</head><body>' + konten + '</body></html>'
         );
