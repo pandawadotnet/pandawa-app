@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261229-114317";
+  var CURRENT_BUILD = "20261229-115620";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-114317">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-114317">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-115620">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-115620">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4750,7 +4750,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-114317" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-115620" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -4836,7 +4836,7 @@
   <!-- SIDEBAR KIRI -->
   <div class="sidebar" id="sidebar">
     <div class="brand brand-logo-wrap">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-114317" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-115620" crossorigin="anonymous"
         alt="Logo Pandawa">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
         style="position:absolute; right:12px; top:12px;"><i class="fa-solid fa-xmark"></i></button>
@@ -5745,6 +5745,9 @@
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button type="button" class="btn btn-outline btn-sm" onclick="cekVoucherTerpakaiUi()">
                     <i class="fa-solid fa-magnifying-glass-chart"></i> Cek Terpakai</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="arsipkanVoucherDisetorUi()"
+                    title="Pindahkan voucher DISETOR yang sudah lewat 30 hari dan user-nya sudah tidak ada di router ke sheet arsip">
+                    <i class="fa-solid fa-box-archive"></i> Arsipkan Disetor</button>
                 <button type="button" class="btn btn-primary btn-sm" onclick="bukaFormMitraHotspot()">
                     <i class="fa-solid fa-plus"></i> Tambah Mitra</button>
             </div>
@@ -9003,6 +9006,7 @@
       'tabel-infra',
       'tabel-paket',
       'tabel-hs-voucher',
+      'tabel-hs-mitra-voucher',
       'tabel-hs-active',
       'tabel-hs-hosts',
       'tabel-hs-profiles',
@@ -11325,6 +11329,8 @@
         }
         tb.innerHTML = html;
         perbaruiPilihanMitraHotspot();
+        // Sinkronkan ulang setelah pagination menyembunyikan baris di luar halaman.
+        setTimeout(perbaruiPilihanMitraHotspot, 0);
     }
 
     function renderTabelSetoranHotspot() {
@@ -11354,7 +11360,10 @@
     function togglePilihSemuaVoucherMitra(cek) {
         var list = document.querySelectorAll('.hs-chk-mitra-voucher');
         for (var i = 0; i < list.length; i++) {
-            if (!list[i].disabled) list[i].checked = !!cek;
+            if (list[i].disabled) continue;
+            var tr = list[i].closest ? list[i].closest('tr') : null;
+            if (tr && tr.style && tr.style.display === 'none') continue;
+            list[i].checked = !!cek;
         }
         perbaruiPilihanMitraHotspot();
     }
@@ -11365,6 +11374,8 @@
         for (var i = 0; i < list.length; i++) {
             var cb = list[i];
             if (cb.disabled) continue;
+            var tr = cb.closest ? cb.closest('tr') : null;
+            if (tr && tr.style && tr.style.display === 'none') continue;
             visibleEnabled++;
             if (cb.checked) visibleChecked++;
         }
@@ -11584,6 +11595,30 @@
             .tarikVoucherKeGudang({ kode: bisa });
     }
 
+    // ---- ARSIPKAN VOUCHER DISETOR ----
+    function arsipkanVoucherDisetorUi() {
+        if (!confirm('Pindahkan voucher berstatus DISETOR yang sudah lebih dari 30 hari DAN user-nya sudah tidak ada di router ke sheet "Hotspot_Voucher_Arsip"?\n\n' +
+            'Voucher tidak dihapus permanen - hanya dipindah ke sheet arsip. Riwayat setoran tetap utuh.')) return;
+
+        google.script.run
+            .withSuccessHandler(function (res) {
+                var jumlah = (res && res.diarsipkan) ? res.diarsipkan : 0;
+                var lewat = (res && res.dilewatiMasihDiRouter) ? res.dilewatiMasihDiRouter : 0;
+                terapkanPaketDataHotspot(res);
+                if (jumlah > 0) {
+                    alert(jumlah + ' voucher DISETOR berhasil dipindah ke Hotspot_Voucher_Arsip.' +
+                        (lewat ? '\n' + lewat + ' voucher DISETOR dilewati karena user-nya masih ada di router.' : ''));
+                } else {
+                    alert('Tidak ada voucher DISETOR yang memenuhi syarat untuk diarsipkan.' +
+                        (lewat ? '\n' + lewat + ' voucher DISETOR dilewati karena user-nya masih ada di router.' : ''));
+                }
+            })
+            .withFailureHandler(function (err) {
+                alert('Gagal mengarsipkan voucher:\n' + err.message);
+            })
+            .arsipkanVoucherDisetor({ hari: 30 });
+    }
+
     // ---- CETAK DAFTAR TITIP ----
     function cetakDaftarTitipMitraUi() {
         var idMitra = document.getElementById('filter-mitra-nama').value;
@@ -11659,6 +11694,8 @@
                 asli(tbodyId, targetPage);
                 if (tbodyId === 'tabel-hs-voucher') {
                     perbaruiPilihanVoucherHotspot();
+                } else if (tbodyId === 'tabel-hs-mitra-voucher') {
+                    perbaruiPilihanMitraHotspot();
                 }
             };
         }
