@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261229-123910";
+  var CURRENT_BUILD = "20261229-125244";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-123910">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-123910">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-125244">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-125244">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4750,7 +4750,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-123910" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-125244" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -4836,7 +4836,7 @@
   <!-- SIDEBAR KIRI -->
   <div class="sidebar" id="sidebar">
     <div class="brand brand-logo-wrap">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-123910" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-125244" crossorigin="anonymous"
         alt="Logo Pandawa">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
         style="position:absolute; right:12px; top:12px;"><i class="fa-solid fa-xmark"></i></button>
@@ -11216,10 +11216,11 @@
             var halTerakhir = (hal + PER_HALAMAN >= daftarKartu.length);
 
             halamanHtml +=
-                '<div style="' + (hal > 0 ? 'margin-top:6mm; padding-top:4mm; border-top:1px dashed #cbd5e1;' : '') + '">' +
-                '<div style="font-size:10px; color:#64748b; margin-bottom:2mm;">Halaman ' + nomorHal + ' &bull; ' + isiHalaman.length + ' voucher</div>' +
-                '<div style="display:grid; grid-template-columns:repeat(3, 58mm); gap:2mm; justify-content:start;' +
-                (halTerakhir ? '' : ' page-break-after:always; break-after:page;') + '">' +
+                '<div class="vch-page" style="' +
+                (hal > 0 ? 'margin-top:6mm; padding-top:4mm; border-top:1px dashed #cbd5e1;' : '') +
+                (halTerakhir ? '' : 'page-break-after:always; break-after:page;') + '">' +
+                '<div class="vch-page-label" style="font-size:10px; color:#64748b; margin-bottom:2mm;">Halaman ' + nomorHal + ' &bull; ' + isiHalaman.length + ' voucher</div>' +
+                '<div style="display:grid; grid-template-columns:repeat(3, 58mm); gap:2mm; justify-content:center;">' +
                 isiHalaman.join('') +
                 '</div></div>';
         }
@@ -11239,6 +11240,8 @@
             'body { font-family: Arial, sans-serif; padding: 8mm; }' +
             '@media print {' +
             '  body { padding: 0 !important; }' +
+            '  .vch-page { margin: 0 !important; padding: 0 !important; border: 0 !important; }' +
+            '  .vch-page-label { display: none !important; }' +
             '}' +
             '</style>' +
             '</head><body>' + konten + '</body></html>'
