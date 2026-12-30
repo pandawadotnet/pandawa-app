@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261230-182205";
+  var CURRENT_BUILD = "20261231-031341";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261230-182205">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261230-182205">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261231-031341">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261231-031341">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4750,7 +4750,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261230-182205" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261231-031341" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -4836,7 +4836,7 @@
   <!-- SIDEBAR KIRI -->
   <div class="sidebar" id="sidebar">
     <div class="brand brand-logo-wrap">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261230-182205" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261231-031341" crossorigin="anonymous"
         alt="Logo Pandawa">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
         style="position:absolute; right:12px; top:12px;"><i class="fa-solid fa-xmark"></i></button>
@@ -5416,6 +5416,19 @@
                     <div id="hs-info-validity" class="form-hint" style="margin-top:6px;">
                         <i class="fa-solid fa-circle-info"></i>
                         <span>Masa aktif voucher mengikuti Masa Aktif profile yang dipilih.</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Mode Aktivasi Voucher</label>
+                    <select id="hs-gen-mode-aktivasi">
+                        <option value="INSTAN">Instan (user dibuat di router saat generate)</option>
+                        <option value="TERTUNDA">Tertunda (user dibuat saat pelanggan mengaktifkan)</option>
+                    </select>
+                    <div class="form-hint">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>Tertunda menghemat user di router: voucher hanya tersimpan di aplikasi sampai
+                            dipakai. Voucher lama tidak terpengaruh.</span>
                     </div>
                 </div>
 
@@ -10458,6 +10471,7 @@
             karakter: document.getElementById('hs-gen-karakter').value,
             data_limit_mb: document.getElementById('hs-gen-datalimit').value,
             harga: document.getElementById('hs-gen-harga').value,
+            mode_aktivasi: (document.getElementById('hs-gen-mode-aktivasi') || {}).value || 'INSTAN',
             komentar: document.getElementById('hs-gen-komentar').value
         };
 
@@ -10469,7 +10483,9 @@
                     terapkanPaketDataHotspot(res.paketData);
                 }
                 tutupFormGenerateHotspot();
-                alert('Berhasil generate ' + (res.created ? res.created.length : 0) + ' voucher ke MikroTik! Batch: ' + res.idBatch);
+                alert('Berhasil generate ' + (res.created ? res.created.length : 0) + ' voucher' +
+                    (res.modeAktivasi === 'TERTUNDA' ? ' (mode TERTUNDA - user dibuat saat pelanggan mengaktifkan)' : ' ke MikroTik') +
+                    '! Batch: ' + res.idBatch);
                 if (res && res.idBatch) {
                     bukaModalCetakBatch(res.idBatch);
                 }
@@ -10513,9 +10529,9 @@
         return 'Waktu: ' + waktuHtml + '<br>Kuota: <strong>' + escHtml(v[5]) + '</strong>' + badgeSisaMasaAktif(v);
     }
 
-    // Sisa masa aktif voucher dari scheduler: v[17]=detik, v[18]=teks, v[19]=next-run
+    // Sisa masa aktif voucher dari scheduler: v[20]=detik, v[21]=teks, v[22]=next-run
     function badgeSisaMasaAktif(v) {
-        var teks = String(v[18] || '').trim();
+        var teks = String(v[21] || '').trim();
         if (!teks || teks === '-') return '';
 
         if (teks === 'Belum aktif') {
@@ -10528,7 +10544,7 @@
                 '<i class="fa-solid fa-triangle-exclamation"></i> Tanpa scheduler</span>';
         }
 
-        var detik = Number(v[17]);
+        var detik = Number(v[20]);
         if (isNaN(detik)) return '';
 
         if (detik <= 0) {
@@ -10539,7 +10555,7 @@
         var warna = detik <= 6 * 3600 ? '#b45309' : '#0369a1';
         var bg = detik <= 6 * 3600 ? '#fef3c7' : '#e0f2fe';
         return '<br><span class="tag" style="background:' + bg + '; color:' + warna + '; font-size:10.5px;" ' +
-            'title="Berakhir: ' + escHtml(v[19] || '-') + '"><i class="fa-solid fa-hourglass-half"></i> Sisa ' + escHtml(teks) + '</span>';
+            'title="Berakhir: ' + escHtml(v[22] || '-') + '"><i class="fa-solid fa-hourglass-half"></i> Sisa ' + escHtml(teks) + '</span>';
     }
 
     // Versi teks polos untuk tabel mitra & cetak daftar titip.
@@ -11288,7 +11304,8 @@
                     renderSemuaDataHotspot();
                 }
                 alert('Selesai! Sebanyak ' + (res.dihapus || 0) + ' voucher kadaluarsa berhasil dibersihkan dari MikroTik dan database.' +
-                    (res.dilewatiMitra ? '\n' + res.dilewatiMitra + ' voucher mitra dilewati (tidak dihapus).' : ''));
+                    (res.dilewatiMitra ? '\n' + res.dilewatiMitra + ' voucher mitra dilewati (tidak dihapus).' : '') +
+                    (res.dilewatiTertunda ? '\n' + res.dilewatiTertunda + ' voucher tertunda (belum aktif) dilewati.' : ''));
             })
             .withFailureHandler(function (err) {
                 alert('Gagal membersihkan voucher kadaluarsa:\n' + err.message);
