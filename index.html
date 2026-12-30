@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20261229-125244";
+  var CURRENT_BUILD = "20261230-160135";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-125244">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-125244">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261230-160135">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261230-160135">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4750,7 +4750,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-125244" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261230-160135" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -4836,7 +4836,7 @@
   <!-- SIDEBAR KIRI -->
   <div class="sidebar" id="sidebar">
     <div class="brand brand-logo-wrap">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261229-125244" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20261230-160135" crossorigin="anonymous"
         alt="Logo Pandawa">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
         style="position:absolute; right:12px; top:12px;"><i class="fa-solid fa-xmark"></i></button>
@@ -5527,6 +5527,12 @@
                     <input type="text" id="hs-prof-session" placeholder="Kosongkan jika pakai Validity / Time Limit">
                 </div>
                 <div class="form-group">
+                    <label>Harga Default Voucher (Rp)</label>
+                    <input type="number" id="hs-prof-harga" min="0" step="500" placeholder="Contoh: 5000">
+                    <div class="form-hint"><i class="fa-solid fa-circle-info"></i>
+                        Harga ini otomatis dipakai saat generate voucher baru. Voucher lama tidak berubah.</div>
+                </div>
+                <div class="form-group">
                     <label>Keepalive Timeout</label>
                     <input type="text" id="hs-prof-keepalive" value="00:02:00" placeholder="00:02:00">
                 </div>
@@ -5703,9 +5709,10 @@
                         <th>Nama Profile</th>
                         <th>Shared Users</th>
                         <th>Rate Limit (Up/Down)</th>
-                        <th>Masa Aktif & Mode</th>
-                        <th>Lock MAC / Session</th>
-                        <th>Aksi</th>
+                           <th>Masa Aktif &amp; Mode</th>
+                           <th>Lock MAC / Session</th>
+                           <th>Harga Default</th>
+                           <th>Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="tabel-hs-profiles">
@@ -10158,7 +10165,8 @@
         mitra: [],
         setoran: [],
         komisiMitra: 1000,
-        validityProfile: {}
+        validityProfile: {},
+        hargaProfile: {}
     };
 
     function muatHalamanHotspot() {
@@ -10176,7 +10184,9 @@
                 stateHotspot.hosts = res.hosts || [];
                 stateHotspot.mitra = res.mitra || [];
                 stateHotspot.setoran = res.setoran || [];
-                stateHotspot.validityProfile = res.validityProfile || {};
+        stateHotspot.validityProfile = res.validityProfile || {};
+        stateHotspot.hargaProfile = res.hargaProfile || {};
+                stateHotspot.hargaProfile = res.hargaProfile || {};
                 stateHotspot.komisiMitra = (res.komisiMitra !== undefined && res.komisiMitra !== null) ? Number(res.komisiMitra) : 1000;
                 renderSemuaDataHotspot();
             })
@@ -10263,15 +10273,24 @@
         var info = prof ? ekstrakInfoProfileMikhmon(prof) : { validity: '', expired_mode: '0' };
         var valid = info && info.expired_mode !== '0' && info.validity;
 
-        if (valid) {
-            box.style.color = '#15803d';
-            box.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>Masa aktif voucher: <strong>' +
-                escHtml(info.validity) + '</strong> — dihitung sejak login pertama, terus berjalan walau offline.</span>';
-        } else {
-            box.style.color = '#dc2626';
-            box.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i><span>Profile ini belum memiliki Masa Aktif. Pilih profile lain, atau atur dulu (Expired Mode + Masa Aktif) di tab User Profiles.</span>';
-        }
-    }
+           if (valid) {
+               box.style.color = '#15803d';
+               box.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>Masa aktif voucher: <strong>' +
+                   escHtml(info.validity) + '</strong> — dihitung sejak login pertama, terus berjalan walau offline.</span>';
+           } else {
+               box.style.color = '#dc2626';
+               box.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i><span>Profile ini belum memiliki Masa Aktif. Pilih profile lain, atau atur dulu (Expired Mode + Masa Aktif) di tab User Profiles.</span>';
+           }
+
+           // Harga jual otomatis mengikuti default profile (bisa diubah manual).
+           var inp = document.getElementById('hs-gen-harga');
+           if (inp) {
+               var mapH = stateHotspot.hargaProfile || {};
+               if (Object.prototype.hasOwnProperty.call(mapH, nama)) {
+                   inp.value = mapH[nama];
+               }
+           }
+       }
 
     function renderSemuaDataHotspot() {
         updateStatistikHotspot();
@@ -10879,6 +10898,8 @@
         document.getElementById('hs-prof-session').value = (p['session-timeout'] && p['session-timeout'] !== 'none') ? p['session-timeout'] : '';
         document.getElementById('hs-prof-keepalive').value = p['keepalive-timeout'] || '00:02:00';
         document.getElementById('hs-prof-proxy').value = p['transparent-proxy'] === 'true' ? 'yes' : 'no';
+        var hargaProf = (stateHotspot.hargaProfile || {})[p.name];
+        document.getElementById('hs-prof-harga').value = (hargaProf !== undefined && hargaProf !== null && String(hargaProf) !== '') ? hargaProf : '';
         toggleValidityInputHotspot();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -10900,15 +10921,15 @@
             lock_user: document.getElementById('hs-prof-lockuser').value,
             session_timeout: document.getElementById('hs-prof-session').value,
             keepalive_timeout: document.getElementById('hs-prof-keepalive').value,
-            transparent_proxy: document.getElementById('hs-prof-proxy').value
+            transparent_proxy: document.getElementById('hs-prof-proxy').value,
+            harga_default: document.getElementById('hs-prof-harga').value
         };
 
         google.script.run
             .withSuccessHandler(function (res) {
                 btn.disabled = false;
                 btn.innerHTML = asli;
-                stateHotspot.profiles = res.profiles || [];
-                renderSemuaDataHotspot();
+                terapkanPaketDataHotspot(res);
                 tutupFormProfileHotspot();
                 alert('User Profile "' + payload.name + '" berhasil disimpan ke MikroTik!');
             })
@@ -10924,8 +10945,7 @@
         if (!confirm('Hapus User Profile "' + profName + '" dari MikroTik?')) return;
         google.script.run
             .withSuccessHandler(function (res) {
-                stateHotspot.profiles = res.profiles || [];
-                renderSemuaDataHotspot();
+                terapkanPaketDataHotspot(res);
             })
             .withFailureHandler(function (err) {
                 alert('Gagal menghapus profile:\n' + err.message);
@@ -10938,7 +10958,7 @@
         if (!tb) return;
 
         if (stateHotspot.profiles.length === 0) {
-            tb.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:20px;">Belum ada user profile hotspot.</td></tr>';
+            tb.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:20px;">Belum ada user profile hotspot.</td></tr>';
             return;
         }
 
@@ -10969,14 +10989,20 @@
                 ? ''
                 : ' <button type="button" class="btn btn-sm btn-danger" title="Hapus profile" onclick="hapusProfileHotspotUi(\'' + escJsAttr(p['.id']) + '\', \'' + escJsAttr(p.name) + '\')"><i class="fa-solid fa-trash"></i></button>';
 
-            html +=
-                '<tr>' +
-                '<td data-label="Nama"><strong>' + escHtml(p.name) + '</strong></td>' +
-                '<td data-label="Shared Users">' + escHtml(p['shared-users'] || '1') + ' device</td>' +
-                '<td data-label="Rate Limit"><code style="color:#0284c7;">' + escHtml(p['rate-limit'] || 'Unlimited') + '</code></td>' +
-                '<td data-label="Masa Aktif">' + valBadge + '</td>' +
-                '<td data-label="Lock & Session">' + lockBadge + (p['session-timeout'] && p['session-timeout'] !== 'none' ? '<br><span style="font-size:11px; color:#64748b;">Session: ' + escHtml(p['session-timeout']) + '</span>' : '') + '</td>' +
-                '<td data-label="Aksi"><div class="action-group">' +
+               var hargaDef = (stateHotspot.hargaProfile || {})[p.name];
+               var hargaBadge = (hargaDef !== undefined && hargaDef !== null && String(hargaDef) !== '')
+                   ? '<strong style="color:#0f766e;">' + formatRupiah(hargaDef) + '</strong>'
+                   : '<span style="color:#94a3b8; font-size:12px;">—</span>';
+
+               html +=
+                   '<tr>' +
+                   '<td data-label="Nama"><strong>' + escHtml(p.name) + '</strong></td>' +
+                   '<td data-label="Shared Users">' + escHtml(p['shared-users'] || '1') + ' device</td>' +
+                   '<td data-label="Rate Limit"><code style="color:#0284c7;">' + escHtml(p['rate-limit'] || 'Unlimited') + '</code></td>' +
+                   '<td data-label="Masa Aktif">' + valBadge + '</td>' +
+                   '<td data-label="Lock & Session">' + lockBadge + (p['session-timeout'] && p['session-timeout'] !== 'none' ? '<br><span style="font-size:11px; color:#64748b;">Session: ' + escHtml(p['session-timeout']) + '</span>' : '') + '</td>' +
+                   '<td data-label="Harga Default">' + hargaBadge + '</td>' +
+                   '<td data-label="Aksi"><div class="action-group">' +
                 '<button type="button" title="Edit" class="btn btn-sm btn-edit" onclick="editProfileHotspot(\'' + escJsAttr(p['.id']) + '\')"><i class="fa-solid fa-pen-to-square"></i> Edit</button>' +
                 btnDeleteHtml +
                 '</div></td>' +
