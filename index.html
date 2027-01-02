@@ -48,7 +48,7 @@
 </style>
 <script>
 (function() {
-  var CURRENT_BUILD = "20270102-172248";
+  var CURRENT_BUILD = "20270102-174833";
   var GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzU8WCRblJMJcMLGGvGYboq_Tm5dln3NLVz3ux4zhaxOggPU0AW354G5acKxSOykbU/exec";
   var CACHE_PREFIX = "pw_swr_v1_";
   var activeReqCount = 0;
@@ -309,8 +309,8 @@
 
   <!-- KONFIGURASI PWA & FAVICON -->
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20270102-172248">
-  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20270102-172248">
+  <link rel="icon" type="image/png" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20270102-174833">
+  <link rel="apple-touch-icon" href="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20270102-174833">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4750,7 +4750,7 @@
     <div
       style="background:#ffffff; width:100%; max-width:380px; border-radius:14px; padding:28px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="text-align:center; margin-bottom:20px;">
-        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20270102-172248" crossorigin="anonymous"
+        <img id="img-logo-login" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20270102-174833" crossorigin="anonymous"
           alt="Logo Pandawa"
           onerror="this.style.display='none'; document.getElementById('icon-logo-login').style.display='block';"
           style="display:block; max-height:60px; max-width:220px; width:auto; margin:0 auto 10px; object-fit:contain;">
@@ -4836,7 +4836,7 @@
   <!-- SIDEBAR KIRI -->
   <div class="sidebar" id="sidebar">
     <div class="brand brand-logo-wrap">
-      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20270102-172248" crossorigin="anonymous"
+      <img id="img-logo-sidebar" src="https://pandawadotnet.github.io/pandawa-app/logo.png?v=20270102-174833" crossorigin="anonymous"
         alt="Logo Pandawa">
       <button type="button" class="btn-close-sidebar" onclick="toggleSidebar(false)"
         style="position:absolute; right:12px; top:12px;"><i class="fa-solid fa-xmark"></i></button>
@@ -6857,6 +6857,7 @@
         <label>Filter Status</label>
         <select id="bill-filter-status" onchange="renderTabelBilling()">
           <option value="ALL">Semua Status</option>
+          <option value="Perlu Jatuh Tempo">Perlu Jatuh Tempo</option>
           <option value="Akan Jatuh Tempo">Akan Jatuh Tempo</option>
           <option value="Jatuh Tempo Hari Ini">Jatuh Tempo Hari Ini</option>
           <option value="Belum Bayar">Belum Bayar</option>
@@ -15102,11 +15103,12 @@ pastikanOpsiNonaktifBilling();
       if (parseInt(defaultTgl, 10) > 28) defaultTgl = '28';
 
       var defaultAnnivAman = tambahTigaTahunIso(tglPasangStr);
+      var isPsbBaru = !b; // Belum pernah di-Atur oleh Admin Billing
       var tipe = b ? String(b[1] || 'Anniversary Billing') : 'Anniversary Billing';
       var tFixed = b ? String(b[2] || defaultTgl) : '-';
-      var tAnnivRaw = b ? b[3] : defaultAnnivAman;
+      var tAnnivRaw = b ? b[3] : '';
       var tAnniv = String(tAnnivRaw || '').split('T')[0];
-      if (!tAnniv || tAnniv === '-') tAnniv = defaultAnnivAman;
+      if (isPsbBaru && (!tAnniv || tAnniv === '-')) tAnniv = '';
 
       var nominal = b ? (Number(b[4]) || 0) : defaultHarga;
       var isGratis = (nominal <= 0);
@@ -15115,14 +15117,24 @@ pastikanOpsiNonaktifBilling();
       var statusLayananPsb = String(plg[18] || 'Aktif');
       var isNonaktif = (statusLayananPsb === 'Nonaktif' || savedStatus === 'Nonaktif');
 
-      var hariTelat = hitungHariTelat(tipe, tFixed, tAnniv);
+      var hariTelat = isPsbBaru ? 0 : hitungHariTelat(tipe, tFixed, tAnniv);
       var kenaIsolirOtomatis = false;
-      var finalStatus = isNonaktif ? 'Nonaktif' : (isGratis ? 'Lunas' : savedStatus);
-
-      if (!isNonaktif && !isGratis && savedStatus !== 'Lunas') {
-        if (hariTelat > GRACE_HARI_BILLING || savedStatus === 'Isolir') {
-          finalStatus = 'Isolir';
-          kenaIsolirOtomatis = (hariTelat > GRACE_HARI_BILLING);
+      var finalStatus;
+      if (isNonaktif) {
+        finalStatus = 'Nonaktif';
+      } else if (isGratis) {
+        finalStatus = 'Lunas';
+      } else if (isPsbBaru) {
+        // PSB baru: jatuh tempo HARUS ditetapkan Admin Billing terlebih dahulu
+        // (alur sama seperti versi Node) sebelum bisa ditagih / diisolir.
+        finalStatus = 'Perlu Jatuh Tempo';
+      } else {
+        finalStatus = savedStatus;
+        if (savedStatus !== 'Lunas') {
+          if (hariTelat > GRACE_HARI_BILLING || savedStatus === 'Isolir') {
+            finalStatus = 'Isolir';
+            kenaIsolirOtomatis = (hariTelat > GRACE_HARI_BILLING);
+          }
         }
       }
 
@@ -15142,7 +15154,7 @@ pastikanOpsiNonaktifBilling();
         tipe_billing: tipe,
         tgl_fixed: tFixed,
         tgl_anniversary: tAnniv,
-        due_timestamp: hitungTimestampJatuhTempo(tipe, tFixed, tAnniv),
+        due_timestamp: isPsbBaru ? Number.MAX_SAFE_INTEGER : hitungTimestampJatuhTempo(tipe, tFixed, tAnniv),
         nominal: nominal,
         is_gratis: isGratis,
         saved_status: savedStatus,
@@ -15225,7 +15237,7 @@ pastikanOpsiNonaktifBilling();
     var totalOmzet = 0, totalLunas = 0, totalBelum = 0, countIsolir = 0, countFixed = 0, countAnniv = 0;
     for (var s = 0; s < allData.length; s++) {
       var item = allData[s];
-      if (!item.is_nonaktif && !item.is_gratis) {
+      if (!item.is_nonaktif && !item.is_gratis && item.status_bayar !== 'Perlu Jatuh Tempo') {
         totalOmzet += item.nominal;
         if (item.status_bayar === 'Lunas') {
           totalLunas += item.nominal;
@@ -15261,6 +15273,8 @@ pastikanOpsiNonaktifBilling();
         mStatus = (!r.is_nonaktif && !r.is_gratis && r.status_bayar === 'Belum Bayar' && r.hari_telat >= -5 && r.hari_telat <= 0);
       } else if (fStatus === 'Jatuh Tempo Hari Ini') {
         mStatus = (!r.is_nonaktif && !r.is_gratis && r.status_bayar === 'Belum Bayar' && r.hari_telat === 0);
+      } else if (fStatus === 'Perlu Jatuh Tempo') {
+        mStatus = (!r.is_nonaktif && !r.is_gratis && r.status_bayar === 'Perlu Jatuh Tempo');
       } else {
         mStatus = (r.status_bayar === fStatus);
       }
@@ -15337,6 +15351,9 @@ pastikanOpsiNonaktifBilling();
         infoTelat = r.hari_telat > GRACE_HARI_BILLING
           ? '<span style="font-size:11px; color:#dc2626; font-weight:600;">Lewat ' + r.hari_telat + ' hari dari tempo (grace ' + GRACE_HARI_BILLING + ' hari)</span>'
           : '<span style="font-size:11px; color:#dc2626;">Diisolir Manual</span>';
+      } else if (r.status_bayar === 'Perlu Jatuh Tempo') {
+        stBadge = '<span class="tag" style="background:#7c3aed; color:#fff;">PERLU JATUH TEMPO</span>';
+        infoTelat = '<span style="font-size:11px; color:#7c3aed;">PSB baru — Admin wajib atur jatuh tempo</span>';
       } else {
         stBadge = '<span class="tag tag-VIP">Belum Bayar</span>';
         if (r.hari_telat === 0) {
@@ -15350,16 +15367,17 @@ pastikanOpsiNonaktifBilling();
         }
       }
 
+      var perluTempo = (r.status_bayar === 'Perlu Jatuh Tempo');
       var btnWaHtml = '';
       if (!isNonaktif && !r.is_gratis && isLunas) {
         btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'LUNAS\', \'' + idPsbEsc + '\', this)" title="Kirim WA" class="btn btn-sm btn-wa"><i class="fa-brands fa-whatsapp"></i> Kirim WA</button>';
       } else if (!isNonaktif && !r.is_gratis && (isIsolir || r.hari_telat >= 1)) {
         btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'ISOLIR\', \'' + idPsbEsc + '\', this)" title="WA Isolir" class="btn btn-sm btn-danger"><i class="fa-brands fa-whatsapp"></i> WA Isolir</button>';
-      } else if (!isNonaktif && !r.is_gratis && r.hari_telat >= -5 && r.hari_telat <= 0) {
+      } else if (!isNonaktif && !r.is_gratis && !perluTempo && r.hari_telat >= -5 && r.hari_telat <= 0) {
         btnWaHtml = '<button type="button" onclick="kirimWaBillingDariBroadcast(\'TAGIH\', \'' + idPsbEsc + '\', this)" title="Tagih WA" class="btn btn-sm btn-map"><i class="fa-brands fa-whatsapp"></i> Tagih WA</button>';
       }
 
-      var btnLunasCepat = (!isNonaktif && !r.is_gratis && !isLunas)
+      var btnLunasCepat = (!isNonaktif && !r.is_gratis && !isLunas && !perluTempo)
         ? '<button type="button" onclick="tandaiLunasCepat(\'' + idPsbEsc + '\', this)" class="btn btn-sm btn-wa" title="Tandai Lunas & Catat ke Keuangan"><i class="fa-solid fa-check"></i> Lunas</button>'
         : '';
 
@@ -15445,11 +15463,16 @@ pastikanOpsiNonaktifBilling();
     aturInputTipeBilling();
 
     document.getElementById('bill-tgl-fixed').value = (r.tgl_fixed && r.tgl_fixed !== '-') ? r.tgl_fixed : '10';
-    document.getElementById('bill-tgl-anniv').value = (r.tgl_anniversary && r.tgl_anniversary !== '-') ? r.tgl_anniversary : tambahTigaTahunIso(r.tgl_pasang);
+    var rPsbBaru = (r.status_bayar === 'Perlu Jatuh Tempo');
+    document.getElementById('bill-tgl-anniv').value = (r.tgl_anniversary && r.tgl_anniversary !== '-')
+      ? r.tgl_anniversary
+      : (rPsbBaru ? tambahSatuBulanIso(r.tgl_pasang) : tambahTigaTahunIso(r.tgl_pasang));
     document.getElementById('bill-nominal').value = r.nominal || 0;
-    document.getElementById('bill-status-bayar').value = r.status_bayar || 'Belum Bayar';
+    document.getElementById('bill-status-bayar').value = rPsbBaru ? 'Belum Bayar' : (r.status_bayar || 'Belum Bayar');
 
-    document.getElementById('title-form-billing').innerText = 'Atur Tagihan: ' + r.nama;
+    document.getElementById('title-form-billing').innerText = rPsbBaru
+      ? 'Atur Tagihan (PSB Baru) — Tetapkan Jatuh Tempo: ' + r.nama
+      : 'Atur Tagihan: ' + r.nama;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -15617,6 +15640,12 @@ pastikanOpsiNonaktifBilling();
     // Sudah Lunas? Jangan proses lagi (penjaga tambahan sebelum request).
     if (r.status_bayar === 'Lunas') {
       alert('Tagihan ' + r.nama + ' sudah berstatus LUNAS.');
+      return;
+    }
+
+    // PSB baru belum punya jatuh tempo — wajib lewat tombol Atur dulu.
+    if (r.status_bayar === 'Perlu Jatuh Tempo') {
+      alert('Klien ' + r.nama + ' masih PERLU JATUH TEMPO.\nTetapkan jatuh tempo bulanan terlebih dahulu lewat tombol Atur.');
       return;
     }
 
